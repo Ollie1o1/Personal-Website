@@ -1,6 +1,6 @@
 # oliver-raczka.vercel.app
 
-Personal site and portfolio of Oliver Raczka: three in-depth case studies (Options Screener, OVERDRIVE, NES Emulator), both games playable in the browser,, experience, and a downloadable resume.
+Personal site and portfolio of Oliver Raczka: three in-depth case studies (Options Screener, OVERDRIVE, NES Emulator), OVERDRIVE and the NES emulator playable in the browser, experience, and a downloadable resume.
 
 Static [Astro 7](https://astro.build) site, plus one serverless function (`api/overdrive-board.js`, OVERDRIVE's shared leaderboard). Hand-written CSS on design tokens, about 3 KB of vanilla TypeScript, no UI framework. Lighthouse (mobile): 99–100 on every category.
 

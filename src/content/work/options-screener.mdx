@@ -3,22 +3,22 @@ order: 1
 title: 'Options Screener'
 category: 'QUANT · PYTHON'
 summary: 'An options research platform that prices, scores and gates thousands of contracts a scan, and refuses to show any prediction that has not passed its own out-of-sample test.'
-description: 'Case study: a 27-factor options screener in Python with Black-Scholes pricing, IV cross-validation, walk-forward calibration, and a model guard that publishes its own negative results.'
+description: 'Case study: a 27-factor options screener in Python with Black-Scholes pricing, IV cross-validation, walk-forward calibration, a model guard, and a ledger of 51 research questions that publishes its own negative results.'
 role: 'Solo — design, research and implementation'
 timeline: 'Nov 2025 — Present'
 stack: ['Python', 'NumPy', 'Pandas', 'SciPy', 'SQLite', 'Streamlit', 'FastAPI']
 repo: 'https://github.com/Ollie1o1/options'
 stats:
-  - { k: 'Tests', v: '6,000+' }
-  - { k: 'Commits', v: '1,418' }
+  - { k: 'Tests', v: '7,000+' }
+  - { k: 'Commits', v: '1,573' }
   - { k: 'Scoring factors', v: '27' }
   - { k: 'Realized', v: '+$9.2k', accent: true, note: 'discretionary trades I picked from its ranked signals, not autonomous trading' }
-asOf: '2026-10-16'
+asOf: '2026-11-30'
 ---
 
 ## Overview
 
-I started this in November 2025 as a script that ranked option contracts for a single ticker. It is now 185k lines of Python across 34 subpackages: live and archived chains from several providers, Black-Scholes pricing and Greeks, an SVI volatility smile, a 27-factor scorer whose weights shift with the VIX regime, portfolio and earnings gates, a paper-trading ledger, and four front ends (CLI, Streamlit dashboard, FastAPI service, Discord/Telegram bots) on one shared core.
+I started this in November 2025 as a script that ranked option contracts for a single ticker. It is now 278k lines of Python across 40 subpackages: live and archived chains from several providers, Black-Scholes pricing and Greeks, an SVI volatility smile, a 27-factor scorer whose weights shift with the VIX regime, portfolio and earnings gates, a paper-trading ledger, and six front ends (the `opt` CLI, a Textual terminal app, a local web cockpit, a Streamlit dashboard, a FastAPI service, and Discord/Telegram bots) on one shared core. In November it also gained a separate desk for crypto perps and options, which is paper-only and cannot place an order.
 
 The part I'm proudest of isn't any of that. It's that **the system is built to tell me when it's wrong**. Every number a decision depends on is labelled as either *verifiable* (prices, IV, Greeks), *calibrated* (checked out of sample), or *experimental*, and a model that fails its own reliability test is refused at both the write side and the read side, so it can never reach a screen.
 
@@ -66,7 +66,7 @@ The layers are separated by how much you should trust what they produce. The lef
 
 Yahoo's `impliedVolatility` field is wrong often enough on illiquid strikes to poison everything downstream: Greeks, probability of profit, expected value. Rather than trust it, the screener re-solves IV from each contract's own mid price by inverting Black-Scholes with Brent's method, and adopts the solved value wherever the two disagree by more than 15%. The contract is flagged, never dropped, and the card shows the correction (`IV corrected (yahoo 72% → solved 38%)`).
 
-<CodeRef lang="python" repo="https://github.com/Ollie1o1/options" file="src/data_quality.py" lines="149-167" code={"lo, hi = 0.005, 5.0\n\ndef _f(sigma: float) -> float:\n    return float(bs_price(option_type, S, K, T, r, sigma, q)) - mp\n\ntry:\n    f_lo = _f(lo)\n    f_hi = _f(hi)\n    if not (math.isfinite(f_lo) and math.isfinite(f_hi)):\n        return None\n    if f_lo == 0.0:\n        return lo\n    if f_hi == 0.0:\n        return hi\n    # No sign change -> price is outside the achievable range (below\n    # intrinsic or above the model max): no implied vol exists.\n    if f_lo * f_hi > 0:\n        return None\n    return float(brentq(_f, lo, hi, maxiter=100, xtol=1e-10))"} />
+<CodeRef lang="python" repo="https://github.com/Ollie1o1/options" file="src/data_quality.py" lines="206-224" code={"lo, hi = 0.005, 5.0\n\ndef _f(sigma: float) -> float:\n    return float(bs_price(option_type, S, K, T, r, sigma, q)) - mp\n\ntry:\n    f_lo = _f(lo)\n    f_hi = _f(hi)\n    if not (math.isfinite(f_lo) and math.isfinite(f_hi)):\n        return None\n    if f_lo == 0.0:\n        return lo\n    if f_hi == 0.0:\n        return hi\n    # No sign change -> price is outside the achievable range (below\n    # intrinsic or above the model max): no implied vol exists.\n    if f_lo * f_hi > 0:\n        return None\n    return float(brentq(_f, lo, hi, maxiter=100, xtol=1e-10))"} />
 
 The bracket and the sign check matter more than the root-finder: a price below intrinsic, or above the model's maximum, has **no** implied volatility, and returning `None` there is the correct answer rather than a failure.
 
@@ -86,27 +86,37 @@ And the guard holds on the **read** side too. A refused artifact loads as `None`
 
 ### Keeping myself honest about the ranking
 
-The tempting mistake in a project like this is to test a ranking rule on trades that the same rule selected. To avoid it, the paper book enters trades **at random among contracts that survive the gates**, so the pick at the top of the board and the trade the book takes are deliberately different things. Whether expected value actually orders the board is a **pre-registered** test with a fixed sample size and a single look, frozen until it reads out on 2026-11-19.
+The tempting mistake in a project like this is to test a ranking rule on trades that the same rule selected. To avoid it, the paper book enters trades **at random among contracts that survive the gates**, so the pick at the top of the board and the trade the book takes are deliberately different things. Whether expected value actually orders the board was a **pre-registered** test with a fixed sample size and a single look, due by 2026-11-19. It reached its sample size early and was read on 2026-08-27: **fail**. Rank IC was −0.098, 95% CI [−0.203, +0.012], over 2,137 positions. By the rule written before any outcome existed, entries stay random.
+
+### A ledger that closes questions
+
+A failed idea that isn't written down gets tested again until it passes. So every question now goes into a generated **research ledger**: the rule is registered first, the data is read once, and the verdict is recorded, with its interval and the smallest effect the test could have detected where those apply. The ledger also marks data as **spent**, because asking the same history a second question raises the chance of a false lead.
+
+It holds **51 questions**: 2 validated, 4 leads, 7 locked, 5 inconclusive, 9 null, 21 closed as failures and 3 recorded. Most were added in November, using OPRA quotes, SEC filings, intraday bars and crypto history.
 
 ## Results
 
-These are the project's own verdicts from its evidence snapshot (2026-08-24), measured on **paper trades**:
+These are the project's own verdicts as of 2026-11-30. The book and structure rows come from its track record of 2026-11-18 (1,001 closed **paper trades**); the probability and profit rows are from its 2026-08-24 snapshot of the paper book, and the rest are historical or candidate tests:
 
 | Question | Verdict |
 |---|---|
-| Does the book as a whole have a measured edge? | **No.** Profit factor 1.044, 95% CI [0.87, 1.24] contains 1. |
-| Which structure makes money? | **Bull put spreads, and only those:** +16.8% mean return on capital at risk, CI [+6.9%, +27.0%]. |
-| Is the calibrated probability of closing green trustworthy? | **Yes.** Reliability slope 0.572, CI [0.329, 0.815] over 612 held-out trades. |
+| Does the book as a whole have a measured edge? | **No.** Equal-weighted profit factor 0.989, 95% CI [0.83, 1.17] contains 1. |
+| Which structure makes money? | **On paper, bull put spreads alone clear the bar:** profit factor 1.787, CI [1.24, 2.63] over 201 trades. They are blocked anyway; see below. |
+| Is the calibrated probability of closing green trustworthy? | **Yes, on the paper book.** Reliability slope 0.572, CI [0.329, 0.815] over 612 held-out trades. Separate per-trade models on other data failed the guard in November, so base rates are shown there instead. |
 | Does anything predict expected profit per contract? | **No.** Both candidate models were refused by the guard and are not displayed. |
-| Does expected value order the board? | **Unknown until 2026-11-19**, by design. |
+| Does expected value order the board? | **No.** It failed its one registered look: rank IC −0.098, CI [−0.203, +0.012]. |
+| Does a volatility-managed ETF rotation hold up? | **Validated, mainly for drawdown.** 2006–2026 backtest: max drawdown −17.3% against −55.0% for SPY, at 9.9% a year against 10.7%. Its Sharpe is higher (0.82 against 0.69), but the difference is not significant: CI [−0.24, +0.48]. |
+| Do shorter-dated bull puts beat their delta? | **No sign of it.** On OPRA quotes from 2024–2026, every bucket under 60 days trailed its own delta on the point estimate, despite win rates of 76–87%. The intervals are wide and all contain zero. |
+| Do 60–120 day SPY bull puts? | **A lead, not a pass.** On 2010–2023 quotes, crossing the spread missed the bar by 27 bps; limit fills beat delta by +1.59%, CI [+0.26%, +2.67%]. The same trade on QQQ, IWM and TLT is closed. |
+| Do the crypto rules earn after costs? | **Mostly no.** Momentum, washout and squeeze rules, four simple perp rules and stock-perp carry all failed, and funding carry stays speculative. A trend lean passed on Bitcoin and narrowly on ETH, but on history that ends in 2019, with ETH's result mostly from 2017. |
 
-The bull put result didn't survive a harder question. A structure that sells puts earns money in a rising market just by being long it, so in October I pre-registered a test of whether the bull put book beats simply holding its own delta, and replayed the live rule on fourteen years of real SPY option quotes (optionsDX, 2010–2023, 927 trades). It earned **2.10% of capital at risk per trade less than its own delta**, CI [−2.72%, −1.59%], entirely below zero: costly beta, not an edge. The paper book points the same way (−4.02% per trade against its delta, CI [−9.61%, +1.64%]). The project's written decision rule now vetoes that rule for real money, and the screener stopped paper-logging bull puts the same day.
+The bull put result didn't survive a harder question. A structure that sells puts earns money in a rising market just by being long it, so in October I pre-registered a test of whether the bull put book beats simply holding its own delta, and replayed the live rule on fourteen years of real SPY option quotes (optionsDX, 2010–2023, 927 trades). It earned **2.10% of capital at risk per trade less than its own delta**, CI [−2.72%, −1.59%], entirely below zero: costly beta, not an edge. The paper book points the same way (−4.02% per trade against its delta, CI [−9.61%, +1.64%]). The project's written decision rule now vetoes that rule for real money, and the screener stopped paper-logging bull puts the same day. The cost is the round trip: held to expiry, the same trades earn +0.03% over their delta, CI [−2.91%, +2.90%], which settles nothing either way.
 
-Separately, and outside the tool, I've traded its signals with my own money: **+$9.2k realized** from discretionary trades I picked from its ranked output. The tool does not trade on its own, and I don't present that figure as evidence the model has an edge. The table above is that evidence, and it says the edge is narrow.
+Separately, and outside the tool, I've traded its signals with my own money: **+$9.2k realized** from discretionary trades I picked from its ranked output. The tool does not trade on its own, and I don't present that figure as evidence the model has an edge. The table above is that evidence, and it does not establish an edge for the paper book.
 
 ## What I'd do next
 
-- **Read out the pre-registration** on 2026-11-19 and act on the result, including if it says EV doesn't order the board.
+- **Read the locked tests on their dates, and not before.** The bull put evaluation and estimate revisions come due on 2027-01-15, the liquidity-first contract picker on 2027-03-01, the Discover lenses on 2027-05-25 and the crypto playbooks on 2027-06-01.
 - **Fix the within-strategy inversions.** Inside bear calls and short puts the calibrated ordering still points the wrong way on about 50 trades a side. That's reported today, not gated on, because choosing what to display from the same data that measured it would fit the display to noise.
-- **Replace model-priced backtest premiums** with the real bid/ask history the daily chain archive has been compounding since June.
-- **Find a rule that beats its own delta, or stop looking.** The decision rule's only path to real money is a new rule, pre-registered, that clears its delta on the fourteen-year index replay and then on its own forward paper record, followed by a pilot capped at $1,500 of risk. The replay already says where to start: at mid-price fills the premium turns positive (+0.31%), so the cost of crossing the spread twice is the deficit to fix first.
+- **Measure real fills.** The one options lead depends on limit orders filling within 35% of the half-spread. That is now a registered test that needs at least 20 real fills, and it has none yet.
+- **Find a rule that beats its own delta, or stop looking.** The decision rule's only path to real money is a new rule, pre-registered, that clears its delta on the fourteen-year index replay and then on its own forward paper record, followed by a pilot capped at $1,500 of risk. The replay said where to start: at mid-price fills the premium turns positive (+0.31%), so the cost of crossing the spread twice is the deficit to fix first. The 60–120 day SPY spread is the first candidate to attack it.

@@ -13,8 +13,8 @@ stats:
   - { k: 'Physics rate', v: '60 Hz' }
   - { k: 'Story chapters', v: '6' }
   - { k: 'Shepherd movements', v: '3' }
-  - { k: 'Lines of C++', v: '60,000' }
-asOf: '2026-11-23'
+  - { k: 'Lines of C++', v: '72,000' }
+asOf: '2026-11-30'
 ---
 
 <OverdrivePlayer />
@@ -23,7 +23,7 @@ asOf: '2026-11-23'
 
 OVERDRIVE is an arena shooter in the spirit of ULTRAKILL: dashing, sliding, a grapple hook, parrying, several weapons and a style meter that rewards playing aggressively.
 
-There's no engine underneath. The game is about 60,000 lines of C++17 and 1,000 lines of GLSL on top of SDL2 for windowing and input, OpenGL 3.3 Core for rendering and GLM for math, with another 12,000 lines of tests. It builds with a Makefile on macOS, on Windows through MSYS2, and for the browser with Emscripten, which is the build running above.
+There's no engine underneath. The game is about 72,000 lines of C++17 and 2,000 lines of GLSL on top of SDL2 for windowing and input, OpenGL 3.3 Core for rendering and GLM for math, with another 16,000 lines of tests. It builds with a Makefile on macOS, on Windows through MSYS2, and for the browser with Emscripten, which is the build running above.
 
 I built it to learn what an engine actually does for you. The answer turned out to be mostly **time**: deciding when things happen matters more than how they're drawn.
 
@@ -32,9 +32,9 @@ I built it to learn what an engine actually does for you. The answer turned out 
 | Modes | Arena, Story, Fast (time trial), Endless, Boss, Act II and combat practice |
 | Arenas | 5 in Act I, 5 in Act II, an encore, 7 time-trial rooms and six playable Story chapters |
 | Enemies | Regular enemies, three Hollowed variants, six Gauntlet mini-bosses, and distinct Story and arena bosses |
-| Weapons | Revolver, pump shotgun, bolt rifle, heavy sniper rifle, Oathbreaker, SPLINTER and RECALL |
-| Sound | Positional effects, synthesized enemy voices and live music |
-| Code | About 60,000 lines of game C++ and 12,000 lines of tests |
+| Weapons | Revolver, pump shotgun, bolt rifle, heavy sniper rifle, Oathbreaker, SPLINTER, RECALL and HOLDFAST |
+| Sound | Positional effects, enemy voices built from recordings, and live synthesized music |
+| Code | About 72,000 lines of game C++ and 16,000 lines of tests |
 | Runs on | macOS, Windows, the browser (WebAssembly + WebGL2) |
 
 ---
@@ -44,7 +44,7 @@ I built it to learn what an engine actually does for you. The answer turned out 
 ### Modes and campaigns
 
 - **Arena** runs four arenas (a sunset yard, a foundry with lava channels, a tower you have to climb, and a night-time reactor) of three waves each, then a boss, then the Sanctum: a huge arena under an eclipse where you duel the final boss, a sword-wielding knight.
-- **Story** follows UNIT 24, a rejected robot looking for its creator, through **THE CRADLE**, **THE DEAD SPAN**, **THE LIVING WARD**, **THE BLOOD MOON PLAIN** and **THE COLD STORE**. Escape a working factory, cross a failed evacuation route, descend through impossible medical wards, climb and enter a scrap titan, then reach a frozen archive where restored copies of you are kept. Equipment carries forward, with the grapple, Oathbreaker, SPLINTER and RECALL expanding how you fight. All six chapters are playable from the Story menu. **THE KEPT RING** continues through the Shepherd's interior, ascent, three-movement boss fight and capsule ending.
+- **Story** follows UNIT 24, a rejected robot looking for its creator, through **THE CRADLE**, **THE DEAD SPAN**, **THE LIVING WARD**, **THE BLOOD MOON PLAIN** and **THE COLD STORE**. Escape a working factory, cross a failed evacuation route, descend through impossible medical wards, climb and enter a scrap titan, then reach a frozen archive where restored copies of you are kept. Equipment carries forward, with the grapple, Oathbreaker, SPLINTER, RECALL and HOLDFAST expanding how you fight. All six chapters are playable from the Story menu. **THE KEPT RING** continues through the Shepherd's interior, ascent, three-movement boss fight and capsule ending.
 - **Fast** is the Gauntlet, a time trial through seven rooms joined by boost tubes that fire you along at 26 m/s, a mini-boss in each room and a final boss racing you to the beacon, with a run clock, splits against your best run, par ranks, medals for every room, and ROOM ATTACK for any one room on its own.
 - **Endless** throws generated waves at you in the reactor until you die. Share a challenge code to play the same wave sequence and difficulty; pause during a run to see its code and press **F8** to copy it. Seeded challenges are separate from the ordinary leaderboard.
 - **Boss** offers ten fights across Arena, Fast and Story, including the Pacemaker, Sorter, Ballast and Successor, with upgrades to match and local best kill times. The Absolute’s two forms have separate entries. The original six fights also support the shared boss leaderboard. **P / controller X** selects phase practice for the Sovereign, Sorter, Ballast and Successor; **R / controller Y** starts a six-fight boss rush with one life, carried upgrades and 25 health restored between fights. Rush times have their own local bests.
@@ -150,7 +150,7 @@ Quick jump, dash and parry taps are retained between physics ticks. Weapon selec
 
 Death cards now identify supported damage sources and offer a short counter: parry a white cleave, leave a marked floor attack, or get clear of a freezing vent. The advice follows the contact that landed, including shots whose shooter has already died. Unknown contacts leave the advice blank.
 
-Press **F2** or **backtick** on the main menu for the developer level select. Story joins Arena and Fast there: choose among 46 Story starts, including the Gleaner’s encounter checkpoints, with the equipment needed for that point; optionally enable god mode, use **F5** to clear the current encounter and **F6** to refill health. Practice runs do not enter the leaderboards.
+Press **F2** or **backtick** on the main menu for the developer level select. Story joins Arena and Fast there: choose among 68 Story starts, including the Gleaner’s encounter checkpoints and every stage of the Shepherd, with the equipment needed for that point; optionally enable god mode, use **F5** to clear the current encounter and **F6** to refill health. Practice runs do not enter the leaderboards.
 
 Wind, drifting ash, falling grit, vent emissions and loose machinery give the route movement between fights. **Settings → Video → Ambient Detail** offers Off, Low, Medium and High, independently of resolution. Lowering it immediately removes optional particles and decorative work; press warnings, projectiles, targets and damaging wind fronts remain visible. Potion drops are rarer, and the Story bosses move faster and use follow-up attacks in their later phases.
 
@@ -377,7 +377,7 @@ A headshot now also flashes the hitmarker gold. Tests fire rays from eye height 
 
 ### Procedural materials and instanced geometry
 
-There isn't a single image file in the repository. Every surface (brick, concrete, riveted plate, adobe, marble, circuit panels whose traces glow, rune-cut basalt, limestone, engraved brass) is generated at startup from value noise and uploaded as a texture. The noise wraps at the tile's edge, so the 4 m repeat never shows a seam:
+No surface texture is an image file; the only pictures the game loads are the menus' Blender renders. Every surface (brick, concrete, riveted plate, adobe, marble, circuit panels whose traces glow, rune-cut basalt, limestone, engraved brass) is generated at startup from value noise and uploaded as a texture. The noise wraps at the tile's edge, so the 4 m repeat never shows a seam:
 
 <CodeRef lang="cpp" repo="https://github.com/Ollie1o1/3d_shooter" revision="d901a6a8246cb0f61694067ed331d7a399837903" file="src/render/MaterialTex.h" lines="35-43" code={"// Value noise over the tile (u, v in 0..1) with cx by cy cells, wrapping at the edge\ninline float noise(float u, float v, int cx, int cy, int seed) {\n    float x = u * cx, y = v * cy;\n    int ix = (int)std::floor(x), iy = (int)std::floor(y);\n    float fx = smooth(x - ix), fy = smooth(y - iy);\n    auto H = [&](int a, int b) { return hashI(wrap(a, cx), wrap(b, cy), seed); };\n    float a = H(ix, iy), b = H(ix + 1, iy), c = H(ix, iy + 1), d = H(ix + 1, iy + 1);\n    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;\n}"} />
 
@@ -545,7 +545,7 @@ Before putting the game in front of people I read it end to end and wrote the fi
 
 ## Results
 
-- **Playable campaigns and challenges:** five Story chapters and part of a sixth with local saves, two arena acts and an encore, a time trial, Endless and Boss modes, four difficulties, shared leaderboards, checkpoints, XP and weapon upgrades, style scoring, and settings that persist (FOV, sensitivity, frame rate up to 360 Hz or unlimited, graphics quality, ambient detail, full key rebinding, screen shake, reduced flashing and colour-blind boss tells).
+- **Playable campaigns and challenges:** six Story chapters with local saves, two arena acts and an encore, a time trial, Endless and Boss modes, four difficulties, shared leaderboards, checkpoints, XP and weapon upgrades, style scoring, and settings that persist (FOV, sensitivity, frame rate up to 360 Hz or unlimited, graphics quality, ambient detail, full key rebinding, screen shake, reduced flashing and colour-blind boss tells).
 - **Gamepad support**, in the browser too.
 - **A soundtrack synthesized live** in the audio callback, with a track per area that builds from the tubes into each fight and boss themes that trade techno, drum and bass and hardstyle sections without dropping the tempo, every track held to a measured loudness target, plus gunshots built from CC0 recordings with a synthesized thump and ring under each, held to their recordings' body and brightness by a test. Explosions, hits, impacts, landings and every enemy voice are layered from CC0 recordings, and a look-ahead limiter finishes the mix.
 - **Consistent movement across refresh rates**, from 60 Hz to unlimited.
@@ -556,4 +556,4 @@ Before putting the game in front of people I read it end to end and wrote the fi
 
 - **Touch controls for the web build.** Phones can run it but have no way to aim; twin virtual sticks would open it up to anyone visiting on mobile.
 - **Levels from files.** The guns, enemies and props already come from Blender; arenas laid out in a level editor (TrenchBroom) would let the content grow without touching C++.
-- **A guided practice range** for learning the parry, finisher and boss tells, building on the existing developer checkpoint select.
+- **Recorded cues for the Shepherd.** The enemies' voices come from recordings now, but the Chapter 6 boss's own cues are still synthesized. Stereo tails for the player's guns would come next.
