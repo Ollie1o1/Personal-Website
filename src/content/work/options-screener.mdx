@@ -3,7 +3,7 @@ order: 1
 title: 'Options Screener'
 category: 'QUANT · PYTHON'
 summary: 'An options research platform that prices, scores and gates thousands of contracts a scan, and refuses to show any prediction that has not passed its own out-of-sample test.'
-description: 'Case study: a 27-factor options screener in Python with Black-Scholes pricing, IV cross-validation, walk-forward calibration, a model guard, and a ledger of 51 research questions that publishes its own negative results.'
+description: 'Case study: a 27-factor options screener in Python with Black-Scholes pricing, IV cross-validation, walk-forward calibration, a model guard, and a ledger of 52 research questions that publishes its own negative results.'
 role: 'Solo — design, research and implementation'
 timeline: 'Nov 2025 — Present'
 stack: ['Python', 'NumPy', 'Pandas', 'SciPy', 'SQLite', 'Streamlit', 'FastAPI']
@@ -13,12 +13,12 @@ stats:
   - { k: 'Commits', v: '1,573' }
   - { k: 'Scoring factors', v: '27' }
   - { k: 'Realized', v: '+$9.2k', accent: true, note: 'discretionary trades I picked from its ranked signals, not autonomous trading' }
-asOf: '2026-11-30'
+asOf: '2026-12-01'
 ---
 
 ## Overview
 
-I started this in November 2025 as a script that ranked option contracts for a single ticker. It is now 278k lines of Python across 40 subpackages: live and archived chains from several providers, Black-Scholes pricing and Greeks, an SVI volatility smile, a 27-factor scorer whose weights shift with the VIX regime, portfolio and earnings gates, a paper-trading ledger, and six front ends (the `opt` CLI, a Textual terminal app, a local web cockpit, a Streamlit dashboard, a FastAPI service, and Discord/Telegram bots) on one shared core. In November it also gained a separate desk for crypto perps and options, which is paper-only and cannot place an order.
+I started this in November 2025 as a script that ranked option contracts for a single ticker. It is now 278k lines of Python across 40 subpackages: live and archived chains from several providers, Black-Scholes pricing and Greeks, an SVI volatility smile, a 27-factor scorer whose weights shift with the VIX regime, portfolio and earnings gates, a paper-trading ledger, and six front ends (the `opt` CLI, a Textual terminal app, a local web cockpit, a Streamlit dashboard, a FastAPI service, and Discord/Telegram bots) on one shared core. In November it also gained a separate desk for crypto perps and options, which is paper-only and cannot place an order. Its board marks every setup actionable, watch or pass with the reason, and nothing is actionable until its rule has passed a registered test; today no rule on the board has.
 
 The part I'm proudest of isn't any of that. It's that **the system is built to tell me when it's wrong**. Every number a decision depends on is labelled as either *verifiable* (prices, IV, Greeks), *calibrated* (checked out of sample), or *experimental*, and a model that fails its own reliability test is refused at both the write side and the read side, so it can never reach a screen.
 
@@ -92,11 +92,11 @@ The tempting mistake in a project like this is to test a ranking rule on trades 
 
 A failed idea that isn't written down gets tested again until it passes. So every question now goes into a generated **research ledger**: the rule is registered first, the data is read once, and the verdict is recorded, with its interval and the smallest effect the test could have detected where those apply. The ledger also marks data as **spent**, because asking the same history a second question raises the chance of a false lead.
 
-It holds **51 questions**: 2 validated, 4 leads, 7 locked, 5 inconclusive, 9 null, 21 closed as failures and 3 recorded. Most were added in November, using OPRA quotes, SEC filings, intraday bars and crypto history.
+It holds **52 questions**: 2 validated, 4 leads, 7 locked, 5 inconclusive, 9 null, 22 closed as failures and 3 recorded. Most were added in November, using OPRA quotes, SEC filings, intraday bars and crypto history.
 
 ## Results
 
-These are the project's own verdicts as of 2026-11-30. The book and structure rows come from its track record of 2026-11-18 (1,001 closed **paper trades**); the probability and profit rows are from its 2026-08-24 snapshot of the paper book, and the rest are historical or candidate tests:
+These are the project's own verdicts as of 2026-12-01. The book and structure rows come from its track record of 2026-11-18 (1,001 closed **paper trades**); the probability and profit rows are from its 2026-08-24 snapshot of the paper book, and the rest are historical or candidate tests:
 
 | Question | Verdict |
 |---|---|
@@ -108,7 +108,7 @@ These are the project's own verdicts as of 2026-11-30. The book and structure ro
 | Does a volatility-managed ETF rotation hold up? | **Validated, mainly for drawdown.** 2006–2026 backtest: max drawdown −17.3% against −55.0% for SPY, at 9.9% a year against 10.7%. Its Sharpe is higher (0.82 against 0.69), but the difference is not significant: CI [−0.24, +0.48]. |
 | Do shorter-dated bull puts beat their delta? | **No sign of it.** On OPRA quotes from 2024–2026, every bucket under 60 days trailed its own delta on the point estimate, despite win rates of 76–87%. The intervals are wide and all contain zero. |
 | Do 60–120 day SPY bull puts? | **A lead, not a pass.** On 2010–2023 quotes, crossing the spread missed the bar by 27 bps; limit fills beat delta by +1.59%, CI [+0.26%, +2.67%]. The same trade on QQQ, IWM and TLT is closed. |
-| Do the crypto rules earn after costs? | **Mostly no.** Momentum, washout and squeeze rules, four simple perp rules and stock-perp carry all failed, and funding carry stays speculative. A trend lean passed on Bitcoin and narrowly on ETH, but on history that ends in 2019, with ETH's result mostly from 2017. |
+| Do the crypto rules earn after costs? | **Mostly no.** Momentum, washout and squeeze rules, four simple perp rules and stock-perp carry all failed, funding carry stays speculative, and in December a persistent-carry rule failed too: it won 72% of 188 trades but lost 0.89% a trade after liquidations. An open-interest squeeze had too few trades to judge. A trend lean passed on Bitcoin and narrowly on ETH, but on history that ends in 2019, with ETH's result mostly from 2017. |
 
 The bull put result didn't survive a harder question. A structure that sells puts earns money in a rising market just by being long it, so in October I pre-registered a test of whether the bull put book beats simply holding its own delta, and replayed the live rule on fourteen years of real SPY option quotes (optionsDX, 2010–2023, 927 trades). It earned **2.10% of capital at risk per trade less than its own delta**, CI [−2.72%, −1.59%], entirely below zero: costly beta, not an edge. The paper book points the same way (−4.02% per trade against its delta, CI [−9.61%, +1.64%]). The project's written decision rule now vetoes that rule for real money, and the screener stopped paper-logging bull puts the same day. The cost is the round trip: held to expiry, the same trades earn +0.03% over their delta, CI [−2.91%, +2.90%], which settles nothing either way.
 
