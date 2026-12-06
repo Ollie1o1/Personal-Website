@@ -57,9 +57,10 @@ Anything you can't back up from the repo or its history goes in an MDX comment a
 
 The repo is connected to Vercel: every push to `main` deploys to production, and other branches get preview deployments. Run `npm run verify` before pushing.
 
-**Refresh the playable builds.** Build each game's web target first, then:
+**Refresh the interactive builds.** Build or export each project's web target first, then:
 
 ```bash
+scripts/sync-options.sh                                     # ../options/exports/web_demo → public/options-desk/
 scripts/sync-overdrive.sh                                   # ../3d_shooter/web/dist → public/overdrive/
 scripts/sync-nes.sh ~/Projects/better_emulator/web/dist     # → public/nes/
 ```
