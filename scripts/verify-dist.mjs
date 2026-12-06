@@ -1,8 +1,9 @@
 // Post-build content and link rules. Run after `astro build`; exits 1 listing every violation.
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SITE = await readFile(new URL('../src/site.config.ts', import.meta.url), 'utf8');
 const linkedinNull = /linkedin:\s*null/.test(SITE);
 const siteUrl = SITE.match(/url:\s*'([^']+)'/)[1];
@@ -35,9 +36,9 @@ async function resolves(url) {
 const errors = [];
 // Embedded game builds ship their own standalone HTML shell (loaded in an
 // iframe); they aren't site pages, so page-level SEO/content rules don't apply.
-const EMBEDS = ['overdrive/'];
+const EMBEDS = ['overdrive/', 'options-desk/'];
 const files = (await walk(DIST)).filter(
-  (f) => f.endsWith('.html') && !EMBEDS.some((e) => relative(DIST, f).startsWith(e)),
+  (f) => f.endsWith('.html') && !EMBEDS.some((e) => relative(DIST, f).replace(/\\/g, '/').startsWith(e)),
 );
 if (files.length === 0) {
   console.error('verify-dist: no pages found in dist/ — did the build fail?');

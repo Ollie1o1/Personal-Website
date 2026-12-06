@@ -1,0 +1,2599 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Decision Hub</title>
+<style>
+
+:root, [data-theme="dark"], [data-theme="amber_crt"], [data-theme="crimson"] {
+  --bg: #0c0e12;
+  --surface: #13171e;
+  --panel: #1a1f29;
+  --panel-2: #222936;
+  --line: #293140;
+  --line-strong: #3d485e;
+  --border: var(--line);
+  --ink: #dce3ee;
+  --strong: #f8fafc;
+  --ink-strong: var(--strong);
+  --muted: #8b96a8;
+  --amber: #f5a623;
+  --primary: var(--amber);
+  --accent: #e09112;
+  --on-amber: #130e06;
+  --good: #4fd18b;
+  --good-bg: rgba(79, 209, 139, 0.12);
+  --warn: #ebb24c;
+  --warn-bg: rgba(235, 178, 76, 0.12);
+  --bad: #f2636b;
+  --bad-fill: #6e1e26;
+  --bad-bg: rgba(242, 99, 107, 0.12);
+  --crimson: var(--bad);
+  --crimson-fill: var(--bad-fill);
+  --blue: #60a5fa;
+  --info: var(--blue);
+  --blue-bg: rgba(96, 165, 250, 0.12);
+  --long: #e5a024;
+  --short: #5499f0;
+  --risk: rgba(245, 166, 35, 0.20);
+  --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.30), var(--card-shine);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.58);
+  --glass: rgba(18, 22, 30, 0.92);
+  --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "SF Mono", Consolas, Menlo, ui-monospace, monospace;
+  --page-max: 1500px;
+  --page-pad-x: 20px;
+  --page-pad-y: 16px;
+  --grid-gap: 16px;
+  --card-pad: 15px 18px;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --ctrl-h: 32px;
+  color-scheme: dark;
+}
+[data-theme="quant_desk"] {
+  --bg: #090e17;
+  --surface: #101726;
+  --panel: #172136;
+  --panel-2: #1f2d47;
+  --line: #273652;
+  --line-strong: #3b5078;
+  --border: var(--line);
+  --ink: #d6e1f2;
+  --strong: #f8fbff;
+  --ink-strong: var(--strong);
+  --muted: #8498b8;
+  --amber: #60a5fa;
+  --primary: var(--amber);
+  --accent: #3b82f6;
+  --on-amber: #071222;
+  --good: #4ade80;
+  --good-bg: rgba(74, 222, 128, 0.12);
+  --warn: #f0b44c;
+  --warn-bg: rgba(240, 180, 76, 0.12);
+  --bad: #f87171;
+  --bad-fill: #691d25;
+  --bad-bg: rgba(248, 113, 113, 0.12);
+  --crimson: var(--bad);
+  --crimson-fill: var(--bad-fill);
+  --blue: #7dd3fc;
+  --info: var(--blue);
+  --blue-bg: rgba(125, 211, 252, 0.12);
+  --long: #38bdf8;
+  --short: #a78bfa;
+  --risk: rgba(96, 165, 250, 0.20);
+  --card-shine: inset 0 1px 0 rgba(160, 200, 255, 0.06);
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.36), var(--card-shine);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.64);
+  --glass: rgba(13, 20, 34, 0.93);
+  color-scheme: dark;
+}
+[data-theme="paper"] {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --panel: #ece8de;
+  --panel-2: #e2ddd0;
+  --line: #d4cdc0;
+  --line-strong: #b4aa98;
+  --border: var(--line);
+  --ink: #27231e;
+  --strong: #110e0b;
+  --ink-strong: var(--strong);
+  --muted: #665d52;
+  --amber: #b36b00;
+  --primary: var(--amber);
+  --accent: #945800;
+  --on-amber: #ffffff;
+  --good: #167948;
+  --good-bg: rgba(22, 121, 72, 0.09);
+  --warn: #9a6200;
+  --warn-bg: rgba(154, 98, 0, 0.10);
+  --bad: #c0242d;
+  --bad-fill: #f3c4c4;
+  --bad-bg: rgba(192, 36, 45, 0.09);
+  --crimson: var(--bad);
+  --crimson-fill: var(--bad-fill);
+  --blue: #1d63b8;
+  --info: var(--blue);
+  --blue-bg: rgba(29, 99, 184, 0.09);
+  --long: #b36b00;
+  --short: #1d63b8;
+  --risk: rgba(179, 107, 0, 0.15);
+  --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow: 0 1px 3px rgba(20, 16, 10, 0.06), 0 1px 2px rgba(20, 16, 10, 0.04);
+  --shadow-lg: 0 12px 32px rgba(20, 16, 10, 0.14);
+  --glass: rgba(255, 255, 255, 0.95);
+  color-scheme: light;
+}
+[data-density="compact"] {
+  --page-pad-y: 12px;
+  --grid-gap: 11px;
+  --card-pad: 11px 14px;
+  --ctrl-h: 28px;
+}
+[data-density="compact"] body { font-size: 12.5px; line-height: 1.42; }
+[data-density="compact"] td { padding: 4px 8px 4px 0; font-size: 12px; }
+[data-density="compact"] th { padding: 5px 8px 5px 0; font-size: 10.5px; }
+[data-density="compact"] .kpi { padding: 6px 9px; }
+[data-density="compact"] .kpi b { font-size: 13px; }
+[data-density="compact"] .ctx-row { padding: 6px 12px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: radial-gradient(920px 360px at 14% -80px, color-mix(in srgb, var(--amber) 7%, transparent), transparent 68%);
+  color: var(--ink);
+  font: 13.5px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+table, .kpi b, .badge, .pill, .tier, .tag, .ctx-pill, .cal-pill, .ticket, .mono, .mono-pre,
+.mchip b, input, select, svg text, dd, code, kbd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+button, input, select, textarea { font-size: 12.5px; color: inherit; }
+button { font-family: var(--font-ui); }
+a { color: var(--amber); text-underline-offset: 2px; }
+a:hover { color: var(--strong); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* ── Unified sticky header, switcher & tab bar ── */
+header.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.header-inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 9px var(--page-pad-x);
+  min-height: 50px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--strong);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand-mark { color: var(--amber); font-size: 13px; line-height: 1; }
+.switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.switch a, .switch span {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease;
+}
+.switch a:hover { color: var(--strong); background: var(--panel-2); }
+.switch span, .switch [aria-current="page"] {
+  background: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+.right {
+  margin-left: auto;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+nav.tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--page-pad-x);
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+nav.tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+nav.tabs button:hover { color: var(--strong); }
+nav.tabs button[aria-selected="true"], nav.tabs button.active {
+  color: var(--strong);
+  border-bottom-color: var(--amber);
+  font-weight: 700;
+}
+
+/* ── Main container & non-sticky context deck ── */
+main, .wrap {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--page-pad-y) var(--page-pad-x) 42px;
+}
+.ctx-deck {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: var(--grid-gap);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.ctx-deck:empty { display: none; }
+.ctx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  padding: 8px 14px;
+  font-size: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+.ctx-row:first-child { border-top: 0; }
+.ctx-row:empty { display: none; }
+.ctx-row.subtle { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
+
+/* ── Unified 12-column responsive grid & cards ── */
+.tab { display: none; }
+.tab.on, .tab.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.grid > * { min-width: 0; }
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media (max-width: 1024px) {
+  .c8,.c7,.c6,.c5,.c4 { grid-column: span 12; }
+  main, .wrap { padding: 14px 14px 36px; }
+  .bar, nav.tabs { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 720px) {
+  header.app-header { position: static; }
+}
+.box, .card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+/* ── Typography & semantic ink ── */
+h2 {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--strong);
+  letter-spacing: -0.005em;
+  line-height: 1.35;
+}
+h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 12px 0 6px;
+  color: var(--strong);
+  line-height: 1.35;
+}
+p { margin: 0 0 8px; max-width: 84ch; }
+.muted { color: var(--muted); }
+.good { color: var(--good); }
+.warn { color: var(--warn); }
+.bad, .liq { color: var(--bad); }
+.amber { color: var(--amber); }
+.blue { color: var(--blue); }
+
+/* ── Buttons & segmented controls ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 4px 11px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: border-color .12s ease, background .12s ease, color .12s ease;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--amber);
+  color: var(--strong);
+  background: var(--panel-2);
+}
+.btn.active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+.btn.go {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+.btn.go:hover:not(:disabled) {
+  filter: brightness(1.07);
+  color: var(--on-amber);
+  background: var(--amber);
+}
+.btn.good-btn {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 55%, var(--line));
+  background: var(--good-bg);
+}
+.btn.good-btn:hover:not(:disabled) {
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+.btn:disabled { opacity: .48; cursor: not-allowed; }
+.seg {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+.seg button {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 11px;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease;
+}
+.seg button:hover { color: var(--strong); background: var(--panel); }
+.seg button.on {
+  background: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+
+/* ── Badges, pills & scannable metric chips ── */
+.badge, .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: var(--panel);
+  color: var(--ink);
+}
+.b-green, .pill.good {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 48%, var(--line));
+  background: var(--good-bg);
+}
+.b-amber, .pill.warn, .pill-WARN {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 48%, var(--line));
+  background: var(--warn-bg);
+}
+.b-red, .pill.bad, .pill-CRITICAL {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 52%, var(--line));
+  background: var(--bad-bg);
+}
+.b-blue, .pill.info, .pill-INFO {
+  color: var(--blue);
+  border-color: color-mix(in srgb, var(--blue) 48%, var(--line));
+  background: var(--blue-bg);
+}
+.b-muted { color: var(--muted); border-color: var(--line); background: var(--panel); }
+
+.mchips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+.mchip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.mchip span { color: var(--muted); font-size: 10.5px; }
+.mchip b { color: var(--strong); font-size: 11.5px; font-weight: 700; }
+.mchip.good b { color: var(--good); }
+.mchip.bad b { color: var(--bad); }
+.mchip.warn b { color: var(--warn); }
+
+.spark-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+.spark-svg { display: block; overflow: visible; flex-shrink: 0; }
+
+/* ── Tables, sortable headers & in-cell magnitude bars ── */
+.scroll { overflow-x: auto; max-width: 100%; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th {
+  text-align: left;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+th.sortable { cursor: pointer; user-select: none; transition: color .1s ease; }
+th.sortable:hover { color: var(--strong); }
+th.sortable::after { content: " ⇅"; opacity: 0.35; font-size: 9.5px; }
+th.sortable.sort-asc { color: var(--amber); }
+th.sortable.sort-asc::after { content: " ▲"; opacity: 1; }
+th.sortable.sort-desc { color: var(--amber); }
+th.sortable.sort-desc::after { content: " ▼"; opacity: 1; }
+td {
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: 0; }
+td.n, th.n, td.num, th.num { text-align: right; white-space: nowrap; }
+tr.row:hover td, tr.clickable:hover td { background: color-mix(in srgb, var(--panel) 72%, transparent); }
+tr.clickable { cursor: pointer; }
+.cbar {
+  position: relative;
+  background-image: linear-gradient(90deg, transparent calc(100% - var(--p, 0%)), color-mix(in srgb, var(--c, var(--amber)) 20%, transparent) calc(100% - var(--p, 0%)));
+  background-repeat: no-repeat;
+  padding-right: 6px;
+  border-radius: 3px;
+}
+
+/* ── Forms & inputs ── */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 5px 9px;
+  min-height: var(--ctrl-h);
+  color: var(--strong);
+  transition: border-color .12s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+select:hover, textarea:hover { border-color: var(--line-strong); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus, textarea:focus { border-color: var(--amber); outline: none; }
+input[type="range"] { accent-color: var(--amber); cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--amber); cursor: pointer; }
+label.f {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  min-width: 0;
+}
+label.f input, label.f select, label.f textarea { width: 100%; min-width: 0; }
+
+/* ── KPI strip ── */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.kpis.kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .kpis.kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .kpis.kpis-4 { grid-template-columns: 1fr; } }
+.kpi {
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: 6px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+.kpi span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.kpi b {
+  display: block;
+  font-size: 14px;
+  color: var(--strong);
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+/* ── Notices, callouts, pulse dot, skeleton, HUD tooltip & floating toast ── */
+.notice {
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+.notice.bad {
+  border-color: color-mix(in srgb, var(--bad) 50%, var(--line));
+  border-left-color: var(--bad);
+  background: color-mix(in srgb, var(--bad-fill) 22%, var(--panel));
+}
+code {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.9em;
+  color: var(--strong);
+}
+kbd, .kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.pulse-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  box-shadow: 0 0 0 2px var(--good-bg);
+}
+.skel {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--panel) 25%, var(--panel-2) 50%, var(--panel) 75%);
+  background-size: 200% 100%;
+  margin: 6px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skel { animation: skel-shimmer 1.3s ease-in-out infinite; }
+  @keyframes skel-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+}
+#hud-tip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 80;
+  display: none;
+  max-width: 340px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  color: var(--strong);
+  font: 11.5px/1.45 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+#hud-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 90;
+  padding: 9px 14px;
+  border-radius: 7px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--amber);
+  color: var(--strong);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease;
+}
+#hud-toast.show { opacity: 1; transform: translateY(0); }
+#hud-toast.good { border-left-color: var(--good); }
+#hud-toast.bad { border-left-color: var(--bad); }
+#hud-toast.warn { border-left-color: var(--warn); }
+
+/* ── Dialogs & unified command palette ── */
+dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  width: min(740px, 96vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(2px); }
+.dlg { padding: 18px 20px; }
+.dlg header {
+  position: static;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.dlg header h2 { margin: 0; font-size: 16px; }
+.dlg header .btn { margin-left: auto; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+.cmd-dlg { width: min(560px, 94vw); border-radius: var(--radius-lg); overflow: hidden; }
+.cmd-input {
+  width: 100%;
+  padding: 13px 16px;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: var(--bg);
+  color: var(--strong);
+  font-size: 14px;
+  outline: none;
+}
+.cmd-list { max-height: 320px; overflow-y: auto; padding: 6px; }
+.cmd-item {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 8px 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.cmd-item:hover, .cmd-item:focus {
+  background: var(--panel);
+  border-color: var(--amber);
+  color: var(--strong);
+  outline: none;
+}
+
+.cardset { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+.item { background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:var(--radius); padding:13px 15px; display:flex; flex-direction:column; gap:6px; box-shadow:var(--shadow); min-width:0; }
+.item.t1 { border-left-color:var(--good); } .item.t2 { border-left-color:var(--amber); } .item.t3 { border-left-color:var(--blue); }
+.item .top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:nowrap; }
+.item-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; flex:1 1 0; min-width:0; }
+.item .top .btn { flex-shrink:0; margin-left:0; }
+.item-tape { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 9px; background:var(--bg); border:1px solid color-mix(in srgb,var(--line) 65%,transparent); border-radius:5px; }
+.item-px { display:flex; align-items:baseline; gap:7px; font-family:var(--font-mono); font-size:12.5px; }
+.checks { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:10px; margin:12px 0; }
+.chk { background:var(--bg); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:6px; padding:10px 12px; min-width:0; }
+.chk.green { border-left-color:var(--good); } .chk.amber { border-left-color:var(--warn); } .chk.red { border-left-color:var(--bad); }
+.vbanner { padding:12px 15px; border-radius:6px; border:1px solid var(--line); border-left:4px solid var(--line); background:var(--panel); display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+.vbanner.PROCEED { border-left-color:var(--good); } .vbanner.WAIT { border-left-color:var(--warn); }
+.vbanner.RESIZE_OR_SWITCH { border-left-color:var(--amber); } .vbanner.PASS { border-left-color:var(--bad); }
+.vbanner.PAPER_ONLY { border-left-color:var(--amber); border-left-style:dashed; }
+.vbanner-head { flex:1 1 300px; min-width:0; color:var(--strong); }
+.vbanner-acts { display:flex; gap:8px; flex-wrap:wrap; flex-shrink:0; margin-left:auto; }
+.vtabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px 12px; margin:10px 0 14px; }
+.vcard { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px 12px; cursor:pointer; transition:border-color .12s ease; min-width:0; }
+.vcard:hover { border-color:var(--amber); }
+.vcard.on { border-color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber); background:color-mix(in srgb,var(--amber) 6%,var(--bg)); }
+.vcard.blk { opacity:.68; }
+.rcards { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px; margin:10px 0 12px; }
+.rcard { background:var(--bg); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:6px; padding:11px 13px; cursor:pointer; display:flex; flex-direction:column; gap:5px; transition:border-color .12s ease; min-width:0; }
+.rcard:hover { border-color:var(--amber); }
+.rcard.rank1 { border-left-color:var(--good); }
+.rcard.on { border-color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber); background:color-mix(in srgb,var(--amber) 6%,var(--bg)); }
+.rcard.unavail { opacity:.62; cursor:default; }
+.rcard.unavail:hover { border-color:var(--line); }
+.score-pill { margin-left:auto; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:700; background:var(--panel); border:1px solid var(--line); color:var(--strong); white-space:nowrap; }
+.score-line { font-size:11px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 9px; }
+.why-box { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:11px 13px; min-width:0; }
+.why-box ul { margin:4px 0 0; padding-left:18px; }
+.why-box li { margin:3px 0; }
+.honest-bar { padding:8px 12px; background:var(--panel); border:1px solid color-mix(in srgb,var(--blue) 35%,var(--line)); border-left:3px solid var(--blue); border-radius:6px; font-size:12px; margin-bottom:10px; }
+.mx th { text-align:center; padding:6px; } .mx th:first-child { text-align:left; }
+.mx td { text-align:right; padding:7px 9px; border:1px solid var(--line); }
+.mx td:first-child { text-align:left; border:0; border-bottom:1px solid var(--line); color:var(--muted); }
+.form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(122px,1fr)); gap:10px 10px; align-items:end; }
+.fact { padding:8px 0; border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent); }
+.fact:last-child { border-bottom:0; }
+.err { color:var(--bad); min-height:1.4em; }
+.fdot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+.f-ok { background:var(--good); } .f-stale { background:var(--warn); } .f-empty { background:var(--bad); } .f-refreshing { background:var(--blue); }
+.action-banner { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 14px; background:color-mix(in srgb,var(--bad-fill) 42%,var(--panel)); border:1px solid var(--bad); border-left:4px solid var(--bad); border-radius:var(--radius); margin-bottom:14px; }
+.action-banner.warn-only { background:color-mix(in srgb,var(--warn) 14%,var(--panel)); border-color:var(--warn); border-left-color:var(--warn); }
+.ladder { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-top:10px; }
+.ladder div { padding:2px 0; }
+.ticket { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin:8px 0 0; overflow-x:auto; font-size:12px; line-height:1.45; white-space:pre; }
+.pbar { height:10px; background:var(--bg); border:1px solid var(--line); border-radius:999px; overflow:hidden; margin:8px 0; }
+.pfill { height:100%; background:var(--amber); transition:width .25s ease; }
+.pfill.done { background:var(--good); }
+.chk-inline { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; cursor:pointer; min-height:var(--ctrl-h); }
+.cal-pill { display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:11px; white-space:nowrap; }
+.cal-pill.macro { border-color:color-mix(in srgb,var(--amber) 55%,var(--line)); color:var(--amber); background:color-mix(in srgb,var(--amber) 10%,var(--surface)); }
+.cal-pill.stress { border-color:color-mix(in srgb,var(--bad) 65%,var(--line)); color:var(--bad); background:var(--bad-bg); }
+.cal-pill.struct { color:var(--blue); border-color:color-mix(in srgb,var(--blue) 45%,var(--line)); background:var(--blue-bg); }
+.ctx-strip { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px; }
+.ctx-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid var(--line); background:var(--panel); cursor:help; }
+.ctx-pill.warning { color:var(--bad); border-color:color-mix(in srgb,var(--bad) 65%,var(--line)); background:var(--bad-bg); }
+.ctx-pill.info { color:var(--amber); border-color:color-mix(in srgb,var(--amber) 55%,var(--line)); background:color-mix(in srgb,var(--amber) 10%,var(--surface)); }
+.ctx-pill.muted { color:var(--muted); }
+.fan-wrap { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px 10px 6px; margin:10px 0; }
+.fan-wrap .fan-svg { width:100%; overflow:hidden; }
+.fan-wrap svg { display:block; max-width:none; }
+.fan-wrap svg text { font-family:var(--font-mono); font-size:10.5px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+
+.fan-leg { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:11px; color:var(--muted); margin-top:4px; }
+.fan-leg i { display:inline-block; width:12px; height:8px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+.eval-strip { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:10px 15px; border-radius:var(--radius); background:linear-gradient(90deg,color-mix(in srgb,var(--amber) 11%,var(--panel)),var(--surface)); border:1px solid var(--line); box-shadow:var(--shadow); }
+.slider-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0; padding:8px 11px; background:var(--bg); border:1px solid var(--line); border-radius:6px; font-size:12px; }
+.slider-row input[type=range] { flex:1 1 140px; }
+.trust-drawer { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:11px 15px; box-shadow:var(--shadow); }
+.trust-drawer summary { cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-weight:700; color:var(--strong); list-style:none; }
+.trust-drawer summary::-webkit-details-marker { display:none; }
+.book-bars { display:grid; gap:9px; margin:12px 0; }
+.bbar-row { display:grid; grid-template-columns:165px 1fr minmax(145px,auto); gap:10px; align-items:center; font-size:12px; }
+.bbar-row b { white-space:nowrap; }
+@media (max-width:680px){ .bbar-row{grid-template-columns:1fr; gap:4px} }
+.bbar-track { height:12px; background:var(--bg); border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+.bbar-fill { height:100%; border-radius:999px; transition:width .3s ease; }
+.bstack { display:flex; height:12px; border-radius:999px; overflow:hidden; border:1px solid var(--line); background:var(--bg); margin:8px 0 6px; }
+.finder-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:14px; }
+@media (prefers-reduced-motion:no-preference){ .busy { animation:pulse 1.3s ease-in-out infinite; } @keyframes pulse { 50% { opacity:.45 } } }
+.demo-ribbon{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:5px var(--page-pad-x);background:color-mix(in srgb,var(--amber) 11%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--amber) 35%,var(--line));font-family:var(--font-mono);font-size:11px;color:var(--ink);line-height:1.35}.demo-ribbon b{color:var(--amber)}.demo-ribbon .dr-dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 6px var(--good);flex-shrink:0}.demo-ribbon .dr-right{margin-left:auto;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="demo-ribbon" role="note"><span class="dr-dot" aria-hidden="true"></span><b>INTERACTIVE DEMO</b><span>Real archived market snapshot (2026-12-02) · Live in-browser Black-Scholes &amp; risk math</span><span class="dr-right">Paper / sandboxed · Zero live orders</span></div>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="bar">
+      <span class="brand"><span class="brand-mark">◆</span>Decision Hub</span>
+      <span class="switch" aria-label="Desk switcher">
+        <span aria-current="page">[★] Decide</span>
+        <a href="./desk.html" title="Stocks &amp; Options TFSA desk (press a)">[A] TFSA</a>
+        <a href="./crypto.html" title="Crypto &amp; Leverage desk (press b)">[B] Crypto</a>
+        <a href="./guide.html#decide" title="Platform Guide for Decide, Stocks &amp; Crypto (press g)">[?] Guide</a>
+      </span>
+      <span id="h-win" class="muted" style="font-size:12px"></span>
+      <span class="right">
+        <button class="btn" id="b-cmd" title="Quick jump command palette (Ctrl+K or /)">⌘K Jump</button>
+        <button class="btn" id="b-refresh">Refresh</button>
+        <button class="btn" id="b-density" title="Toggle Comfortable / Compact density">☰ Cozy</button>
+        <button class="btn" id="b-theme" title="Cycle theme: Dark / Slate / Paper (press t)">◐ Dark</button>
+      </span>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="finder">1 Find for Me</button>
+      <button role="tab" data-tab="evaluate">2 Evaluate My Idea</button>
+      <button role="tab" data-tab="scorecard">3 My Scorecard</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="ctx-deck">
+    <div class="ctx-row" id="freshness-bar"><span class="muted">Checking data freshness…</span></div>
+    <div class="ctx-row muted" id="weather-bar" title="How wild markets are now against four years (history odds, never direction)"></div>
+    <div class="ctx-row subtle" id="cal-bar" aria-label="Upcoming 14-day macro and expiry calendar"></div>
+  </div>
+  <div id="action-banner"></div>
+  <div id="notices"></div>
+  <section id="tab-finder" class="tab" role="tabpanel"></section>
+  <section id="tab-evaluate" class="tab" role="tabpanel"></section>
+  <section id="tab-scorecard" class="tab" role="tabpanel"></section>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<dialog id="cmd-dlg" class="cmd-dlg" aria-label="Quick jump palette"></dialog>
+<script>window.__DEMO_META={page:"decide",snapshotDate:"2026-12-02"};</script>
+<script src="./demo-engine.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const S = {
+  tab: 'finder',
+  assetFilter: 'all',
+  finder: null,
+  freshness: null,
+  actionAlerts: [],
+  refreshingData: false,
+  evalReq: { symbol:'SPY', asset_class:'auto', direction:'bull', horizon_days:14, risk_usd:150, stop_pct:5, target_pct:'', leverage:'', account_type:'tfsa', vehicle_id:null, source:'my_idea', signal_id:null, refresh_live_quotes:false },
+  evalRes: null,
+  evalBusy: false,
+  evalErr: '',
+  evalSeq: 0,
+  journal: null,
+  calendar: null,
+  bookRisk: null,
+  bookInput: '',
+  bookBusy: false
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ok = x => typeof x === 'number' && isFinite(x);
+const na = 'n/a';
+const usd = (x,d=0) => ok(x) ? (x<0?'-':'')+'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}) : na;
+const susd = (x,d=0) => ok(x) ? (x>=0?'+':'')+usd(x,d) : na;
+const px = x => !ok(x) ? na : '$'+(x>=1000 ? x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : Number(x.toPrecision(5)).toString());
+// ---- shared quant UI kit (src/web_chrome.py) ----
+const DENSITY_KEY = 'options-desk-density';
+function _applyDensity(d) {
+  const mode = d === 'compact' ? 'compact' : 'comfortable';
+  document.documentElement.setAttribute('data-density', mode);
+  const b = document.getElementById('b-density');
+  if (b) b.textContent = mode === 'compact' ? '≡ Compact' : '☰ Cozy';
+  return mode;
+}
+function toggleDensity() {
+  const cur = document.documentElement.getAttribute('data-density') === 'compact' ? 'compact' : 'comfortable';
+  const nxt = cur === 'compact' ? 'comfortable' : 'compact';
+  _applyDensity(nxt);
+  try { localStorage.setItem(DENSITY_KEY, nxt); } catch {}
+  showHudToast('Density: ' + (nxt === 'compact' ? 'Compact (Bloomberg)' : 'Comfortable'), 'info');
+}
+(function _initDensity() {
+  let saved = null;
+  try { saved = localStorage.getItem(DENSITY_KEY); } catch {}
+  _applyDensity(saved || 'comfortable');
+  window.addEventListener('storage', ev => {
+    if (ev.key === DENSITY_KEY && ev.newValue) _applyDensity(ev.newValue);
+  });
+})();
+
+let _hudToastTimer = null;
+function showHudToast(msg, tone) {
+  let el = document.getElementById('hud-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'hud-toast';
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+  }
+  el.textContent = String(msg || '');
+  el.className = 'show' + (tone ? ' ' + tone : '');
+  clearTimeout(_hudToastTimer);
+  _hudToastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function hudTip(e, html) {
+  let el = document.getElementById('hud-tip');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'hud-tip';
+    document.body.appendChild(el);
+  }
+  if (!e || !html) { el.style.display = 'none'; return; }
+  el.innerHTML = html;
+  el.style.display = 'block';
+  const tw = el.offsetWidth || 200, th = el.offsetHeight || 40;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + tw > window.innerWidth - 10) x = Math.max(8, e.clientX - tw - 14);
+  if (y + th > window.innerHeight - 10) y = Math.max(8, e.clientY - th - 14);
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+}
+
+let _sparkUid = 0;
+function sparkSvg(vals, opts) {
+  const arr = (Array.isArray(vals) ? vals : []).filter(v => typeof v === 'number' && isFinite(v));
+  if (arr.length < 2) return '';
+  const o = opts || {};
+  const W = o.w || 74, H = o.h || 22, pad = 2.5;
+  const lo = Math.min(...arr), hi = Math.max(...arr), span = hi - lo || Math.abs(hi) * 0.01 || 1;
+  const xOf = i => pad + (i / (arr.length - 1)) * (W - 2 * pad);
+  const yOf = v => pad + (1 - (v - lo) / span) * (H - 2 * pad);
+  const up = arr[arr.length - 1] >= arr[0];
+  const col = o.color || (up ? 'var(--good)' : 'var(--bad)');
+  const gid = 'spg' + (++_sparkUid);
+  const pts = arr.map((v, i) => xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1));
+  const area = `${xOf(0).toFixed(1)},${(H - pad).toFixed(1)} ${pts.join(' ')} ${xOf(arr.length - 1).toFixed(1)},${(H - pad).toFixed(1)}`;
+  const lx = xOf(arr.length - 1).toFixed(1), ly = yOf(arr[arr.length - 1]).toFixed(1);
+  return `<svg class="spark-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">` +
+    `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.28"/><stop offset="100%" stop-color="${col}" stop-opacity="0.02"/></linearGradient></defs>` +
+    `<polygon points="${area}" fill="url(#${gid})"/>` +
+    `<polyline fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(' ')}"/>` +
+    `<circle cx="${lx}" cy="${ly}" r="2.1" fill="${col}"/></svg>`;
+}
+
+function vixCurveSvg(vc, termLabel) {
+  if (!vc || typeof vc !== 'object') return '';
+  const order = [['vix9d', '9D'], ['vix', '30D'], ['vix3m', '3M'], ['vix6m', '6M']];
+  const pts = order.map(([k, lbl], i) => ({ i, k, lbl, v: Number(vc[k]) })).filter(p => isFinite(p.v) && p.v > 0);
+  if (pts.length < 2) return '';
+  const W = 270, H = 74, pL = 32, pR = 14, pT = 14, pB = 20;
+  const vs = pts.map(p => p.v);
+  const yMin = Math.min(...vs) * 0.90, yMax = Math.max(...vs) * 1.10 + 0.5;
+  const xOf = idx => pL + (idx / Math.max(1, pts.length - 1)) * (W - pL - pR);
+  const yOf = v => pT + (1 - (v - yMin) / (yMax - yMin)) * (H - pT - pB);
+  const inv = String(termLabel || '').toUpperCase().includes('BACKWARD') || pts[0].v > pts[pts.length - 1].v * 1.03;
+  const col = inv ? 'var(--bad)' : 'var(--good)';
+  const path = pts.map((p, idx) => (idx ? 'L' : 'M') + xOf(idx).toFixed(1) + ',' + yOf(p.v).toFixed(1)).join(' ');
+  const area = `M${xOf(0).toFixed(1)},${(H - pB).toFixed(1)} ` + pts.map((p, idx) => `L${xOf(idx).toFixed(1)},${yOf(p.v).toFixed(1)}`).join(' ') + ` L${xOf(pts.length - 1).toFixed(1)},${(H - pB).toFixed(1)} Z`;
+  const dots = pts.map((p, idx) => {
+    const cx = xOf(idx).toFixed(1), cy = yOf(p.v).toFixed(1);
+    return `<circle cx="${cx}" cy="${cy}" r="3" fill="${col}" stroke="var(--bg)" stroke-width="1.2"/>` +
+      `<text x="${cx}" y="${(yOf(p.v) - 6).toFixed(1)}" text-anchor="middle" style="fill:var(--strong);font-size:9.5px">${p.v.toFixed(1)}</text>` +
+      `<text x="${cx}" y="${H - 4}" text-anchor="middle" style="fill:var(--muted);font-size:9px">${p.lbl}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto" role="img" aria-label="CBOE VIX term structure">` +
+    `<line x1="${pL}" y1="${pT}" x2="${W - pR}" y2="${pT}" stroke="var(--line)" stroke-opacity=".4" stroke-dasharray="2,3"/>` +
+    `<line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="var(--line)" stroke-opacity=".6"/>` +
+    `<text x="${pL - 5}" y="${pT + 3}" text-anchor="end" style="fill:var(--muted);font-size:9px">${yMax.toFixed(0)}</text>` +
+    `<text x="${pL - 5}" y="${H - pB}" text-anchor="end" style="fill:var(--muted);font-size:9px">${yMin.toFixed(0)}</text>` +
+    `<path d="${area}" fill="${col}" fill-opacity="0.14"/>` +
+    `<path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
+    dots + `</svg>`;
+}
+
+function _parseSortVal(txt) {
+  const s = String(txt || '').trim();
+  if (!s || s === '—' || s === '-' || s.toLowerCase() === 'n/a') return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return Date.parse(s.slice(0, 10)) || s;
+  const m = s.replace(/,/g, '').match(/^([+-]?\$?\s*[+-]?\d+(?:\.\d+)?)([BMK%xR]?)/i);
+  if (m) {
+    let v = parseFloat(m[1].replace(/[$\s]/g, ''));
+    if (isFinite(v)) {
+      const suf = (m[2] || '').toUpperCase();
+      if (suf === 'B') v *= 1e9;
+      else if (suf === 'M') v *= 1e6;
+      else if (suf === 'K') v *= 1e3;
+      return v;
+    }
+  }
+  return s.toLowerCase();
+}
+
+function wireSortableTables(root) {
+  const scope = root || document;
+  scope.querySelectorAll('table').forEach(tbl => {
+    if (tbl.classList.contains('mx') || tbl.classList.contains('hm') || tbl.classList.contains('no-sort')) return;
+    if (tbl.dataset.sortWired) return;
+    const thead = tbl.tHead, tbody = tbl.tBodies && tbl.tBodies[0];
+    if (!thead || !tbody || !thead.rows.length) return;
+    tbl.dataset.sortWired = '1';
+    const ths = Array.from(thead.rows[0].cells);
+    ths.forEach((th, ci) => {
+      const label = (th.textContent || '').trim();
+      if (!label || /^(stage|action|liquidation rail|why)$/i.test(label)) return;
+      th.classList.add('sortable');
+      th.addEventListener('click', () => {
+        const rows = Array.from(tbody.rows).filter(r => r.cells.length > ci);
+        if (rows.length < 2) return;
+        const dir = th.classList.contains('sort-desc') ? 1 : -1;
+        ths.forEach(h => h.classList.remove('sort-asc', 'sort-desc'));
+        th.classList.add(dir === 1 ? 'sort-asc' : 'sort-desc');
+        rows.sort((a, b) => {
+          const va = _parseSortVal(a.cells[ci].textContent);
+          const vb = _parseSortVal(b.cells[ci].textContent);
+          if (va === null && vb === null) return 0;
+          if (va === null) return 1;
+          if (vb === null) return -1;
+          if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+          return String(va).localeCompare(String(vb)) * dir;
+        });
+        rows.forEach(r => tbody.appendChild(r));
+      });
+    });
+  });
+}
+
+(function _watchTables() {
+  const run = () => wireSortableTables(document);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+  if (typeof MutationObserver !== 'undefined') {
+    let t = null;
+    new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(run, 80);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+})();
+
+function metricChipsHtml(text) {
+  const s = String(text || '');
+  const specs = [
+    ['Sharpe', /Sharpe\s+([+-]?\d+(?:\.\d+)?)/i, ''],
+    ['PF', /\bPF\s+(\d+(?:\.\d+)?)/i, 'good'],
+    ['Win', /\b(\d{2,3}%)\s*(?:\[|\(n=)/i, 'good'],
+    ['Avg', /Avg\s+([+-]\d+(?:\.\d+)?%)/i, ''],
+    ['DD', /(?:Drawdown|AvgLoss)\s+(-?\d+(?:\.\d+)?%)/i, 'bad'],
+    ['12-1m', /12-1m\s+([+-]?\d+(?:\.\d+)?%)/i, 'good'],
+    ['vs 200d', /([+-]?\d+(?:\.\d+)?%)\s+vs\s+200d/i, ''],
+    ['RSI2', /RSI2?=(\d+(?:\.\d+)?)/i, 'warn'],
+    ['Fric', /Fric\s+(\d+(?:\.\d+)?%)/i, ''],
+  ];
+  const out = [];
+  for (const [lbl, re, tone] of specs) {
+    const m = s.match(re);
+    if (!m) continue;
+    let cls = tone;
+    if (!cls && m[1].startsWith('+')) cls = 'good';
+    else if (!cls && m[1].startsWith('-')) cls = 'bad';
+    out.push(`<span class="mchip ${cls}"><span>${lbl}</span><b>${m[1]}</b></span>`);
+    if (out.length >= 5) break;
+  }
+  return out.length ? `<div class="mchips">${out.join('')}</div>` : '';
+}
+// ---- end shared quant UI kit ----
+
+// ---- shared fan chart (src/ui_fan_chart.py) ----
+const FAN_SRC = new Map();
+let fanSeq = 0;
+const FAN_FONT = 10.5, FAN_CHAR = FAN_FONT * 0.62, FAN_GAP = 13;
+const fanTextW = s => String(s).length * FAN_CHAR;
+const fpx = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+// spec: {tape:[{date,close}], fan:[{date,p025,p10,p25,p50,p75,p90,p975}], price, nowLabel, endDate, lineColor,
+//        lineLabel, events:[{date,label,color}], levels:[{val,label,color,dash}], zone:{val,side,color,label,tag}, aria}
+function fanChart(spec) {
+  if (!spec || !Array.isArray(spec.fan) || spec.fan.length < 2) return '';
+  const id = 'fan' + (++fanSeq);
+  FAN_SRC.set(id, spec);
+  requestAnimationFrame(fitFans);
+  const tapeN = Array.isArray(spec.tape) ? spec.tape.length : 0;
+  const legend = [
+    `<span><i style="background:${spec.lineColor};height:2px"></i>${esc(spec.lineLabel || `Last ${tapeN}d close`)}</span>`,
+    '<span><i style="background:color-mix(in srgb,var(--good) 45%,transparent)"></i>50% core</span>',
+    '<span><i style="background:color-mix(in srgb,var(--amber) 40%,transparent)"></i>80% range</span>',
+    '<span><i style="background:color-mix(in srgb,var(--amber) 22%,transparent)"></i>95% outer tail</span>',
+    spec.zone ? `<span><i style="background:${spec.zone.color};opacity:.45"></i>${esc(spec.zone.label)}</span>` : '',
+    '<span class="muted" style="margin-left:auto">Hover to inspect bands</span>',
+  ].join('');
+  return `<div class="fan-wrap"><div class="fan-svg" id="${id}">${fanSvg(spec, 640)}</div><div class="fan-leg">${legend}</div></div>`;
+}
+
+function wireFanHover(el, spec, W) {
+  if (!el || typeof el.querySelector !== 'function') return;
+  const svg = el.querySelector('svg');
+  if (!svg) return;
+  const xh = svg.querySelector('.fan-xh');
+  const dot = svg.querySelector('.fan-dot');
+  const d0 = svg.dataset;
+  const x0 = parseFloat(d0.x0), plotW = parseFloat(d0.pw), histN = parseInt(d0.hn, 10) || 0, slots = parseInt(d0.sl, 10) || 1;
+  const yTop = parseFloat(d0.yt), plotH = parseFloat(d0.ph), yMin = parseFloat(d0.ymin), yMax = parseFloat(d0.ymax);
+  const tape = Array.isArray(spec.tape) ? spec.tape : [];
+  const fan = spec.fan || [];
+  const yOf = v => yTop + (1 - (v - yMin) / Math.max(yMax - yMin, 1e-9)) * plotH;
+  const showTip = (ev, html) => {
+    if (typeof hudTip === 'function') hudTip(ev, html);
+    else if (typeof tip === 'function') tip(ev, html);
+  };
+  svg.onmousemove = ev => {
+    const r = svg.getBoundingClientRect();
+    if (!(r.width > 0)) return;
+    const mx = (ev.clientX - r.left) * (W / r.width);
+    const idx = Math.max(0, Math.min(slots, Math.round(((mx - x0) / Math.max(plotW, 1)) * slots)));
+    const cx = x0 + (idx / slots) * plotW;
+    if (xh) { xh.setAttribute('x1', cx.toFixed(1)); xh.setAttribute('x2', cx.toFixed(1)); xh.setAttribute('visibility', 'visible'); }
+    if (idx <= histN && tape.length) {
+      const pt = tape[Math.min(idx, tape.length - 1)];
+      if (dot && pt && ok(pt.close)) { dot.setAttribute('cx', cx.toFixed(1)); dot.setAttribute('cy', yOf(pt.close).toFixed(1)); dot.setAttribute('visibility', 'visible'); }
+      const chg = ok(spec.price) && spec.price > 0 ? ((pt.close / spec.price - 1) * 100) : null;
+      const chgStr = chg !== null ? ` (${chg >= 0 ? '+' : ''}${chg.toFixed(1)}% vs now)` : '';
+      showTip(ev, `<b>${esc(pt.date || '')}</b><br/>Close: <b>${fpx(pt.close)}</b>${esc(chgStr)}`);
+    } else {
+      const fi = Math.max(0, Math.min(fan.length - 1, idx - histN));
+      const fp = fan[fi];
+      if (!fp) return;
+      if (dot && ok(fp.p50)) { dot.setAttribute('cx', cx.toFixed(1)); dot.setAttribute('cy', yOf(fp.p50).toFixed(1)); dot.setAttribute('visibility', 'visible'); }
+      showTip(ev,
+        `<b>${esc(fp.date || '')}</b>${fi > 0 ? ` <span class="muted">(step +${fi})</span>` : ' <span class="muted">(now)</span>'}<br/>` +
+        `Median: <b>${fpx(fp.p50)}</b><br/>` +
+        `<span style="color:var(--good)">50% core:</span> ${fpx(fp.p25)} – ${fpx(fp.p75)}<br/>` +
+        `<span style="color:var(--amber)">80% range:</span> ${fpx(fp.p10)} – ${fpx(fp.p90)}<br/>` +
+        `<span class="muted">95% tail:</span> ${fpx(fp.p025)} – ${fpx(fp.p975)}`
+      );
+    }
+  };
+  svg.onmouseleave = () => {
+    if (xh) xh.setAttribute('visibility', 'hidden');
+    if (dot) dot.setAttribute('visibility', 'hidden');
+    showTip(null, '');
+  };
+}
+
+function fitFans() {
+  for (const [id, spec] of FAN_SRC) {
+    const el = document.getElementById(id);
+    if (!el) { FAN_SRC.delete(id); continue; }
+    const w = Math.round(el.clientWidth);
+    if (w < 160) continue;
+    if (Math.abs(w - (el._fanW || 0)) >= 4) {
+      el._fanW = w;
+      el.innerHTML = fanSvg(spec, w);
+      wireFanHover(el, spec, w);
+    } else if (!el._fanWired) {
+      el._fanWired = true;
+      wireFanHover(el, spec, el._fanW || 640);
+    }
+  }
+}
+window.addEventListener('resize', () => requestAnimationFrame(fitFans));
+
+// Push labels apart vertically: sorted by y, each at least FAN_GAP below the last, kept inside [lo, hi].
+function fanSpread(items, lo, hi) {
+  const out = items.slice().sort((a, b) => a.y - b.y);
+  for (let i = 1; i < out.length; i++) out[i].y = Math.max(out[i].y, out[i - 1].y + FAN_GAP);
+  if (out.length && out[out.length - 1].y > hi) {
+    out[out.length - 1].y = hi;
+    for (let i = out.length - 2; i >= 0; i--) out[i].y = Math.min(out[i].y, out[i + 1].y - FAN_GAP);
+  }
+  for (const it of out) it.y = Math.max(lo, it.y);
+  return out;
+}
+
+function fanSvg(spec, W) {
+  const tape = Array.isArray(spec.tape) ? spec.tape : [];
+  const fan = spec.fan;
+  const levels = (spec.levels || []).filter(l => ok(l.val));
+  const zone = spec.zone && ok(spec.zone.val) && spec.zone.val > 0 ? spec.zone : null;
+  const vals = [...tape.map(t => t.close), ...fan.flatMap(f => [f.p025, f.p975]), spec.price, ...levels.map(l => l.val)];
+  if (zone) vals.push(zone.val);
+  const loRaw = Math.min(...vals), hiRaw = Math.max(...vals);
+  const padV = Math.max((hiRaw - loRaw) * 0.08, spec.price * 0.01);
+  const yMin = Math.max(0.0001, loRaw - padV), yMax = hiRaw + padV;
+  // Round tick values (1, 2, 2.5 or 5 x 10^n), about five of them, labelled with only the decimals the step needs.
+  const span = yMax - yMin, mag = Math.pow(10, Math.floor(Math.log10(span / 5)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).reduce((a, b) => Math.abs(span / b - 5) < Math.abs(span / a - 5) ? b : a);
+  const ticks = [];
+  for (let v = Math.ceil(yMin / step) * step; v <= yMax + step * 1e-9; v += step) ticks.push(v);
+  const tickDp = Math.max(0, Math.min(2, -Math.floor(Math.log10(step) + 1e-9) + (step / mag === 2.5 ? 1 : 0)));
+  const tpx = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: tickDp, maximumFractionDigits: tickDp});
+
+  const lastFan = fan[fan.length - 1];
+  const right = [
+    {val: lastFan.p90, text: `80% ${fpx(lastFan.p90)}`, color: 'var(--amber)'},
+    {val: lastFan.p10, text: `80% ${fpx(lastFan.p10)}`, color: 'var(--amber)'},
+    ...levels.map(l => ({val: l.val, text: `${l.label} ${fpx(l.val)}`, color: l.color})),
+  ];
+  if (zone) right.push({val: zone.val, text: `${zone.tag || 'LIQ'} ${fpx(zone.val)}`, color: zone.color});
+  const endDate = spec.endDate || lastFan.date || '';
+
+  const narrow = W < 420;
+  const padL = Math.ceil(Math.max(...ticks.map(v => fanTextW(tpx(v))))) + 10;
+  const padR = narrow ? 8 : Math.ceil(Math.max(fanTextW(endDate), ...right.map(r => fanTextW(r.text)))) + 12;
+  const H = Math.round(Math.min(300, Math.max(210, W * 0.36)));
+  const padT = 30, padB = 24;
+  const x0 = padL, x1 = W - padR, plotW = x1 - x0, yTop = padT, yBot = H - padB, plotH = yBot - yTop;
+  const yOf = v => yTop + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+  const histN = Math.max(0, tape.length - 1);
+  const slots = Math.max(2, histN + (fan.length - 1));
+  const xHist = i => x0 + (i / slots) * plotW;
+  const xFan = i => x0 + ((histN + i) / slots) * plotW;
+  const splitX = xFan(0);
+
+  const poly = (loK, hiK) => {
+    const top = fan.map((f, i) => `${xFan(i).toFixed(1)},${yOf(f[hiK]).toFixed(1)}`);
+    const bot = fan.map((f, i) => `${xFan(i).toFixed(1)},${yOf(f[loK]).toFixed(1)}`).reverse();
+    return `${top.join(' ')} ${bot.join(' ')}`;
+  };
+  const histPath = tape.map((t, i) => `${i ? 'L' : 'M'}${xHist(i).toFixed(1)},${yOf(t.close).toFixed(1)}`).join(' ');
+  const histArea = tape.length >= 2
+    ? `M${xHist(0).toFixed(1)},${yBot.toFixed(1)} ${tape.map((t, i) => `L${xHist(i).toFixed(1)},${yOf(t.close).toFixed(1)}`).join(' ')} L${xHist(tape.length - 1).toFixed(1)},${yBot.toFixed(1)} Z`
+    : '';
+  const medPath = fan.map((f, i) => `${i ? 'L' : 'M'}${xFan(i).toFixed(1)},${yOf(f.p50).toFixed(1)}`).join(' ');
+
+  const grid = ticks.map(v => {
+    const y = yOf(v).toFixed(1);
+    return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="var(--line)" stroke-opacity="0.4" stroke-dasharray="2,3"/>` +
+           `<text x="${x0 - 6}" y="${(+y + 3.5).toFixed(1)}" text-anchor="end">${esc(tpx(v))}</text>`;
+  }).join('');
+
+  // Event lines; labels within one label-width of each other are joined into one ("FOMC · CPI").
+  const t0 = Date.parse(fan[0].date + 'T00:00:00Z'), t1 = Date.parse(lastFan.date + 'T00:00:00Z');
+  const evs = (spec.events || []).map(ev => {
+    const ms = Date.parse(ev.date + 'T00:00:00Z');
+    if (!isFinite(ms) || !(t1 > t0) || ms <= t0 || ms > t1) return null;
+    return {...ev, x: splitX + ((ms - t0) / (t1 - t0)) * (x1 - splitX)};
+  }).filter(Boolean).sort((a, b) => a.x - b.x);
+  const groups = [];
+  for (const ev of evs) {
+    const g = groups[groups.length - 1];
+    if (g && ev.x - g.xs[g.xs.length - 1] < fanTextW(g.labels.join(' · ') + ' ' + ev.label) / 2 + 6) {
+      g.xs.push(ev.x); g.labels.push(ev.label);
+    } else groups.push({xs: [ev.x], labels: [ev.label], color: ev.color});
+  }
+  const evLines = evs.map(ev => `<line x1="${ev.x.toFixed(1)}" y1="${yTop}" x2="${ev.x.toFixed(1)}" y2="${yBot}" stroke="${ev.color}" stroke-dasharray="3,3" stroke-opacity="0.75"/>`).join('');
+  const evText = groups.map(g => {
+    const text = g.labels.join(' · '), w = fanTextW(text);
+    const mid = (g.xs[0] + g.xs[g.xs.length - 1]) / 2;
+    const x = Math.min(W - 2 - w / 2, Math.max(x0 + w / 2, mid));
+    return `<text x="${x.toFixed(1)}" y="${yTop - 8}" text-anchor="middle" style="fill:${g.color}">${esc(text)}</text>`;
+  }).join('');
+
+  let zoneSvg = '';
+  if (zone) {
+    const yz = yOf(zone.val);
+    const ry = zone.side === 'long' ? yz : yTop, rh = zone.side === 'long' ? Math.max(0, yBot - yz) : Math.max(0, yz - yTop);
+    zoneSvg = `<rect x="${splitX.toFixed(1)}" y="${ry.toFixed(1)}" width="${(x1 - splitX).toFixed(1)}" height="${rh.toFixed(1)}" fill="${zone.color}" fill-opacity="0.16"/>` +
+              `<line x1="${splitX.toFixed(1)}" y1="${yz.toFixed(1)}" x2="${x1}" y2="${yz.toFixed(1)}" stroke="${zone.color}" stroke-width="1.4"/>`;
+  }
+  const levelLines = levels.map(l => {
+    const y = yOf(l.val).toFixed(1);
+    return `<line x1="${splitX.toFixed(1)}" y1="${y}" x2="${x1}" y2="${y}" stroke="${l.color}" stroke-width="1.3" ${l.dash ? `stroke-dasharray="${l.dash}"` : ''}/>`;
+  }).join('');
+  const rightText = narrow ? '' : fanSpread(right.map(r => ({...r, y: yOf(r.val) + 3.5})), yTop + 4, yBot + 3.5)
+    .map(r => `<text x="${x1 + 6}" y="${r.y.toFixed(1)}" style="fill:${r.color}">${esc(r.text)}</text>`).join('');
+
+  // Bottom row: start date at the left, "NOW $x" ending at the split line, end date in the right-hand margin.
+  const nowText = `${spec.nowLabel || 'NOW'} ${fpx(spec.price)}`;
+  const startText = tape.length ? tape[0].date : '';
+  const nowX = Math.max(splitX - 4, x0 + fanTextW(nowText));
+  const showStart = startText && x0 + fanTextW(startText) + 12 < nowX - fanTextW(nowText);
+  const yLab = H - 6;
+  const bottom = (showStart ? `<text x="${x0}" y="${yLab}">${esc(startText)}</text>` : '') +
+    `<text x="${nowX.toFixed(1)}" y="${yLab}" text-anchor="end" style="fill:var(--strong)">${esc(nowText)}</text>` +
+    (narrow ? `<text x="${x1}" y="${yLab}" text-anchor="end">${esc(endDate)}</text>` : `<text x="${x1 + 6}" y="${yLab}">${esc(endDate)}</text>`);
+
+  const gid = 'fhg' + fanSeq;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" data-x0="${x0}" data-pw="${plotW}" data-hn="${histN}" data-sl="${slots}" data-yt="${yTop}" data-ph="${plotH}" data-ymin="${yMin}" data-ymax="${yMax}" style="cursor:crosshair" role="img" aria-label="${esc(spec.aria || 'Price history and probability cone')}">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${spec.lineColor}" stop-opacity="0.22"/><stop offset="100%" stop-color="${spec.lineColor}" stop-opacity="0.01"/></linearGradient></defs>
+      ${grid}
+      ${histArea ? `<path d="${histArea}" fill="url(#${gid})"/>` : ''}
+      <polygon points="${poly('p025', 'p975')}" fill="var(--amber)" fill-opacity="0.12"/>
+      <polygon points="${poly('p10', 'p90')}" fill="var(--amber)" fill-opacity="0.22"/>
+      <polygon points="${poly('p25', 'p75')}" fill="var(--good)" fill-opacity="0.24"/>
+      ${zoneSvg}
+      ${evLines}
+      <line x1="${splitX.toFixed(1)}" y1="${yTop}" x2="${splitX.toFixed(1)}" y2="${yBot}" stroke="var(--line-strong)" stroke-width="1.2"/>
+      ${histPath ? `<path d="${histPath}" fill="none" stroke="${spec.lineColor}" stroke-width="2" stroke-linejoin="round"/>` : ''}
+      <path d="${medPath}" fill="none" stroke="var(--strong)" stroke-width="1.4" stroke-dasharray="4,3"/>
+      ${levelLines}
+      <circle cx="${splitX.toFixed(1)}" cy="${yOf(spec.price).toFixed(1)}" r="6" fill="var(--amber)" fill-opacity="0.22"/>
+      <circle cx="${splitX.toFixed(1)}" cy="${yOf(spec.price).toFixed(1)}" r="3.6" fill="var(--amber)" stroke="var(--bg)" stroke-width="1.4"/>
+      <line class="fan-xh" y1="${yTop}" y2="${yBot}" stroke="var(--strong)" stroke-opacity="0.7" stroke-dasharray="2,3" visibility="hidden"/>
+      <circle class="fan-dot" r="3.5" fill="var(--strong)" stroke="var(--bg)" stroke-width="1.4" visibility="hidden"/>
+      ${evText}
+      ${rightText}
+      ${bottom}
+    </svg>`;
+}
+// ---- end shared fan chart ----
+
+const pct = (x,d=1) => ok(x) ? (x*100).toFixed(d)+'%' : na;
+const spct = (x,d=1) => ok(x) ? (x>=0?'+':'')+pct(x,d) : na;
+const num = (x,d=2) => ok(x) ? x.toFixed(d) : na;
+const sgn = x => !ok(x) ? 'muted' : x>0 ? 'good' : x<0 ? 'bad' : '';
+const words = s => esc(String(s??'').replace(/_/g,' '));
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json','X-Decision-Hub':'1'}, body:JSON.stringify(body)};
+  let res;
+  try { res = await fetch('/decide/api/' + path, opt); } catch { throw new Error('Server is not answering. Start it with: opt web'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
+  return data;
+}
+
+/* ── Unified Freshness Bar & Urgent Action Banner ─────────────────────── */
+function renderFreshness() {
+  const el = $('freshness-bar'); if (!el) return;
+  const f = S.freshness;
+  if (!f) { el.innerHTML = '<span class="muted">Checking data freshness…</span>'; return; }
+  const eq = f.equity_ohlcv || {}, ch = f.chain_archive || {}, cr = f.crypto_snapshot || {};
+  const dot = st => `<span class="fdot f-${esc(st || 'empty')}"></span>`;
+  const eqTxt = eq.last_date ? `${eq.last_date} (${eq.symbols || 0} sym)` : 'empty';
+  const chTxt = ch.last_date ? `${ch.last_date} (${ch.symbols || 0} sym)` : 'empty';
+  let crTxt = 'not scanned yet';
+  if (cr.status === 'refreshing') crTxt = 'refreshing…';
+  else if (cr.asof_ms) {
+    const mins = ok(cr.age_sec) ? Math.round(cr.age_sec / 60) : 0;
+    crTxt = `${mins < 1 ? 'live' : mins + 'm ago'} (${cr.universe_count || 0} coins)`;
+  }
+  const dis = S.refreshingData ? 'disabled' : '';
+  el.innerHTML = `
+    <span>${dot(eq.status)}<b>OHLCV:</b> ${esc(eqTxt)}</span>
+    <span>${dot(ch.status)}<b>Chains:</b> ${esc(chTxt)}</span>
+    <span>${dot(cr.status)}<b>Crypto:</b> ${esc(crTxt)}</span>
+    <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn" data-dref="crypto" ${dis}>${S.refreshingData ? 'Refreshing…' : 'Refresh Crypto'}</button>
+      <button type="button" class="btn" data-dref="all" ${dis}>Refresh All</button>
+    </span>`;
+}
+
+async function loadFreshness() {
+  try { S.freshness = await api('freshness'); renderFreshness(); } catch {}
+}
+
+async function triggerDataRefresh(target) {
+  if (S.refreshingData) return;
+  S.refreshingData = true; renderFreshness();
+  try {
+    const res = await api('refresh', {target});
+    if (res && res.freshness) S.freshness = res.freshness;
+    $('notices').innerHTML = '';
+    if (S.tab === 'finder') await loadFinder();
+    else if (S.tab === 'scorecard') await loadJournal();
+    else if (S.tab === 'evaluate' && S.evalReq.symbol) await runEvaluate();
+    showHudToast('Data refreshed (' + target + ')', 'good');
+  } catch (err) {
+    $('notices').innerHTML = `<div class="notice bad">${esc(err.message)}</div>`;
+    showHudToast('Refresh failed', 'bad');
+  } finally {
+    S.refreshingData = false; renderFreshness();
+  }
+}
+
+function renderActionBanner() {
+  const el = $('action-banner'); if (!el) return;
+  const urgent = (S.actionAlerts || []).filter(a => a.severity === 'CRITICAL' || a.severity === 'WARN');
+  if (!urgent.length) { el.innerHTML = ''; return; }
+  const hasCrit = urgent.some(a => a.severity === 'CRITICAL');
+  const pills = urgent.slice(0, 5).map(a => `<span class="pill pill-${esc(a.severity)}">${esc(a.symbol)}: ${esc(a.title)}</span>`).join('');
+  const extra = urgent.length > 5 ? `<span class="muted">+${urgent.length - 5} more</span>` : '';
+  el.innerHTML = `<div class="action-banner ${hasCrit ? '' : 'warn-only'}">
+    <b style="color:var(--strong)">Action Required (${urgent.length})</b>
+    <span>${pills}${extra}</span>
+    <button type="button" class="btn go" style="margin-left:auto" data-tab="scorecard">Manage open positions →</button>
+  </div>`;
+}
+
+/* ── 14-Day Macro/Expiry Timeline & Cross-Asset Book Risk ─────────────── */
+function renderCalendar() {
+  const el = $('cal-bar'); if (!el) return;
+  const c = S.calendar;
+  if (!c) { el.innerHTML = ''; return; }
+  const evs = (c.events || []).slice(0, 7);
+  const mkt = c.market_vol || null;
+  const pills = evs.map(e => {
+    const d = Number(e.days_away);
+    const when = d <= 0 ? 'TODAY' : `T-${d}d`;
+    let extra = '';
+    if (e.kind === 'FOMC' && mkt && ok(mkt.fomc_max_prob)) extra = ` · ${Math.round(mkt.fomc_max_prob * 100)}%`;
+    const cls = e.category === 'macro' ? 'macro' : 'struct';
+    return `<span class="cal-pill ${cls}" title="${esc(e.label)} on ${esc(e.date)}"><b>${esc(when)}</b> ${esc(e.kind)} ${esc(String(e.date).slice(5))}${esc(extra)}</span>`;
+  }).join('');
+  const chips = [];
+  if (mkt && ok(mkt.vix9d) && ok(mkt.vix3m)) {
+    const inv = mkt.vix9d > mkt.vix3m;
+    chips.push(`<span class="cal-pill ${inv ? 'stress' : ''}" title="CBOE VIX term structure (VIX9D / VIX / VIX3M)">VIX9D/3M ${num(mkt.vix9d,1)}/${num(mkt.vix3m,1)}${inv ? ' INV' : ''}</span>`);
+  }
+  if (mkt && ok(mkt.hy_oas)) {
+    chips.push(`<span class="cal-pill ${mkt.hy_oas >= 5 ? 'stress' : ''}" title="ICE BofA US High Yield OAS">HY OAS ${num(mkt.hy_oas,2)}%</span>`);
+  }
+  el.innerHTML = `<span class="muted" style="font-weight:700">14d Calendar:</span> ${pills || '<span class="muted">No major macro/expiry prints in next 14d</span>'}${chips.length ? `<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${chips.join('')}</span>` : ''}`;
+}
+
+async function loadCalendar() {
+  try { S.calendar = await api('calendar'); renderCalendar(); } catch {}
+}
+
+function parseHoldingsInput(raw) {
+  const out = {};
+  for (const part of String(raw || '').split(/[,\n;]+/)) {
+    const m = part.trim().match(/^([A-Za-z0-9._-]+)\s*[:=]\s*\$?([0-9]+(?:\.[0-9]+)?)$/);
+    if (m) out[m[1].toUpperCase()] = +m[2];
+  }
+  return out;
+}
+
+function bookRiskCardHtml() {
+  const b = S.bookRisk;
+  const presets = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+    <form id="f-book-risk" style="display:flex;gap:6px;flex:1 1 260px;flex-wrap:wrap">
+      <input name="holdings" value="${esc(S.bookInput)}" placeholder="SPY=5000, QQQ=3000, BTC=2000" style="flex:1 1 210px;padding:4px 8px;background:var(--bg);border:1px solid var(--line);border-radius:3px"/>
+      <button type="submit" class="btn go" ${S.bookBusy ? 'disabled' : ''}>${S.bookBusy ? 'Simulating…' : 'Simulate Book'}</button>
+    </form>
+    <button type="button" class="btn" data-bpreset="SPY=5000, QQQ=3000, BTC=2000">SPY+QQQ+BTC</button>
+    <button type="button" class="btn" data-bpreset="SPY=6000, QQQ=4000">ETF Core</button>
+    <button type="button" class="btn" data-bpreset="">Desk Default</button>
+  </div>`;
+  if (!b) return `<div class="c12 box" id="book-risk-card"><h2>Cross-Asset Whole-Book 1-in-20 Bad Week <span class="badge b-muted">DESCRIPTIVE</span></h2>${presets}<p class="muted busy">Loading joint bad-week risk…</p></div>`;
+  if (!b.available) return `<div class="c12 box" id="book-risk-card"><h2>Cross-Asset Whole-Book 1-in-20 Bad Week <span class="badge b-muted">DESCRIPTIVE</span></h2>${presets}<p class="muted">${esc(b.reason || 'Unavailable.')}</p></div>`;
+  const maxVal = Math.max(b.sum_of_own_usd || 1, b.joint_bad_week_usd || 1, b.stress_bad_week_usd || 1);
+  const wPct = v => Math.max(4, Math.min(100, (v / maxVal) * 100)).toFixed(1);
+  const palette = ['#58a6ff', '#ffb03b', '#6ccf98', '#ff5a5f', '#c792ea', '#7fdbca'];
+  const ownEntries = Object.entries(b.own_bad_week_usd || {}).sort((a, z) => z[1] - a[1]);
+  const ownSum = ownEntries.reduce((acc, [, v]) => acc + v, 0) || 1;
+  const stackSegs = ownEntries.map(([tk, v], i) => `<div style="width:${(v / ownSum * 100).toFixed(1)}%;background:${palette[i % palette.length]}" title="${esc(tk)}: own bad week ${usd(v)} (${Math.round(v / ownSum * 100)}% of risk sum)"></div>`).join('');
+  const leg = ownEntries.map(([tk, v], i) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${palette[i % palette.length]}"></i><b class="mono">${esc(tk)}</b> <span class="muted">${usd(b.holdings[tk])} (own -${usd(v)})</span></span>`).join('');
+  return `<div class="c12 box" id="book-risk-card">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <h2 style="margin:0">Cross-Asset Whole-Book 1-in-20 Bad Week</h2>
+      <span class="badge b-muted">DESCRIPTIVE</span>
+      <span class="muted mono" style="margin-left:auto;font-size:12px">Total ${usd(b.total_usd)} · as of ${esc(b.asof)} (${b.common_sessions || ''} common sessions)</span>
+    </div>
+    ${presets}
+    <div class="book-bars">
+      <div class="bbar-row"><span class="muted">Joint 1-in-20 week</span><div class="bbar-track"><div class="bbar-fill" style="width:${wPct(b.joint_bad_week_usd)}%;background:var(--amber)"></div></div><b class="mono" style="text-align:right">-${usd(b.joint_bad_week_usd)} (${pct(b.joint_bad_week_pct,1)})</b></div>
+      <div class="bbar-row"><span class="muted">Naive sum of own</span><div class="bbar-track"><div class="bbar-fill" style="width:${wPct(b.sum_of_own_usd)}%;background:var(--blue)"></div></div><b class="mono muted" style="text-align:right">-${usd(b.sum_of_own_usd)} (${pct(b.sum_of_own_usd / b.total_usd,1)})</b></div>
+      ${ok(b.stress_bad_week_usd) ? `<div class="bbar-row"><span class="bad">Stressed (top 25% vol)</span><div class="bbar-track"><div class="bbar-fill" style="width:${wPct(b.stress_bad_week_usd)}%;background:var(--bad)"></div></div><b class="mono bad" style="text-align:right">-${usd(b.stress_bad_week_usd)} (${pct(b.stress_bad_week_pct,1)})</b></div>` : ''}
+    </div>
+    <div class="bstack">${stackSegs}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px">${leg}</div>
+    <p class="muted" style="font-size:12px;margin:0">${esc(b.text)}${b.stress_text ? ' ' + esc(b.stress_text) : ''}</p>
+  </div>`;
+}
+
+async function loadBookRisk(customHoldings) {
+  S.bookBusy = true;
+  if (S.tab === 'finder' && $('book-risk-card')) { const c = $('book-risk-card'); if (c) c.outerHTML = bookRiskCardHtml(); }
+  try {
+    S.bookRisk = customHoldings && Object.keys(customHoldings).length
+      ? await api('book-risk', {holdings: customHoldings})
+      : await api('book-risk');
+    if (S.bookRisk && S.bookRisk.available && !S.bookInput && S.bookRisk.holdings) {
+      S.bookInput = Object.entries(S.bookRisk.holdings).map(([k, v]) => `${k}=${Math.round(v)}`).join(', ');
+    }
+  } catch (err) {
+    S.bookRisk = {available: false, reason: err.message};
+  } finally {
+    S.bookBusy = false;
+    if (S.tab === 'finder') { const c = $('book-risk-card'); if (c) c.outerHTML = bookRiskCardHtml(); }
+  }
+}
+
+/* ── Tab 1: Find for Me ───────────────────────────────────────────────── */
+function finderCard(it, tierCls) {
+  const bCls = tierCls === 't1' ? 'b-green' : tierCls === 't2' ? 'b-amber' : 'b-blue';
+  const ep = it.evaluate_params || {};
+  const payload = [ep.symbol||it.symbol, ep.asset_class||it.asset_class, ep.direction||it.direction, ep.horizon_days||14, ((ep.stop_pct||0.05)*100).toFixed(1), ep.source||'tier2_confluence', ep.signal_id||it.signal_id||'', ep.account_type||'', ep.vehicle_id||''].join('|');
+  const spSvg = Array.isArray(it.spark) && it.spark.length >= 2 ? sparkSvg(it.spark, {w: 92, h: 24}) : '';
+  const r20 = ok(it.ret_20d_pct) ? `<span class="${sgn(it.ret_20d_pct)}" style="font-size:11.5px;font-weight:600">${it.ret_20d_pct>=0?'+':''}${num(it.ret_20d_pct,1)}% 20d</span>` : '';
+  const tapeHtml = (spSvg || ok(it.ref_px))
+    ? `<div class="item-tape"><div class="item-px">${ok(it.ref_px) ? `<b style="color:var(--strong)">${px(it.ref_px)}</b>` : ''}${r20}</div>${spSvg}</div>`
+    : '';
+  const chips = metricChipsHtml(String(it.headline || '') + ' ' + String(it.why || ''));
+  return `<div class="item ${tierCls}">
+    <div class="top">
+      <div class="item-meta">
+        <b class="mono" style="color:var(--strong);font-size:14.5px">${esc(it.symbol)}</b>
+        <span class="badge ${bCls}">${esc(it.badge)}</span>
+        <span class="muted" style="font-size:12px">${esc(it.asset_class)} · ${esc(it.direction)}</span>
+      </div>
+      <button class="btn go" data-eval="${esc(payload)}">Evaluate →</button>
+    </div>
+    ${tapeHtml}
+    <div><b style="color:var(--strong)">${esc(it.headline)}</b></div>
+    ${chips}
+    <div class="muted">${esc(it.why)}</div>
+    <div class="muted" style="font-size:12px">${esc(it.friction_note)}${it.trigger_note ? ' · <span class="blue">' + esc(it.trigger_note) + '</span>' : ''}</div>
+  </div>`;
+}
+
+function renderFinder() {
+  const d = S.finder;
+  const filtBar = `<div class="finder-bar">
+    <div class="seg" role="group" aria-label="Asset filter">
+      ${[['all','All assets'],['equity','Stocks & Options'],['crypto','Crypto']].map(([k,l]) => `<button type="button" class="${S.assetFilter===k?'on':''}" data-af="${k}">${l}</button>`).join('')}
+    </div>
+    <span class="muted mono" style="margin-left:auto;font-size:12px">${d ? `Tier 1: ${d.counts.tier1} · Tier 2: ${d.counts.tier2} · On Deck: ${d.counts.tier3}` : 'Loading opportunities…'}</span>
+  </div>`;
+  if (!d) { $('tab-finder').innerHTML = filtBar + '<p class="muted busy">Scanning cached equity lenses and crypto desk…</p>'; return; }
+  const w = d.execution_window || {};
+  if (w.window) $('h-win').textContent = 'Options window: ' + String(w.window).replace(/_/g, ' ').toLowerCase();
+  const sec = (title, sub, rows, cls, empty) => `<div class="c12"><h2>${title}</h2><p class="muted">${sub}</p>${rows.length ? `<div class="cardset">${rows.map(r => finderCard(r, cls)).join('')}</div>` : `<p class="muted">${empty}</p>`}</div>`;
+  $('tab-finder').innerHTML = filtBar + `<div class="grid">
+    ${sec('Tier 1 — Tested', 'Only sources whose registered test is VALIDATED or LEAD in the research ledger, on fresh data.', d.tier1_proven, 't1', 'No Tier 1 setups active right now (normal outside rebalance / trend windows).')}
+    ${sec('Tier 2 — Unproven', 'Multi-lens or multi-pillar confluence, or a source whose registered test failed. No measured edge — the Pre-Buy Gate keeps these PAPER ONLY.', d.tier2_confluence, 't2', 'No multi-lens confluence setups right now.')}
+    ${sec('Tier 3 — On deck (1 trigger away)', 'Wait for timing, liquidity, or confirmation instead of forcing an entry.', d.tier3_on_deck, 't3', 'Nothing on deck right now.')}
+    ${bookRiskCardHtml()}
+    <div class="c12"><p class="muted">${esc(d.honest_note)}</p></div>
+  </div>`;
+}
+
+async function loadFinder() {
+  try {
+    S.finder = await api('finder?asset=' + encodeURIComponent(S.assetFilter));
+    if (S.finder.freshness) { S.freshness = S.finder.freshness; renderFreshness(); }
+    if (Array.isArray(S.finder.action_alerts)) { S.actionAlerts = S.finder.action_alerts; renderActionBanner(); }
+    renderFinder();
+  }
+  catch (err) { $('notices').innerHTML = `<div class="notice bad">${esc(err.message)}</div>`; }
+}
+
+/* ── Tab 2: Evaluate My Idea ──────────────────────────────────────────── */
+function quoteBadge(src) {
+  if (!src) return '';
+  if (src === 'live_cboe') return '<span class="badge b-green">LIVE CBOE</span> ';
+  if (src === 'archived_chain') return '<span class="badge b-blue">ARCHIVED CHAIN</span> ';
+  if (src === 'theoretical_bs') return '<span class="badge b-amber">THEORETICAL BS</span> ';
+  return '';
+}
+
+function flagShortLabel(fl) {
+  const id = String(fl.id || '');
+  if (id === 'macro_event') return (fl.events || []).map(e => `${e.kind} ${String(e.date).slice(5)}`).join(' · ') || 'MACRO EVENT';
+  if (id === 'structure_event') return (fl.events || []).map(e => e.kind.replace(/_/g, ' ')).join(' · ') || 'OPEX';
+  if (id === 'earnings_implied_vs_past') {
+    const d = fl.data || {};
+    return ok(d.implied_move_pct) ? `EARNINGS ±${(d.implied_move_pct*100).toFixed(1)}% vs ${(d.hist_median_pct*100).toFixed(1)}% med` : 'EARNINGS PRICING';
+  }
+  if (id === 'news_volume') return `NEWS SPIKE ${ok(fl.data && fl.data.ratio) ? num(fl.data.ratio,1)+'x' : ''}`;
+  if (id === 'ex_dividend') return `EX-DIV ${String(fl.date || '').slice(5)}`;
+  if (id === 'pdufa') return `PDUFA ${(fl.events && fl.events[0] && fl.events[0].date) ? String(fl.events[0].date).slice(5) : ''}`;
+  if (id === 'material_sec_filing') return `SEC ${(fl.filing && fl.filing.kind) || '8-K'}`;
+  if (id === 'bellwether_earnings') return `PEER ${(fl.events || []).map(e => e.bellwether).join('/')}`;
+  if (id === 'unexplained_event_vol') return `IV INVERTED ${ok(fl.iv_term_ratio) ? num(fl.iv_term_ratio,2)+'x' : ''}`;
+  if (id === 'hard_to_borrow') return `HTB ${ok(fl.implied_borrow_ann) ? Math.round(fl.implied_borrow_ann*100)+'%/yr' : ''}`;
+  if (id === 'dealer_gex') return ok(fl.net_gex_usd) && fl.net_gex_usd < 0 ? 'NEG GEX (AMPLIFY)' : 'POS GEX (PIN)';
+  if (id === 'vix_backwardation') return `VIX INVERTED ${ok(fl.vix_term_ratio) ? num(fl.vix_term_ratio,2)+'x' : ''}`;
+  if (id === 'credit_stress') return `HY OAS ${ok(fl.hy_oas) ? num(fl.hy_oas,2)+'%' : ''}`;
+  return words(id).toUpperCase();
+}
+
+function contextPillsHtml(flags) {
+  if (!Array.isArray(flags) || !flags.length) return '';
+  return `<div class="ctx-strip">${flags.map(fl => {
+    const sev = fl.severity === 'warning' ? 'warning' : (fl.id === 'dealer_gex' || fl.id === 'structure_event' ? 'muted' : 'info');
+    return `<span class="ctx-pill ${sev}" title="${esc(fl.text || '')}">${sev === 'warning' ? '▲ ' : '● '}${esc(flagShortLabel(fl))}</span>`;
+  }).join('')}</div>`;
+}
+
+function renderFanChartSvg(ho) {
+  const tr = ho.trade || null, sp = ho.spread || null;
+  const events = (ho.macro_events || []).map(me => ({date: me.date, label: me.kind, color: 'var(--amber)'}));
+  if (ho.earnings && ho.earnings.date) events.push({date: ho.earnings.date, label: 'EARN', color: 'var(--bad)'});
+  const levels = [];
+  let zone = null;
+  if (sp && ok(sp.short) && ok(sp.long)) {
+    levels.push({val: sp.short, label: 'SHORT', color: 'var(--amber)', dash: '4,3'});
+    zone = {val: sp.long, side: sp.kind === 'bull_put' ? 'long' : 'short', color: 'var(--bad)', label: 'Spread max-loss zone', tag: 'LONG'};
+  }
+  if (tr && ok(tr.stop_px)) levels.push({val: tr.stop_px, label: 'STOP', color: 'var(--bad)', dash: '4,3'});
+  if (tr && ok(tr.target_px)) levels.push({val: tr.target_px, label: 'TGT', color: 'var(--good)', dash: '4,3'});
+  const tapeN = Array.isArray(ho.tape) ? ho.tape.length : 0;
+  return fanChart({tape: ho.tape, fan: ho.fan, price: ho.price, nowLabel: 'TODAY', endDate: ho.end_date,
+    lineColor: 'var(--blue)', lineLabel: `Last ${tapeN}d price`, events, levels, zone,
+    aria: 'Historical price tape flowing into GARCH probability cone'});
+}
+
+function ivTermTip(e, exp, dte, ivPct) {
+  hudTip(e, `<div class="ht-h"><span>${esc(exp)}</span><b>${dte} DTE</b></div><div class="ht-r"><span>ATM IV</span><b>${num(ivPct,1)}%</b></div>`);
+}
+function renderIvTermSvg(exps) {
+  const pts = (exps || []).filter(r => ok(r.dte) && ok(r.atm_iv) && r.atm_iv > 0).slice(0, 8);
+  if (pts.length < 2) return '';
+  const W = 290, H = 68, pL = 36, pR = 14, pT = 12, pB = 18;
+  const xMin = pts[0].dte, xMax = Math.max(pts[pts.length - 1].dte, xMin + 1);
+  const ivs = pts.map(p => p.atm_iv);
+  const yMin = Math.min(...ivs) * 0.92, yMax = Math.max(...ivs) * 1.08 + 1e-4;
+  const xOf = d => pL + ((d - xMin) / (xMax - xMin)) * (W - pL - pR);
+  const yOf = v => pT + (1 - (v - yMin) / (yMax - yMin)) * (H - pT - pB);
+  const inverted = pts[0].atm_iv > pts[pts.length - 1].atm_iv * 1.05;
+  const col = inverted ? 'var(--bad)' : 'var(--good)';
+  const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.dte).toFixed(1)},${yOf(p.atm_iv).toFixed(1)}`).join(' ');
+  const area = `M${xOf(pts[0].dte).toFixed(1)},${(H - pB).toFixed(1)} ` + pts.map(p => `L${xOf(p.dte).toFixed(1)},${yOf(p.atm_iv).toFixed(1)}`).join(' ') + ` L${xOf(pts[pts.length - 1].dte).toFixed(1)},${(H - pB).toFixed(1)} Z`;
+  const dots = pts.map(p => `<circle cx="${xOf(p.dte).toFixed(1)}" cy="${yOf(p.atm_iv).toFixed(1)}" r="3.4" fill="${col}" stroke="var(--bg)" stroke-width="1.2" style="cursor:pointer" onmousemove="ivTermTip(event,'${esc(p.expiration || '')}',${p.dte},${(p.atm_iv*100).toFixed(2)})" onmouseleave="hudTip(null)"/>`).join('');
+  return `<div style="display:flex;align-items:center;gap:12px;margin:6px 0 8px;padding:7px 11px;background:var(--bg);border:1px solid var(--line);border-radius:6px">
+    <svg viewBox="0 0 ${W} ${H}" style="width:250px;max-width:100%;height:auto;flex-shrink:0" role="img" aria-label="ATM IV term structure sparkline">
+      <line x1="${pL}" y1="${pT}" x2="${W - pR}" y2="${pT}" stroke="var(--line)" stroke-opacity=".35" stroke-dasharray="2,3"/>
+      <line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="var(--line)" stroke-opacity=".55"/>
+      <path d="${area}" fill="${col}" fill-opacity="0.14"/>
+      <path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+      ${dots}
+      <text x="${pL - 5}" y="${pT + 4}" text-anchor="end" font-size="9">${(yMax * 100).toFixed(0)}%</text>
+      <text x="${pL - 5}" y="${H - pB}" text-anchor="end" font-size="9">${(yMin * 100).toFixed(0)}%</text>
+      <text x="${pL}" y="${H - 3}" font-size="9">${pts[0].dte}d</text>
+      <text x="${W - pR}" y="${H - 3}" text-anchor="end" font-size="9">${pts[pts.length - 1].dte}d</text>
+    </svg>
+    <div style="font-size:11.5px"><b style="color:${col}">${inverted ? 'Inverted Term Structure' : 'Normal Term Structure'}</b><div class="muted">${pts[0].dte}d ATM ${(pts[0].atm_iv*100).toFixed(1)}% → ${pts[pts.length-1].dte}d ${(pts[pts.length-1].atm_iv*100).toFixed(1)}%</div></div>
+  </div>`;
+}
+
+function historyOddsHtml(ho) {
+  if (!ho) return '';
+  if (!ho.available) return `<div class="c6 box"><h2>History odds <span class="badge b-muted">UNAVAILABLE</span></h2><p class="muted">${esc(ho.reason || '')}</p></div>`;
+  const ev = ho.evidence || {}, b = ev.label === 'checked' ? 'b-green' : ev.label === 'failed' ? 'b-amber' : 'b-muted';
+  const rows = [['1 in 2', ho.range['50']], ['4 in 5', ho.range['80']], ['19 in 20', ho.range['95']]]
+    .map(([l, r]) => `<tr><td>${l}</td><td class="n">${px(r[0])}</td><td class="n">${px(r[1])}</td></tr>`).join('');
+  const sp = ho.spread, tr = ho.trade;
+  const kp = [];
+  if (tr) kp.push(['Stop touched', pct(tr.p_stop_touched,0)], ['Target first', ok(tr.p_target_first) ? pct(tr.p_target_first,0) : na]);
+  if (sp) kp.push(['Short strike touched', pct(sp.p_touch_short,0)], ['Spread loses (past breakeven)', ok(sp.p_loss) ? pct(sp.p_loss,0) : na], ['Maximum loss', pct(sp.p_max_loss,1)]);
+  kp.push(['1-in-20 bad week', pct(ho.bad_week.long,1)]);
+  if (ho.sizing && ok(ho.sizing.max_position_usd)) kp.push(['Position for your budget', usd(ho.sizing.max_position_usd)]);
+  const stopVal = S.evalReq.stop_pct || 5;
+  const sliderHtml = `<div class="slider-row">
+    <span class="muted">What-if stop distance:</span>
+    <input type="range" id="ev-stop-slider" min="1" max="25" step="0.5" value="${esc(stopVal)}"/>
+    <b class="mono" id="ev-stop-val">${num(stopVal,1)}%</b>
+    <span class="muted" style="font-size:11px">(noise floor ${ho.noise_stop ? pct(ho.noise_stop.long,1) : na})</span>
+  </div>`;
+  const linesHtml = (ho.lines || []).map(l => `<li class="${String(l).startsWith('Warning') ? 'bad' : ''}" style="margin-bottom:5px">${esc(l)}</li>`).join('');
+  return `<div class="c6 box">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <h2 style="margin:0">History odds: how far and how fast</h2>
+      <span class="badge ${b}">${esc((ev.label || '').toUpperCase())}</span>
+    </div>
+    ${contextPillsHtml(ho.context_flags)}
+    ${renderFanChartSvg(ho)}
+    ${sliderHtml}
+    <div class="kpis">${kp.map(([k, v]) => `<div class="kpi"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div>
+    <div class="scroll"><table><thead><tr><th>Ends ${esc(ho.end_date)}</th><th class="n">Low</th><th class="n">High</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:12px">Plain-English read (${(ho.lines || []).length} notes)</summary>
+      <ul style="margin:6px 0;padding-left:18px;font-size:12.5px">${linesHtml}</ul>
+    </details>
+    <p class="muted" style="font-size:11.5px;margin-top:8px">Paper only. ${esc(ho.price_note || '')} ${esc(ev.result_doc || '')}${ho.earnings_problem ? ' · ' + esc(ho.earnings_problem) : ''}</p></div>`;
+}
+function marketOddsHtml(mo) {
+  if (!mo) return '';
+  const iv = mo.iv_surface || {};
+  const exps = mo.expirations || [];
+  const expTbl = exps.length
+    ? `<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Expiry</th><th class="n">DTE</th><th class="n">ATM IV</th><th class="n">25Δ Skew</th><th class="n">Med Spread</th><th>SVI Fit</th><th>Event / Earnings</th></tr></thead><tbody>
+      ${exps.map(r => {
+        const isTgt = mo.target_expiration && r.expiration === mo.target_expiration;
+        const evCell = r.earnings_inflated
+          ? `<span class="badge b-amber">INFLATED</span> <span class="muted" style="font-size:11px">${esc(r.inflation_reason || '')}</span>`
+          : (r.contains_earnings ? '<span class="muted">Post-earnings</span>' : '<span class="muted">clean</span>');
+        const sviCell = r.svi_available
+          ? `<span class="good">SVI ${ok(r.svi_fit_quality) ? num(r.svi_fit_quality,2) : ''}</span>`
+          : '<span class="muted">unavail</span>';
+        return `<tr${isTgt ? ' style="background:color-mix(in srgb,var(--amber) 9%,transparent)"' : ''}>
+          <td><b>${esc(r.expiration)}</b>${isTgt ? ' <span class="badge b-blue">horizon</span>' : ''}</td>
+          <td class="n">${r.dte}d</td>
+          <td class="n">${ok(r.atm_iv) ? pct(r.atm_iv,1) : na}</td>
+          <td class="n">${ok(r.skew_25d_vp) ? (r.skew_25d_vp >= 0 ? '+' : '') + num(r.skew_25d_vp,1) + ' vp' : na}</td>
+          <td class="n">${ok(r.median_spread_bps) ? num(r.median_spread_bps,0) + ' bps' : na}</td>
+          <td>${sviCell}</td>
+          <td>${evCell}</td>
+        </tr>`;
+      }).join('')}
+      </tbody></table></div>`
+    : '';
+
+  if (!mo.available) {
+    return `<div class="c6 box">
+      <h2>Market-Implied Outcome Distribution (SVI) <span class="badge b-muted">UNAVAILABLE</span></h2>
+      <div class="honest-bar">${esc(mo.honest_label || '')}</div>
+      <p class="warn">${esc(mo.unavailable_reason || 'Real two-sided quotes do not support SVI fitting (never fabricated).')}</p>
+      ${renderIvTermSvg(exps)}
+      ${iv.term_structure_read ? `<p class="muted">${esc(iv.term_structure_read)}</p>` : ''}
+      ${expTbl}
+    </div>`;
+  }
+
+  const od = mo.odds || {};
+  const ivCls = iv.iv_regime === 'RICH' ? 'b-amber' : iv.iv_regime === 'CHEAP' ? 'b-green' : 'b-blue';
+  const r50 = Array.isArray(mo.range_50) ? `${px(mo.range_50[0])} – ${px(mo.range_50[1])}` : na;
+  const c1s = Array.isArray(mo.cone_1sigma) ? `${px(mo.cone_1sigma[0])} – ${px(mo.cone_1sigma[1])}` : na;
+  const skewTxt = ok(iv.skew_25d_vp) ? `${iv.skew_25d_vp >= 0 ? '+' : ''}${num(iv.skew_25d_vp,1)} vp` : na;
+  const ivRvTxt = ok(iv.atm_iv) && ok(iv.rv20) ? `${pct(iv.atm_iv,1)} / ${pct(iv.rv20,1)} (${ok(iv.iv_rv_ratio) ? num(iv.iv_rv_ratio,2) + 'x' : na})` : na;
+  return `<div class="c6 box">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <h2 style="margin:0">Market-Implied Outcome Distribution (SVI)</h2>
+      <span class="badge b-blue">${esc(mo.target_expiration)} (${mo.target_dte} DTE)</span>
+      <span class="badge ${ivCls}">IV ${esc(iv.iv_regime || 'N/A')}</span>
+      <span class="muted" style="margin-left:auto;font-size:12px">SVI fit ${ok(mo.fit_quality) ? num(mo.fit_quality,2) : na} · ${mo.smile_strikes_used || 0} OTM strikes · ${esc(words(mo.quote_source || ''))}</span>
+    </div>
+    <div class="honest-bar"><b>Honest label:</b> ${esc(mo.honest_label || '')}</div>
+    ${renderIvTermSvg(exps)}
+    <div class="kpis kpis-4">
+      <div class="kpi"><span>Most probable price (mode)</span><b>${px(mo.mode_px)}</b></div>
+      <div class="kpi"><span>Median implied price</span><b>${px(mo.median_px)}</b></div>
+      <div class="kpi"><span>50% probability range</span><b>${esc(r50)}</b></div>
+      <div class="kpi"><span>1σ cone (68% range)</span><b>${esc(c1s)}</b></div>
+      <div class="kpi"><span>Breakeven odds (SVI)</span><b class="${ok(od.p_breakeven) && od.p_breakeven >= 0.45 ? 'good' : 'amber'}">${pct(od.p_breakeven,1)}</b></div>
+      <div class="kpi"><span>Target / Stop odds (exp)</span><b>${ok(od.p_target) ? pct(od.p_target,1) : na} / ${ok(od.p_stop) ? pct(od.p_stop,1) : na}</b></div>
+      <div class="kpi"><span>IV vs RV20</span><b>${esc(ivRvTxt)}</b></div>
+      <div class="kpi"><span>25Δ Put−Call Skew</span><b>${esc(skewTxt)}</b></div>
+    </div>
+    <div class="muted" style="font-size:12px;display:grid;gap:3px">
+      ${mo.horizon_match_note ? `<div>• ${esc(mo.horizon_match_note)}</div>` : ''}
+      ${iv.iv_read ? `<div>• <b>IV vs RV20:</b> ${esc(iv.iv_read)}</div>` : ''}
+      ${iv.skew_read ? `<div>• <b>Skew:</b> ${esc(iv.skew_read)}</div>` : ''}
+      ${iv.term_structure_read ? `<div>• <b>Term structure:</b> ${esc(iv.term_structure_read)}</div>` : ''}
+      ${od.stop_note ? `<div>• ${esc(od.stop_note)}</div>` : ''}
+    </div>
+    ${expTbl}
+  </div>`;
+}
+
+function chainRankingHtml(cr, selectedId) {
+  if (!cr || !cr.available) return '';
+  const sw = cr.scan_window || {};
+  const cards = (cr.ranked || []).map(r => {
+    const on = r.vehicle_id === selectedId;
+    const isTop = r.rank === 1;
+    const sb = r.score_breakdown || {};
+    const sviP = sb.svi_breakeven_odds && ok(sb.svi_breakeven_odds.points)
+      ? `${num(sb.svi_breakeven_odds.points,1)}/20`
+      : 'n/a (re-norm)';
+    const metaParts = [];
+    if (ok(r.delta)) metaParts.push(`Δ ${num(r.delta,2)}`);
+    if (ok(r.spread_bps)) metaParts.push(`spread ${num(r.spread_bps,0)} bps`);
+    if (ok(r.open_interest)) metaParts.push(`OI ${Math.round(r.open_interest).toLocaleString('en-US')}`);
+    if (ok(r.svi_breakeven_prob)) metaParts.push(`SVI BE ${pct(r.svi_breakeven_prob,1)}`);
+    const warnTag = r.over_budget ? '<span class="badge b-red">OVER BUDGET</span> ' : r.earnings_inflated ? '<span class="badge b-amber">EVENT IV</span> ' : '';
+    return `<div class="rcard ${isTop ? 'rank1' : ''} ${on ? 'on' : ''}" data-veh="${esc(r.vehicle_id)}">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="badge ${isTop ? 'b-green' : 'b-blue'}">${esc(r.role)}</span>
+        ${warnTag}${quoteBadge(r.quote_source)}
+        <span class="score-pill">${num(r.score_total,1)} / 100</span>
+      </div>
+      <div><b style="color:var(--strong)">${esc(r.name)}</b></div>
+      <div class="muted" style="font-size:12px">Max loss ${usd(r.max_loss_usd,0)} · Drag ${num(r.cost_drag_pct,1)}% · Chop ${susd(r.chop_loss_usd,0)} · +1σ/Tgt ${susd(r.target_or_1sd_pnl_usd,0)} · BE ${px(r.breakeven_px)}</div>
+      ${metaParts.length ? `<div class="muted" style="font-size:11px">${esc(metaParts.join(' · '))}</div>` : ''}
+      <div class="score-line">
+        <span>Exec ${sb.execution_friction ? num(sb.execution_friction.points,1) : na}/25</span>
+        <span>Payoff ${sb.payoff_efficiency ? num(sb.payoff_efficiency.points,1) : na}/25</span>
+        <span>IV ${sb.iv_term_value ? num(sb.iv_term_value.points,1) : na}/20</span>
+        <span>SVI ${esc(sviP)}</span>
+        <span>Fit ${sb.budget_account_fit ? num(sb.budget_account_fit.points,1) : na}/10</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const whyHtml = (cr.why_winner_won || []).length
+    ? `<div class="why-box"><b style="color:var(--strong)">Why #1 won</b><ul>${cr.why_winner_won.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`
+    : '';
+  const rejHtml = (cr.rejections || []).length
+    ? `<div class="why-box"><b style="color:var(--strong)">Why rejected expiries &amp; strikes were skipped</b><ul>${cr.rejections.map(r => `<li><b>${esc(r.label)} (${r.count}):</b> ${esc(r.detail)}</li>`).join('')}</ul></div>`
+    : '<div class="why-box"><b style="color:var(--strong)">Rejections</b><p class="muted" style="margin-top:4px">No contracts rejected.</p></div>';
+
+  return `<div class="c12 box">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+      <h2 style="margin:0">Contracts Ranked by Structure Score (untested)</h2>
+      <span class="muted" style="font-size:12px">Scanned ${sw.single_scanned || 0} single-leg + ${sw.spreads_scanned || 0} spreads (${sw.min_dte || 21}–${sw.max_dte || 180} DTE, ${num(sw.min_abs_delta||0.2,2)}–${num(sw.max_abs_delta||0.8,2)}Δ) · Click any card to update Payoff Matrix, Gate, Ladder &amp; Ticket</span>
+    </div>
+    <div class="rcards">${cards}</div>
+    <div class="two">${whyHtml}${rejHtml}</div>
+    <p class="muted" style="margin-top:8px;font-size:12px">${esc(cr.honest_note || '')}</p>
+  </div>`;
+}
+
+function cryptoRankingHtml(crk, selectedId) {
+  if (!crk || !crk.ranked) return '';
+  const why = crk.best_structure_why || {};
+  const cards = (crk.ranked || []).map(r => {
+    const on = r.available && r.vehicle_id === selectedId;
+    const isTop = r.rank === 1;
+    const cls = !r.available ? 'unavail' : (isTop ? 'rank1' : '');
+    const badge = !r.available
+      ? '<span class="badge b-muted">UNAVAILABLE</span>'
+      : (isTop ? '<span class="badge b-green">#1 BEST STRUCTURE</span>' : `<span class="badge b-blue">RANK #${r.rank}</span>`);
+    const body = !r.available
+      ? `<div class="muted" style="font-size:12px">${esc(r.unavailable_reason || 'Unavailable.')}</div>`
+      : `<div class="muted" style="font-size:12px">Capital ${usd(r.capital_required_usd,0)} · Max loss ${usd(r.max_loss_usd,0)} · BE ${px(r.breakeven_px)} (${spct(r.breakeven_move_frac,2)})</div>
+         ${r.vehicle_id === 'hl_perp' ? `<div class="muted" style="font-size:11px">Liq ${ok(r.liq_px) ? px(r.liq_px) : 'none'} (${ok(r.stop_to_liq_ratio) ? num(r.stop_to_liq_ratio,1) + 'x stop' : na}) · Funding ${r.funding_is_tailwind ? 'earns +' : 'costs -'}${usd(Math.abs(r.funding_usd || 0),2)}</div>` : ''}
+         ${(r.pros || []).slice(0,2).map(p => `<div class="good" style="font-size:11px">+ ${esc(p)}</div>`).join('')}
+         ${(r.cons || []).slice(0,1).map(c => `<div class="warn" style="font-size:11px">− ${esc(c)}</div>`).join('')}`;
+    return `<div class="rcard ${cls} ${on ? 'on' : ''}" ${r.available ? `data-veh="${esc(r.vehicle_id)}"` : ''}>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        ${badge}
+        ${ok(r.score_total) ? `<span class="score-pill">${num(r.score_total,1)} / 100</span>` : ''}
+      </div>
+      <div><b style="color:var(--strong)">${esc(r.name)}</b></div>
+      ${body}
+    </div>`;
+  }).join('');
+
+  return `<div class="c12 box">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+      <h2 style="margin:0">Best Structure &amp; Why (${esc(crk.venue || 'Hyperliquid')} · Paper-Only)</h2>
+      <span class="muted" style="font-size:12px">Click any available structure card to switch the Payoff Matrix, Gate &amp; Ticket</span>
+    </div>
+    <div class="rcards">${cards}</div>
+    <div class="why-box">
+      <b style="color:var(--strong)">${esc(why.headline || 'Best Structure & Why')}</b>
+      <ul>
+        <li><b>Maker ALO limit placement:</b> ${esc(why.maker_alo_placement || '')}</li>
+        <li><b>L2 wall / stop-sweep clearance:</b> ${esc(why.l2_clearance || '')}</li>
+        <li><b>Funding drag (exact hold window):</b> ${esc(why.funding_drag || '')}</li>
+        <li><b>Exact breakeven move hurdle:</b> ${esc(why.breakeven_hurdle || '')}</li>
+      </ul>
+    </div>
+    <p class="muted" style="margin-top:8px;font-size:12px">${esc(crk.paper_only_note || '')}</p>
+  </div>`;
+}
+
+function scenarioMatrixHtml(sc, selectedId) {
+  const v = (sc.vehicles || []).find(x => x.id === selectedId) || (sc.vehicles || [])[0];
+  if (!v) return '<p class="muted">No vehicles available.</p>';
+  const cards = (sc.vehicles || []).map(x => {
+    const on = x.id === v.id;
+    const rec = x.id === sc.recommended_id ? '<span class="badge b-green">recommended</span> ' : '';
+    const blk = x.tfsa_blocked ? '<span class="badge b-red">TAXABLE ONLY</span> ' : x.liq_trap ? '<span class="badge b-red">LIQ TRAP</span> ' : '';
+    const qb = quoteBadge(x.quote_source);
+    let qMeta = '';
+    if (ok(x.bid) && ok(x.ask)) {
+      const oiTxt = ok(x.open_interest) ? ` · OI ${Math.round(x.open_interest).toLocaleString('en-US')}` : '';
+      const spTxt = ok(x.spread_bps) ? ` · ${num(x.spread_bps,0)} bps` : '';
+      qMeta = `<div class="muted" style="font-size:11px;margin-top:2px">Quote ${px(x.bid)} / ${px(x.ask)}${esc(spTxt)}${esc(oiTxt)}</div>`;
+    }
+    return `<div class="vcard ${on?'on':''} ${x.tfsa_blocked?'blk':''}" data-veh="${esc(x.id)}">
+      <div>${rec}${blk}${qb}<b style="color:var(--strong)">${esc(x.name)}</b></div>
+      <div class="muted" style="margin-top:4px">Max loss ${usd(x.max_loss_usd,0)} · Cost drag ${num(x.cost_drag_pct,1)}% · Chop ${susd(x.chop_loss_usd,0)} · +1σ ${susd(x.right_1sd_usd,0)}</div>
+      ${qMeta}
+      <div class="muted" style="font-size:12px;margin-top:3px">${esc(x.tfsa_note || x.summary)}</div>
+    </div>`;
+  }).join('');
+
+  const cellBg = val => {
+    const ref = Math.max(v.max_loss_usd || 100, 1);
+    const ratio = Math.max(-1, Math.min(1, val / ref));
+    if (ratio >= 0.05) return `color-mix(in srgb,var(--good) ${(10 + ratio * 30).toFixed(0)}%,var(--bg))`;
+    if (ratio <= -0.05) return `color-mix(in srgb,var(--bad-fill) ${(18 + Math.abs(ratio) * 55).toFixed(0)}%,var(--bg))`;
+    return 'var(--bg)';
+  };
+
+  const thead = `<tr><th>Time \\ Path</th>${sc.columns.map(c => `<th>${esc(c.label)}<br/><span class="muted">${px(c.price)} (${spct(c.move_frac,1)})</span></th>`).join('')}</tr>`;
+  const tbody = sc.checkpoints.map((ck, ri) => `<tr><td><b>${esc(ck.label)}</b></td>${v.grid[ri].map(val => `<td style="background:${cellBg(val)}" class="${sgn(val)}"><b>${susd(val,0)}</b></td>`).join('')}</tr>`).join('');
+  return `<div class="vtabs">${cards}</div><div class="scroll"><table class="mx"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
+    <p class="muted" style="margin-top:8px">Selected: <b>${esc(v.name)}</b> · Capital needed ${usd(v.capital_required_usd,0)} · Breakeven ${px(v.breakeven_px)} (${spct(v.breakeven_move_frac,2)}). Click another vehicle card above to compare its chop vs move payoff.</p>`;
+}
+
+function paintEvalResult() {
+  const el = $('ev-out'); if (!el) return;
+  if (S.evalErr) { el.innerHTML = `<div class="notice bad">${esc(S.evalErr)}</div>`; return; }
+  const d = S.evalRes;
+  if (!d) { el.innerHTML = `<p class="muted ${S.evalBusy?'busy':''}">${S.evalBusy ? 'Building Steelman/Red-Team, 5x3 Payoff Matrix, Historical Analogues and Pre-Buy Gate…' : 'Enter any stock ticker or crypto coin above and press Evaluate.'}</p>`; return; }
+
+  const g = d.gate, wp = g.walk_away_plan, sr = d.steelman_redteam, an = d.analogues;
+  const lad = g.walk_away_ladder || null, tkt = g.order_ticket || null, heat = g.portfolio_heat || null, tilt = g.tilt_status || null;
+  const ps = d.portfolio_stress || null;
+  const vBadge = g.verdict === 'PROCEED' ? 'b-green' : g.verdict === 'PASS' ? 'b-red' : 'b-amber';
+
+  const tiltHtml = (tilt && tilt.triggered)
+    ? `<div class="notice bad" style="margin:10px 0 0"><b>TILT / COOLDOWN CIRCUIT BREAKER (${esc(tilt.severity || 'WARN')}):</b> ${esc(tilt.reason || 'Recent discipline or drawdown breached cooldown threshold.')} Paper practice remains open; pause real-money scaling until process stabilizes.</div>`
+    : '';
+
+  const stageBtn = d.asset_class === 'crypto'
+    ? '<button type="button" class="btn" id="b-stage-crypto">Stage on Crypto Paper Book</button>'
+    : '';
+
+  const heatKpi = heat && ok(heat.projected_heat_pct)
+    ? `<div class="kpi"><span>Total portfolio heat</span><b class="${heat.projected_heat_pct > (heat.max_heat_pct || 0.08) ? 'bad' : ''}">${pct(heat.projected_heat_pct,1)} / ${pct(heat.max_heat_pct,0)}</b></div>`
+    : '';
+  const shockVal = ps && ok(ps.shock_m10_equity_pct) ? ps.shock_m10_equity_pct : null;
+  const shockKpi = shockVal !== null
+    ? `<div class="kpi"><span>${d.asset_class === 'crypto' ? 'BTC -10% shock' : 'SPY -10% shock'}</span><b class="${shockVal <= -0.10 ? 'bad' : 'warn'}">${spct(shockVal,1)}</b></div>`
+    : '';
+  const brokerKpi = d.asset_class === 'equity' && d.broker
+    ? `<div class="kpi"><span>Broker / Option fee</span><b>${words(d.broker)} (${usd(d.commission_per_contract,2)}/ct)</b></div>`
+    : '';
+
+  const ladderHtml = (lad && lad.available)
+    ? `<div class="ladder">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+          <b style="color:var(--strong)">3-Step Walk-Away Limit Ladder</b>
+          <span class="muted">calibrated k=${ok(lad.calibrated_k) ? num(lad.calibrated_k,2) : na} · ${esc(words(lad.quote_source || ''))}</span>
+        </div>
+        <div class="good">1. ${esc(lad.step1_label || '')}</div>
+        <div class="warn">2. ${esc(lad.step2_label || '')}</div>
+        <div class="bad">3. ${esc(lad.abort_label || '')}</div>
+      </div>`
+    : '';
+
+  const ticketHtml = (tkt && tkt.plain_text)
+    ? `<div style="margin-top:10px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <b style="color:var(--strong)">${tkt.mode === 'PAPER' ? 'Paper Ticket — not for real money' : 'Copyable Broker Order Ticket'} (${esc(tkt.venue || '')})</b>
+          <button type="button" class="btn" id="b-copy-ticket">Copy ticket</button>
+          <span id="copy-msg" class="muted" role="status"></span>
+        </div>
+        <pre class="ticket" id="ticket-pre">${esc(tkt.plain_text)}</pre>
+      </div>`
+    : '';
+
+  const gateHtml = `<div class="c12 box">
+    <div class="vbanner ${esc(g.verdict)}">
+      <span class="badge ${vBadge}">${esc(words(g.verdict))}</span>
+      <b class="vbanner-head">${esc(g.headline)}</b>
+      <span class="vbanner-acts">
+        <a class="btn" href="${esc(d.deep_link)}">Open deep desk</a>
+        ${stageBtn}
+        <button class="btn go" id="b-log-decision">Log decision to journal</button>
+      </span>
+    </div>
+    ${tiltHtml}
+    <div class="checks">${g.checks.map(c => `<div class="chk ${esc(c.status)}">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.label)}</b><span class="badge b-${esc(c.status)}">${esc(c.status)}</span></div>
+      <div style="color:var(--strong);margin:3px 0">${esc(c.headline)}</div>
+      <div class="muted" style="font-size:12px">${esc(c.detail)}</div>
+    </div>`).join('')}</div>
+    <div class="kpis kpis-4">
+      <div class="kpi"><span>Spot / Entry ref</span><b>${px(d.spot_px)}</b></div>
+      <div class="kpi"><span>Walk-away limit</span><b>${px(wp.walk_away_limit_px)}</b></div>
+      <div class="kpi"><span>Invalidation stop</span><b class="warn">${px(wp.invalidation_stop_px)}</b></div>
+      <div class="kpi"><span>Exit date</span><b>${esc(wp.exit_date)}</b></div>
+      <div class="kpi"><span>Pre-accepted max loss</span><b class="bad">${usd(wp.max_loss_usd,0)}</b></div>
+      <div class="kpi"><span>20d realized vol</span><b>${pct(d.rv20,0)}</b></div>
+      ${heatKpi}${shockKpi}${brokerKpi}
+    </div>
+    <p class="muted">${esc(wp.rule)}</p>
+    ${ladderHtml}
+    ${ticketHtml}
+  </div>`;
+
+  const srHtml = `<div class="c6 box"><h2>Steelman — strongest case FOR ${esc(d.direction)}</h2>
+    ${(sr.for_side||[]).map(f => `<div class="fact"><div>${esc(f.text)}</div><span class="muted" style="font-size:11px">${esc(f.source)} · ${words(f.tag)}</span></div>`).join('')}</div>
+    <div class="c6 box"><h2>Red-Team — strongest case AGAINST ${esc(d.direction)}</h2>
+    ${(sr.against_side||[]).map(f => `<div class="fact"><div>${esc(f.text)}</div><span class="muted" style="font-size:11px">${esc(f.source)} · ${words(f.tag)}</span></div>`).join('')}</div>`;
+
+  const qNote = d.asset_class === 'equity' && d.quote_source
+    ? ` <span class="muted" style="font-weight:400">(${esc(words(d.quote_source))}${d.quote_as_of ? ' · ' + esc(d.quote_as_of) : ''})</span>`
+    : '';
+  const scHtml = `<div class="c12 box"><h2>5-Scenario × 3-Timeframe Dollar Payoff Matrix${qNote}</h2>${scenarioMatrixHtml(d.scenarios, d.selected_vehicle_id)}</div>`;
+
+  let anHtml = '';
+  if (an && an.available) {
+    const sm = an.summary;
+    anHtml = `<div class="c12 box"><h2>Historical analogues — closest ${an.n_found} past regimes</h2>
+      <div class="kpis">
+        <div class="kpi"><span>Directional hit rate</span><b>${pct(sm.favorable_hit_rate,0)}</b></div>
+        <div class="kpi"><span>Median favorable return</span><b class="${sgn(sm.median_favorable_ret)}">${spct(sm.median_favorable_ret,1)}</b></div>
+        <div class="kpi"><span>10th / 90th return</span><b>${spct(sm.p10_ret,1)} / ${spct(sm.p90_ret,1)}</b></div>
+        <div class="kpi"><span>Stop-wick rate</span><b class="${ok(sm.stop_wick_rate)&&sm.stop_wick_rate>=0.45?'warn':''}">${pct(sm.stop_wick_rate,0)}</b></div>
+        <div class="kpi"><span>Median MFE / MAE</span><b>${pct(sm.median_mfe,1)} / -${pct(sm.median_mae,1)}</b></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Past date</th><th class="n">Similarity</th><th class="n">20d ret then</th><th class="n">Vol then</th><th class="n">Forward ret</th><th class="n">MFE</th><th class="n">MAE</th><th>Stop wicked?</th></tr></thead><tbody>
+      ${an.analogues.map(a => `<tr><td>${esc(a.date)}</td><td class="n cbar" style="--p:${Math.min(100,Math.round((a.similarity||0)*100))}%;--cbar-c:var(--blue)">${pct(a.similarity,0)}</td><td class="n">${spct(a.state.ret20,1)}</td><td class="n">${pct(a.state.rv20,0)}</td><td class="n cbar ${sgn(a.favorable_ret)}" style="--p:${Math.min(100,Math.round(Math.abs(a.horizon_ret||0)*450))}%;--cbar-c:${(a.favorable_ret||0)>=0?'var(--good)':'var(--bad)'}"><b>${spct(a.horizon_ret,1)}</b></td><td class="n good">${pct(a.mfe_frac,1)}</td><td class="n warn">-${pct(a.mae_frac,1)}</td><td>${a.stop_hit===null?na:a.stop_hit?'<span class="warn">yes</span>':'<span class="good">no</span>'}</td></tr>`).join('')}
+      </tbody></table></div><p class="muted" style="margin-top:8px">${esc(an.honest_note)}</p></div>`;
+  } else {
+    anHtml = `<div class="c12 box"><h2>Historical analogues</h2><p class="muted">${esc((an && an.reason) || 'Unavailable.')}</p></div>`;
+  }
+
+  let crHtml = '';
+  if (d.crypto_summary) {
+    const cs = d.crypto_summary, mc = cs.mc_zero_drift, rq = cs.required_edge;
+    const ob = d.orderbook || null;
+    let obSub = '';
+    if (ob && ob.available) {
+      const haz = ob.hazards || [];
+      const hazBox = haz.length
+        ? `<div class="notice bad" style="margin:8px 0">${haz.map(h => `<div><b>[${esc(words(h.code))}] ${esc(h.title)}:</b> ${esc(h.detail)}</div>`).join('')}</div>`
+        : '<p class="good" style="margin:6px 0">L2 book check: no stop-sweep, target-stall, spoof-wall, or air-pocket hazards detected.</p>';
+      const aloBox = ob.maker_alo_suggestion
+        ? `<div class="notice" style="margin:6px 0"><b>Maker ALO placement:</b> ${esc(ob.maker_alo_suggestion.note || '')}</div>`
+        : '';
+      obSub = `${hazBox}${aloBox}<p class="muted" style="font-size:12px">${esc(ob.honest_note || '')}</p>`;
+    }
+    crHtml = `<div class="c12 box"><h2>Crypto Trade Lab &amp; L2 Order Book snapshot</h2>
+      <div class="kpis">
+        <div class="kpi"><span>MC zero-drift Target / Stop</span><b>${pct(mc.p_target,0)} / ${pct(mc.p_stop,0)}</b></div>
+        <div class="kpi"><span>MC zero-drift EV</span><b class="${sgn(mc.ev_usd)}">${susd(mc.ev_usd,2)}</b></div>
+        <div class="kpi"><span>Zero-EV drift hurdle</span><b>${ok(rq.breakeven_favorable_drift_pct)?spct(rq.breakeven_favorable_drift_pct,2):na}</b></div>
+        <div class="kpi"><span>30d beta to BTC</span><b>${ok(cs.btc_beta)?num(cs.btc_beta,2):na}</b></div>
+      </div>
+      ${obSub}
+      ${(cs.mirror_highlights||[]).map(h => `<p class="muted">• ${esc(h)}</p>`).join('')}
+      <p style="margin-top:6px"><a class="btn" href="./crypto.html#tab=trade">Open full Crypto Trade Lab →</a></p></div>`;
+  }
+
+  const ho = d.history_odds || {};
+  const warnCount = Array.isArray(ho.context_flags) ? ho.context_flags.filter(x => x.severity === 'warning').length : 0;
+  const stripHtml = `<div class="c12 eval-strip">
+    <b class="mono" style="font-size:15px;color:var(--strong)">${esc(d.symbol)} ${px(d.spot_px)}</b>
+    <span class="badge ${vBadge}">${esc(words(g.verdict))}</span>
+    <span class="muted">${esc(d.direction)} · ${esc(d.horizon_days)}d · ${esc(d.account_type || 'tfsa').toUpperCase()}</span>
+    ${ho.bad_week ? `<span class="mono muted">1-in-20 week: <b class="warn">-${pct(ho.bad_week.long,1)}</b></span>` : ''}
+    ${warnCount ? `<span class="badge b-red">${warnCount} alert${warnCount === 1 ? '' : 's'}</span>` : '<span class="badge b-green">0 alerts</span>'}
+    <span class="muted" style="margin-left:auto;font-size:11.5px">Press <span class="kbd">Ctrl+K</span> to switch symbol</span>
+  </div>`;
+
+  const labs = d.labels || [];
+  const cntChecked = labs.filter(l => l.status === 'checked').length;
+  const cntFailed = labs.filter(l => l.status === 'failed').length;
+  const cntUnchk = labs.filter(l => l.status === 'unchecked').length;
+  const trustHtml = d.asset_class === 'equity' && labs.length ? `<div class="c12"><details class="trust-drawer"><summary>
+    <span>How far to trust these numbers</span>
+    <span class="badge b-green">${cntChecked} CHECKED</span>
+    <span class="badge b-amber">${cntFailed} FAILED</span>
+    <span class="badge b-muted">${cntUnchk} UNCHECKED</span>
+    <span class="muted" style="margin-left:auto;font-weight:400;font-size:12px">Click to expand full audit table</span>
+  </summary>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Number</th><th>Status</th><th>Why</th></tr></thead><tbody>${labs.map(l => `<tr><td>${esc(l.name)}</td><td><span class="badge ${l.status==='checked'?'b-green':l.status==='failed'?'b-amber':'b-muted'}">${esc(l.badge)}</span></td><td class="muted">${esc(l.text)}</td></tr>`).join('')}</tbody></table></div></details></div>` : '';
+  const moHtml = d.asset_class === 'equity' ? historyOddsHtml(d.history_odds) + marketOddsHtml(d.market_odds) + trustHtml : '';
+  const rkHtml = d.asset_class === 'equity' ? chainRankingHtml(d.chain_ranking, d.selected_vehicle_id) : cryptoRankingHtml(d.crypto_structure_ranking, d.selected_vehicle_id);
+  el.innerHTML = `<div class="grid">${stripHtml}${gateHtml}${moHtml}${rkHtml}${srHtml}${scHtml}${anHtml}${crHtml}</div>`;
+}
+
+function renderEvaluate() {
+  if (!$('ev-shell')) {
+    const r = S.evalReq;
+    $('tab-evaluate').innerHTML = `<div id="ev-shell">
+      <div class="box" style="margin-bottom:18px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:10px">
+          <b style="color:var(--strong)">Evaluate My Idea</b>
+          ${['SPY','QQQ','NVDA','AMD','BTC','ETH','SOL','HYPE'].map(s => `<button type="button" class="btn" data-qsym="${s}">${s}</button>`).join('')}
+          <span id="ev-status" class="muted" style="margin-left:auto" role="status"></span>
+        </div>
+        <form id="ev-form" class="form-row">
+          <label class="f">Symbol<input name="symbol" value="${esc(r.symbol)}" required placeholder="SPY, NVDA, BTC…"/></label>
+          <label class="f">Asset<select name="asset_class"><option value="auto">Auto</option><option value="equity">Stock / Opt</option><option value="crypto">Crypto</option></select></label>
+          <label class="f">Direction<select name="direction"><option value="bull">Bull / Long</option><option value="bear">Bear / Short</option></select></label>
+          <label class="f">Horizon (days)<input name="horizon_days" type="number" min="1" max="365" step="1" value="${r.horizon_days}"/></label>
+          <label class="f">Max Risk ($)<input name="risk_usd" type="number" min="25" step="25" value="${r.risk_usd}"/></label>
+          <label class="f">Stop (%)<input name="stop_pct" type="number" min="0.5" max="50" step="0.5" value="${r.stop_pct}"/></label>
+          <label class="f">Target (%, opt)<input name="target_pct" type="number" min="1" max="200" step="1" placeholder="auto" value="${esc(r.target_pct)}"/></label>
+          <label class="f">Account<select name="account_type" title="TFSA blocks spreads &amp; shorting"><option value="tfsa">TFSA</option><option value="taxable">Taxable</option></select></label>
+          <label class="chk-inline"><input type="checkbox" name="refresh_live_quotes" ${r.refresh_live_quotes ? 'checked' : ''}/> Live CBOE</label>
+          <button class="btn go" style="min-height:var(--ctrl-h)">Evaluate</button>
+        </form>
+      </div>
+      <div id="ev-out"></div>
+    </div>`;
+  }
+  syncEvalForm();
+  paintEvalResult();
+}
+
+function syncEvalForm() {
+  const f = $('ev-form'); if (!f) return;
+  const r = S.evalReq;
+  f.symbol.value = r.symbol; f.asset_class.value = r.asset_class; f.direction.value = r.direction;
+  f.horizon_days.value = r.horizon_days; f.risk_usd.value = r.risk_usd; f.stop_pct.value = r.stop_pct;
+  f.target_pct.value = r.target_pct; f.account_type.value = r.account_type;
+  if (f.refresh_live_quotes) f.refresh_live_quotes.checked = !!r.refresh_live_quotes;
+}
+
+async function runEvaluate() {
+  const seq = ++S.evalSeq;
+  S.evalBusy = true; S.evalErr = '';
+  const st = $('ev-status'); if (st) { st.textContent = 'Evaluating…'; st.className = 'muted busy'; }
+  paintEvalResult();
+  const r = S.evalReq;
+  try {
+    const res = await api('evaluate', {
+      symbol: r.symbol, asset_class: r.asset_class, direction: r.direction,
+      horizon_days: +r.horizon_days || 14, risk_usd: +r.risk_usd || 150,
+      stop_pct: (+r.stop_pct || 5) / 100,
+      target_pct: r.target_pct ? (+r.target_pct / 100) : null,
+      leverage: r.leverage ? +r.leverage : null,
+      account_type: r.account_type,
+      vehicle_id: r.vehicle_id,
+      refresh_live_quotes: !!r.refresh_live_quotes,
+      signal_id: r.signal_id || null
+    });
+    if (seq !== S.evalSeq) return;
+    S.evalRes = res; S.evalBusy = false; S.evalErr = '';
+    if (st) { st.textContent = `${res.symbol} @ ${px(res.spot_px)}`; st.className = 'muted'; }
+    paintEvalResult();
+  } catch (err) {
+    if (seq !== S.evalSeq) return;
+    S.evalBusy = false; S.evalErr = err.message; S.evalRes = null;
+    if (st) { st.textContent = 'Error'; st.className = 'bad'; }
+    paintEvalResult();
+  }
+}
+
+/* ── Tab 3: My Scorecard & Journal ────────────────────────────────────── */
+function breakdownTable(title, rows) {
+  if (!rows || !rows.length) return `<div class="c6 box"><h3>${esc(title)}</h3><p class="muted">No closed decisions yet.</p></div>`;
+  return `<div class="c6 box"><h3>${esc(title)}</h3><div class="scroll"><table><thead><tr><th>Bucket</th><th class="n">N</th><th class="n">Win %</th><th class="n">Avg R</th><th class="n">PF</th><th class="n">PnL</th><th class="n">Process</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td>${words(r.key)}</td><td class="n">${r.n}</td><td class="n cbar" style="--p:${Math.min(100,Math.round((r.win_rate||0)*100))}%;--cbar-c:var(--good)">${pct(r.win_rate,0)}</td><td class="n ${sgn(r.avg_r)}">${ok(r.avg_r)?num(r.avg_r,2)+'R':na}</td><td class="n">${num(r.profit_factor,2)}</td><td class="n ${sgn(r.total_pnl_usd)}">${susd(r.total_pnl_usd,0)}</td><td class="n cbar" style="--p:${ok(r.avg_process_pct)?Math.min(100,Math.round(r.avg_process_pct)):0}%;--cbar-c:var(--amber)">${ok(r.avg_process_pct)?num(r.avg_process_pct,0)+'%':na}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+
+function renderScorecard() {
+  const j = S.journal;
+  if (!j) { $('tab-scorecard').innerHTML = '<p class="muted busy">Loading personal scorecard…</p>'; return; }
+  const sc = j.scorecard, ov = sc.overall, pr = sc.process, cal = sc.calibration;
+  const ps = sc.proof_sprint || null, tilt = sc.tilt_status || null;
+
+  const tiltCard = (tilt && tilt.triggered)
+    ? `<div class="c12"><div class="notice bad"><b>TILT / COOLDOWN CIRCUIT BREAKER (${esc(tilt.severity || 'WARN')}):</b> ${esc(tilt.reason || '')}</div></div>`
+    : '';
+
+  let sprintCard = '';
+  if (ps) {
+    const sbCls = ps.status === 'READY_TO_SCALE' ? 'b-green' : ps.status === 'PROCESS_REPAIR' ? 'b-red' : 'b-amber';
+    const bestSrc = ps.best_source ? `${words(ps.best_source.key)} (${num(ps.best_source.avg_r,2)}R, n=${ps.best_source.n}${ps.best_source.provisional ? ', prov.' : ''})` : 'need closed trades';
+    const bestVeh = ps.best_vehicle ? `${words(ps.best_vehicle.key)} (${num(ps.best_vehicle.avg_r,2)}R, n=${ps.best_vehicle.n}${ps.best_vehicle.provisional ? ', prov.' : ''})` : 'need closed trades';
+    sprintCard = `<div class="c12 box">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0">30-Trade Paper Proof Sprint</h2>
+        <span class="badge ${sbCls}">${esc(words(ps.status))}</span>
+        <span class="muted" style="margin-left:auto">${ps.closed_trades} / ${ps.target_trades} closed (${ps.paper_closed_trades || 0} paper · ${ps.live_closed_trades || 0} live)</span>
+      </div>
+      <div class="pbar"><div class="pfill ${ps.ready_to_scale ? 'done' : ''}" style="width:${Math.min(100, Math.max(0, ps.progress_pct || 0)).toFixed(1)}%"></div></div>
+      <div class="kpis">
+        <div class="kpi"><span>Sprint progress</span><b>${ps.closed_trades} / ${ps.target_trades}</b></div>
+        <div class="kpi"><span>Avg Process vs ${num(ps.target_process_pct,0)}%</span><b class="${ps.process_ready ? 'good' : 'amber'}">${ok(ps.avg_process_pct) ? num(ps.avg_process_pct,0) + '%' : na}</b></div>
+        <div class="kpi"><span>Net realized R</span><b class="${sgn(ps.net_realized_r)}">${ok(ps.net_realized_r) ? (ps.net_realized_r>=0?'+':'') + num(ps.net_realized_r,2) + 'R' : na}</b></div>
+        <div class="kpi"><span>Best Source</span><b>${esc(bestSrc)}</b></div>
+        <div class="kpi"><span>Best Vehicle</span><b>${esc(bestVeh)}</b></div>
+      </div>
+      <p class="muted">${esc(ps.summary || '')}</p>
+    </div>`;
+  }
+
+  const openAlerts = j.action_alerts || [];
+  const openRowsHtml = !j.open.length
+    ? '<p class="muted">No open journal entries. Evaluate an idea and click "Log decision to journal" before buying.</p>'
+    : `<div class="scroll"><table><thead><tr><th>Symbol</th><th>Vehicle</th><th class="n">Entry</th><th class="n">Live Mark</th><th class="n">Unrealized $</th><th class="n">Live R</th><th class="n">% to Stop</th><th class="n">Days Left</th><th>Action Required</th><th></th></tr></thead><tbody>
+      ${j.open.map(r => {
+        const pills = (r.alerts || []).map(a => `<span class="pill pill-${esc(a.severity)}" title="${esc(a.detail || '')}">${esc(a.title)}</span>`).join('') || '<span class="muted">ok</span>';
+        const dStop = ok(r.dist_to_stop_pct) ? spct(r.dist_to_stop_pct, 1) : na;
+        const dCls = ok(r.dist_to_stop_pct) && r.dist_to_stop_pct <= 0.015 ? 'bad' : '';
+        const dExit = ok(r.days_to_exit) ? `${r.days_to_exit}d` : na;
+        const closeMarkBtn = ok(r.mark_px) && ok(r.unrealized_usd)
+          ? `<button class="btn go" data-jclose-mark="${r.id}">Close at Mark</button> `
+          : '';
+        return `<tr>
+          <td><b>${esc(r.symbol)}</b> <span class="muted">${esc(r.direction)} · ${esc(r.mode || 'paper')}</span><br/><span class="muted" style="font-size:11px">${esc(r.thesis)}</span></td>
+          <td>${words(r.vehicle)}<br/><span class="muted" style="font-size:11px">risk ${usd(r.max_risk_usd,0)}</span></td>
+          <td class="n">${px(r.entry_px)}</td>
+          <td class="n">${ok(r.mark_px) ? px(r.mark_px) : na}<br/><span class="muted" style="font-size:11px">${esc(r.mark_as_of || '')}</span></td>
+          <td class="n ${sgn(r.unrealized_usd)}"><b>${ok(r.unrealized_usd) ? susd(r.unrealized_usd, 2) : na}</b></td>
+          <td class="n ${sgn(r.live_r)}">${ok(r.live_r) ? (r.live_r>=0?'+':'') + num(r.live_r, 2) + 'R' : na}</td>
+          <td class="n ${dCls}">${dStop}</td>
+          <td class="n ${ok(r.days_to_exit) && r.days_to_exit <= 0 ? 'warn' : ''}">${dExit}</td>
+          <td>${pills}</td>
+          <td class="n" style="white-space:nowrap">${closeMarkBtn}<button class="btn" data-jclose="${r.id}">Close</button></td>
+        </tr>`;
+      }).join('')}
+      </tbody></table></div>`;
+
+  $('tab-scorecard').innerHTML = `<div class="grid">
+    ${tiltCard}
+    ${sprintCard}
+    <div class="c12 box">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <h2 style="margin:0">Manage what I own — Open decisions (${j.open.length})</h2>
+        <span class="muted">${openAlerts.length ? openAlerts.length + ' active alert(s)' : 'No urgent alerts'}</span>
+        <button type="button" class="btn" id="b-notify-preview" style="margin-left:auto">Preview / Send Alerts</button>
+      </div>
+      ${openRowsHtml}
+    </div>
+    <div class="c12 box"><h2>Personal process &amp; edge scorecard</h2>
+      <div class="kpis">
+        <div class="kpi"><span>Open / Closed</span><b>${sc.open_count} / ${sc.closed_count}</b></div>
+        <div class="kpi"><span>Avg Process Score</span><b class="${ok(pr.avg_all_pct)&&pr.avg_all_pct>=75?'good':'amber'}">${ok(pr.avg_all_pct)?num(pr.avg_all_pct,0)+'%':na}</b></div>
+        <div class="kpi"><span>Disciplined losses</span><b>${pr.disciplined_losses}</b></div>
+        <div class="kpi"><span>Win rate / Avg R</span><b>${pct(ov.win_rate,0)} / ${ok(ov.avg_r)?num(ov.avg_r,2)+'R':na}</b></div>
+        <div class="kpi"><span>Total PnL</span><b class="${sgn(ov.total_pnl_usd)}">${susd(ov.total_pnl_usd,2)}</b></div>
+        <div class="kpi"><span>Your Brier / Market</span><b>${ok(cal.user_brier)?num(cal.user_brier,3):na} / ${ok(cal.market_brier)?num(cal.market_brier,3):'0.250'}</b></div>
+      </div>
+      <p class="muted">${esc(cal.note)} (${cal.n_calibrated}/${cal.min_n} calibrated predictions logged.)</p>
+    </div>
+    ${breakdownTable('By Source (System vs Your Idea)', sc.by_source)}
+    ${breakdownTable('By Conviction (1 / 2 / 3)', sc.by_conviction)}
+    ${breakdownTable('By Thesis Tag', sc.by_thesis_tag)}
+    ${breakdownTable('By Vehicle', sc.by_vehicle)}
+    <div class="c12 box"><h2>Closed decisions (${j.closed.length})</h2>${!j.closed.length ? '<p class="muted">Closed decisions and lessons appear here.</p>' : `<div class="scroll"><table><thead><tr><th>Symbol</th><th>Vehicle</th><th>Source</th><th class="n">PnL</th><th class="n">R</th><th class="n">Process</th><th>Lesson</th></tr></thead><tbody>
+      ${j.closed.map(r => `<tr><td><b>${esc(r.symbol)}</b> <span class="muted">${esc(r.direction)}</span></td><td>${words(r.vehicle)}</td><td>${words(r.source)}</td><td class="n ${sgn(r.pnl_usd)}">${susd(r.pnl_usd,2)}</td><td class="n ${sgn(r.r_multiple)}">${ok(r.r_multiple)?num(r.r_multiple,2)+'R':na}</td><td class="n"><b>${ok(r.process_score_pct)?num(r.process_score_pct,0)+'%':na}</b></td><td>${esc(r.lesson || r.thesis)}</td></tr>`).join('')}
+      </tbody></table></div>`}</div>
+  </div>`;
+}
+
+async function loadJournal() {
+  try {
+    S.journal = await api('journal');
+    if (Array.isArray(S.journal.action_alerts)) { S.actionAlerts = S.journal.action_alerts; renderActionBanner(); }
+    renderScorecard();
+  }
+  catch (err) { $('notices').innerHTML = `<div class="notice bad">${esc(err.message)}</div>`; }
+}
+
+/* ── Modals (Log, Close, Stage Crypto, Alert Preview) ─────────────────── */
+function openDlg(html) { const d = $('dlg'); d.innerHTML = `<div class="dlg">${html}</div>`; if (!d.open) d.showModal(); }
+
+function openLogModal() {
+  const d = S.evalRes; if (!d) return;
+  const g = d.gate, wp = g.walk_away_plan;
+  openDlg(`<header><h2 id="dlg-title">Log ${esc(d.symbol)} ${esc(d.direction)} decision</h2><button class="btn" data-x>Close</button></header>
+    <p class="muted">Pre-commit your thesis, conviction, and optional probability estimate before placing the order.</p>
+    <form id="f-jlog">
+      <label class="f" style="margin-bottom:10px">One-sentence thesis (required)<textarea name="thesis" rows="2" required placeholder="Why this direction and why now?"></textarea></label>
+      <div class="two">
+        <label class="f">Source<select name="source"><option value="my_idea" ${S.evalReq.source==='my_idea'?'selected':''}>My own idea</option><option value="tier1_proven" ${S.evalReq.source==='tier1_proven'?'selected':''}>System Tier 1 (Proven)</option><option value="tier2_confluence" ${S.evalReq.source==='tier2_confluence'?'selected':''}>System Tier 2 (Confluence)</option></select></label>
+        <label class="f">Thesis tag<select name="thesis_tag"><option value="trend">Trend</option><option value="pullback">Pullback</option><option value="catalyst">Catalyst</option><option value="carry">Carry</option><option value="skew_vol">Skew / Vol</option><option value="mean_reversion">Mean reversion</option><option value="value">Value</option><option value="hedge">Hedge</option><option value="other">Other</option></select></label>
+        <label class="f">Conviction<select name="conviction"><option value="1">1 — Exploratory</option><option value="2" selected>2 — Solid setup</option><option value="3">3 — High conviction</option></select></label>
+        <label class="f">Mode<select name="mode"><option value="paper">Paper</option><option value="live">Live</option></select></label>
+        <label class="f">Your win prob % (optional, for Brier score)<input name="user_win_pct" type="number" min="1" max="99" step="1" placeholder="${ok(d.market_win_prob_ref)?Math.round(d.market_win_prob_ref*100):'50'}" title="${esc(d.market_win_prob_note||'')}"/><span class="muted" style="font-size:11px">${esc(d.market_win_prob_note||'')}</span></label>
+        <label class="f">Max risk ($)<input name="max_risk_usd" type="number" step="any" required value="${num(wp.max_loss_usd,2)}"/></label>
+      </div>
+      <div style="margin-top:14px"><button class="btn go">Commit to journal</button></div>
+      <p class="err" id="dlg-err" role="alert"></p>
+    </form>`);
+}
+
+function openCloseModal(id, useMark) {
+  const row = (S.journal && S.journal.open || []).find(r => r.id === id); if (!row) return;
+  const prePnl = useMark && ok(row.unrealized_usd) ? row.unrealized_usd.toFixed(2) : '';
+  const prePx = useMark && ok(row.mark_px) ? String(row.mark_px) : '';
+  const markHint = useMark && ok(row.mark_px)
+    ? `<p class="good">Pre-filled from live mark ${px(row.mark_px)} (${susd(row.unrealized_usd,2)}). Check your 4 process boxes and add a 1-line lesson.</p>`
+    : '';
+  openDlg(`<header><h2 id="dlg-title">Close &amp; grade ${esc(row.symbol)} ${esc(row.direction)}</h2><button class="btn" data-x>Close</button></header>
+    <p class="muted">Thesis: ${esc(row.thesis)}</p>
+    ${markHint}
+    <form id="f-jclose" data-id="${row.id}">
+      <div class="two">
+        <label class="f">Realized PnL ($)<input name="pnl_usd" type="number" step="any" required value="${esc(prePnl)}" placeholder="+120 or -95"/></label>
+        <label class="f">Exit price (optional)<input name="exit_px" type="number" step="any" value="${esc(prePx)}"/></label>
+      </div>
+      <div style="margin:10px 0;display:grid;gap:6px">
+        <label><input type="checkbox" name="used_limit" checked/> Used a disciplined limit order (+20 process)</label>
+        <label><input type="checkbox" name="honored_stop" checked/> Honored my pre-committed stop / max loss (+20 process)</label>
+        <label><input type="checkbox" name="honored_time" checked/> Honored my exit date / clock (+20 process)</label>
+        <label><input type="checkbox" name="chased_fomo"/> Chased price or entered on FOMO (-25 process)</label>
+      </div>
+      <label class="f">One-line lesson<input name="lesson" maxlength="300" placeholder="What would you repeat or change next time?"/></label>
+      <div style="margin-top:14px"><button class="btn go">Save close &amp; score</button></div>
+      <p class="err" id="dlg-err" role="alert"></p>
+    </form>`);
+}
+
+async function stageCryptoFromEval() {
+  const d = S.evalRes; if (!d || d.asset_class !== 'crypto') return;
+  const wp = d.gate.walk_away_plan;
+  const veh = (d.scenarios && d.scenarios.vehicles || []).find(v => v.id === d.selected_vehicle_id) || {};
+  openDlg('<header><h2 id="dlg-title">Staging on Crypto Paper Book…</h2><button class="btn" data-x>Close</button></header><p class="muted busy">Running Crypto Desk sizing &amp; risk gates…</p>');
+  try {
+    const res = await api('stage-crypto', {
+      symbol: d.symbol,
+      direction: d.direction,
+      stop_px: wp.invalidation_stop_px,
+      target_px: wp.target_px,
+      horizon_days: S.evalReq.horizon_days || 3,
+      leverage: ok(veh.leverage) ? veh.leverage : (S.evalReq.leverage || null),
+      order_mode: 'maker_alo'
+    });
+    const t = res.ticket || {};
+    const gates = t.gates || [];
+    const gatesHtml = gates.length
+      ? `<div class="notice bad"><b>Crypto Desk gates:</b> ${gates.map(x => esc(words(x))).join(' · ')}</div>`
+      : '<p class="good">All Crypto Desk sizing &amp; risk gates passed.</p>';
+    openDlg(`<header><h2 id="dlg-title">Staged ${esc(t.coin || d.symbol)} ${esc(t.side || '')} on Crypto Paper Book</h2><button class="btn" data-x>Close</button></header>
+      ${gatesHtml}
+      <div class="kpis">
+        <div class="kpi"><span>Entry / Stop</span><b>${px(t.entry_px)} / ${px(t.stop_px)}</b></div>
+        <div class="kpi"><span>Notional / Lev</span><b>${usd(t.notional_usd,0)} @ ${num(t.leverage,2)}x</b></div>
+        <div class="kpi"><span>Risk USD</span><b>${usd(t.risk_usd,2)}</b></div>
+        <div class="kpi"><span>Liquidation</span><b class="bad">${ok(t.liq_px) ? px(t.liq_px) : 'none'}</b></div>
+      </div>
+      <p class="muted">Writes only to the Desk paper book (never touches locked shadow/call research books).</p>
+      <form id="f-stage-open" data-tid="${esc(t.ticket_id || '')}">
+        ${gates.length ? '<label class="f" style="margin-bottom:10px">Override reason (required when a gate triggered)<input name="reason" required minlength="4" placeholder="Why open despite gate warning?"/></label>' : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn go">Open on Crypto Paper Book</button>
+          <a class="btn" href="./crypto.html#tab=book">View Crypto Paper Book</a>
+        </div>
+        <p class="err" id="dlg-err" role="alert"></p>
+      </form>`);
+  } catch (err) {
+    openDlg(`<header><h2 id="dlg-title">Stage failed</h2><button class="btn" data-x>Close</button></header><p class="err">${esc(err.message)}</p>`);
+  }
+}
+
+async function openAlertPreviewModal() {
+  openDlg('<header><h2 id="dlg-title">Open-Position Alerts</h2><button class="btn" data-x>Close</button></header><p class="muted busy">Formatting alerts…</p>');
+  try {
+    const res = await api('journal/notify', {dry_run: true});
+    const chans = res.channels || [];
+    const chanTxt = chans.length ? `Configured channels: ${chans.join(', ')}` : 'No Discord/Telegram webhooks configured in .env yet.';
+    openDlg(`<header><h2 id="dlg-title">Open-Position Alerts Preview (${res.alert_count || 0})</h2><button class="btn" data-x>Close</button></header>
+      <p class="muted">${esc(chanTxt)}</p>
+      ${res.message ? `<pre class="ticket">${esc(res.message)}</pre>` : '<p class="muted">No active open-position alerts to send.</p>'}
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button type="button" class="btn go" id="b-notify-send" ${(!res.alert_count || !chans.length) ? 'disabled' : ''}>Send to Webhook now</button>
+        <span id="notify-res" class="muted" role="status"></span>
+      </div>
+      <p class="err" id="dlg-err" role="alert"></p>`);
+  } catch (err) {
+    openDlg(`<header><h2 id="dlg-title">Alert preview failed</h2><button class="btn" data-x>Close</button></header><p class="err">${esc(err.message)}</p>`);
+  }
+}
+
+/* ── Navigation & Events ──────────────────────────────────────────────── */
+function show(tab) {
+  S.tab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + tab));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  try { localStorage.setItem('decision-hub-tab', tab); } catch {}
+  if (tab === 'finder') { renderFinder(); if (!S.finder) loadFinder(); }
+  else if (tab === 'evaluate') { renderEvaluate(); requestAnimationFrame(fitFans); }
+  else if (tab === 'scorecard') { renderScorecard(); loadJournal(); }
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,a,.vcard,.rcard'); if (!t) return;
+  const ds = t.dataset;
+  if (ds.tab) show(ds.tab);
+  else if (ds.dref) triggerDataRefresh(ds.dref);
+  else if (ds.af) { S.assetFilter = ds.af; S.finder = null; renderFinder(); loadFinder(); }
+  else if (ds.eval) {
+    const [sym, ac, dir, hd, sp, src, sig, acct, vid] = ds.eval.split('|');
+    S.evalReq = {...S.evalReq, symbol:sym, asset_class:ac||'auto', direction:dir||'bull', horizon_days:+hd||14, stop_pct:+sp||5, account_type:acct||S.evalReq.account_type, vehicle_id:vid||null, source:src||'tier2_confluence', signal_id:sig||null};
+    show('evaluate'); runEvaluate();
+  }
+  else if (ds.qsym) { S.evalReq = {...S.evalReq, symbol:ds.qsym, asset_class:'auto', vehicle_id:null, source:'my_idea', signal_id:null}; syncEvalForm(); runEvaluate(); }
+  else if (ds.veh) { S.evalReq.vehicle_id = ds.veh; runEvaluate(); }
+  else if (t.id === 'b-log-decision') openLogModal();
+  else if (t.id === 'b-stage-crypto') stageCryptoFromEval();
+  else if (t.id === 'b-copy-ticket') {
+    const pre = $('ticket-pre');
+    if (pre && navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(pre.textContent || ''); const m = $('copy-msg'); if (m) m.textContent = 'Copied!'; showHudToast('Ticket copied to clipboard', 'good'); }
+      catch { const m = $('copy-msg'); if (m) m.textContent = 'Select & copy manually.'; showHudToast('Copy blocked by browser', 'warn'); }
+    }
+  }
+  else if (t.id === 'b-notify-preview') openAlertPreviewModal();
+  else if (t.id === 'b-notify-send') {
+    t.disabled = true;
+    try {
+      const r = await api('journal/notify', {dry_run: false});
+      const m = $('notify-res'); if (m) m.textContent = r.sent ? `Sent to ${(r.sent_channels || []).join(', ')}` : (r.reason || 'Not sent');
+    } catch (err) { const er = $('dlg-err'); if (er) er.textContent = err.message; }
+  }
+  else if (ds.jcloseMark) openCloseModal(+ds.jcloseMark, true);
+  else if (ds.jclose) openCloseModal(+ds.jclose, false);
+  else if ('x' in ds) $('dlg').close();
+  else if (t.id === 'b-cmd') openCmdPalette();
+  else if (ds.bpreset !== undefined) {
+    S.bookInput = ds.bpreset;
+    loadBookRisk(parseHoldingsInput(ds.bpreset));
+  }
+  else if (ds.cmdrun) { $('cmd-dlg').close(); executeCommand(ds.cmdrun); }
+  else if (t.id === 'b-refresh') { loadFreshness(); loadCalendar(); if (S.tab==='finder') { loadFinder(); loadBookRisk(parseHoldingsInput(S.bookInput)); } else if (S.tab==='evaluate' && S.evalReq.symbol) runEvaluate(); else loadJournal(); }
+});
+
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'ev-stop-slider') {
+    const v = $('ev-stop-val'); if (v) v.textContent = num(+e.target.value, 1) + '%';
+  } else if (e.target && e.target.id === 'cmd-input') {
+    paintCmdList(e.target.value);
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'ev-stop-slider') {
+    S.evalReq.stop_pct = +e.target.value || 5;
+    syncEvalForm();
+    runEvaluate();
+  }
+});
+
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  if (f.id === 'f-book-risk') {
+    const raw = String(new FormData(f).get('holdings') || '').trim();
+    S.bookInput = raw;
+    loadBookRisk(parseHoldingsInput(raw));
+  } else if (f.id === 'ev-form') {
+    const fd = new FormData(f), v = Object.fromEntries(fd);
+    const sym = v.symbol.trim().toUpperCase();
+    const changedIdea = sym !== S.evalReq.symbol || v.asset_class !== S.evalReq.asset_class || v.direction !== S.evalReq.direction;
+    S.evalReq = {...S.evalReq, symbol:sym, asset_class:v.asset_class, direction:v.direction, horizon_days:+v.horizon_days||14, risk_usd:+v.risk_usd||150, stop_pct:+v.stop_pct||5, target_pct:v.target_pct||'', account_type:v.account_type, refresh_live_quotes:fd.has('refresh_live_quotes'), vehicle_id:null, ...(changedIdea ? {signal_id:null, source:'my_idea'} : {})};
+    runEvaluate();
+  } else if (f.id === 'f-jlog') {
+    const d = S.evalRes; if (!d) return;
+    const v = Object.fromEntries(new FormData(f)), wp = d.gate.walk_away_plan;
+    try {
+      await api('journal/log', {
+        asset_class:d.asset_class, symbol:d.symbol, direction:d.direction, vehicle:d.selected_vehicle_id,
+        source:v.source, thesis_tag:v.thesis_tag, conviction:+v.conviction, thesis:v.thesis,
+        entry_px:d.spot_px, stop_px:wp.invalidation_stop_px, target_px:wp.target_px, exit_date:wp.exit_date,
+        max_risk_usd:+v.max_risk_usd, mode:v.mode, gate_verdict:d.gate.verdict, gate_pass_count:d.gate.pass_count,
+        user_win_prob:v.user_win_pct ? (+v.user_win_pct / 100) : null, market_win_prob:d.market_win_prob_ref
+      });
+      $('dlg').close(); show('scorecard'); showHudToast('Decision logged to journal', 'good');
+    } catch (err) { $('dlg-err').textContent = err.message; }
+  } else if (f.id === 'f-jclose') {
+    const fd = new FormData(f);
+    try {
+      await api('journal/close', {
+        id:+f.dataset.id, pnl_usd:+fd.get('pnl_usd'), exit_px:fd.get('exit_px') ? +fd.get('exit_px') : null,
+        used_limit:fd.has('used_limit'), honored_stop:fd.has('honored_stop'), honored_time:fd.has('honored_time'),
+        chased_fomo:fd.has('chased_fomo'), lesson:String(fd.get('lesson') || '')
+      });
+      $('dlg').close(); loadJournal(); showHudToast('Decision closed & scored', 'good');
+    } catch (err) { $('dlg-err').textContent = err.message; }
+  } else if (f.id === 'f-stage-open') {
+    const fd = new FormData(f);
+    try {
+      const r = await api('stage-crypto/open', {ticket_id:f.dataset.tid, reason:String(fd.get('reason') || '')});
+      openDlg(`<header><h2 id="dlg-title">Opened on Crypto Paper Book</h2><button class="btn" data-x>Close</button></header>
+        <p class="good">Paper position #${esc(r.position_id)} is now open on the Crypto Desk paper book.</p>
+        <p style="margin-top:10px"><a class="btn go" href="./crypto.html#tab=book">Open Crypto Paper Book →</a></p>`);
+    } catch (err) { $('dlg-err').textContent = err.message; }
+  }
+});
+
+/* ── Global Ctrl+K Command Palette ────────────────────────────────────── */
+const CMD_DEFAULTS = [
+  {q:'NVDA 30d', desc:'Evaluate NVDA bull 30-day odds & contracts'},
+  {q:'SPY 30d', desc:'Evaluate SPY broader-market odds & spreads'},
+  {q:'QQQ 14d', desc:'Evaluate QQQ 2-week odds & SVI surface'},
+  {q:'BTC 7d', desc:'Evaluate Bitcoin 7-day odds & L2 hazards'},
+  {q:'ETH 7d', desc:'Evaluate Ethereum 7-day odds & leverage'},
+  {q:'book', desc:'Jump to Cross-Asset Whole-Book 1-in-20 Bad Week'},
+  {q:'desk', desc:'Switch to [A] Wealthsimple TFSA Desk'},
+  {q:'crypto', desc:'Switch to [B] Crypto & Leverage Desk'},
+  {q:'theme', desc:'Cycle Dark / Slate / Paper theme'},
+  {q:'density', desc:'Toggle Comfortable / Compact density'},
+];
+
+function paintCmdList(raw) {
+  const box = $('cmd-list'); if (!box) return;
+  const q = String(raw || '').trim();
+  const ql = q.toLowerCase();
+  const rows = [];
+  if (q && !['book','desk','crypto','guide','theme','density','finder','scorecard'].includes(ql)) {
+    rows.push({q, desc: `Evaluate "${q.toUpperCase()}" now (supports e.g. "NVDA bear 30d")`});
+  }
+  for (const item of CMD_DEFAULTS) {
+    if (!ql || item.q.toLowerCase().includes(ql) || item.desc.toLowerCase().includes(ql)) rows.push(item);
+  }
+  box.innerHTML = rows.slice(0, 9).map(r => `<button type="button" class="cmd-item" data-cmdrun="${esc(r.q)}"><b class="mono">${esc(r.q)}</b><span class="muted" style="font-size:12px">${esc(r.desc)}</span></button>`).join('');
+}
+
+function openCmdPalette() {
+  const d = $('cmd-dlg'); if (!d) return;
+  d.innerHTML = `<input id="cmd-input" class="cmd-input" placeholder="Type ticker + horizon (e.g. NVDA 30d, SPY bear 14d, BTC, book, crypto)…" autocomplete="off"/>
+    <div id="cmd-list" class="cmd-list"></div>
+    <div style="padding:6px 12px;border-top:1px solid var(--line);font-size:11px;display:flex;gap:12px" class="muted">
+      <span><span class="kbd">Enter</span> run</span><span><span class="kbd">Esc</span> close</span>
+    </div>`;
+  paintCmdList('');
+  d.showModal();
+  const inp = $('cmd-input');
+  if (inp) {
+    inp.focus();
+    inp.onkeydown = ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); d.close(); executeCommand(inp.value); }
+    };
+  }
+}
+
+function executeCommand(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return;
+  const low = txt.toLowerCase();
+  if (low === 'desk') { location.href = './desk.html'; return; }
+  if (low === 'crypto') { location.href = './crypto.html'; return; }
+  if (low === 'guide') { location.href = './guide.html#decide'; return; }
+  if (low === 'theme') { theme(); return; }
+  if (low === 'density') { toggleDensity(); return; }
+  if (low === 'finder') { show('finder'); return; }
+  if (low === 'scorecard') { show('scorecard'); return; }
+  if (low === 'book') {
+    show('finder');
+    setTimeout(() => { const el = $('book-risk-card'); if (el) el.scrollIntoView({behavior:'smooth', block:'center'}); }, 60);
+    return;
+  }
+  const tokens = txt.split(/\s+/);
+  const sym = tokens[0].toUpperCase();
+  let dir = S.evalReq.direction, hd = S.evalReq.horizon_days;
+  for (const tok of tokens.slice(1)) {
+    const tl = tok.toLowerCase();
+    if (tl === 'bear' || tl === 'short' || tl === 'put') dir = 'bear';
+    else if (tl === 'bull' || tl === 'long' || tl === 'call') dir = 'bull';
+    else if (/^\d+d?$/.test(tl)) hd = Math.max(1, Math.min(365, parseInt(tl, 10)));
+  }
+  S.evalReq = {...S.evalReq, symbol:sym, asset_class:'auto', direction:dir, horizon_days:hd, vehicle_id:null, source:'my_idea', signal_id:null};
+  show('evaluate'); syncEvalForm(); runEvaluate();
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); return; }
+  if (e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)||$('dlg').open||($('cmd-dlg')&&$('cmd-dlg').open)) return;
+  if (e.key === '/') { e.preventDefault(); openCmdPalette(); return; }
+  const tabs = ['finder','evaluate','scorecard'];
+  if (tabs[+e.key-1]) show(tabs[+e.key-1]);
+  else if (e.key === 'a') location.href = './desk.html';
+  else if (e.key === 'b') location.href = './crypto.html';
+  else if (e.key === 'g') location.href = './guide.html#decide';
+  else if (e.key === 't') theme();
+});
+
+const THEMES = ['dark', 'quant_desk', 'paper'];
+const THEME_LABELS = { dark: '\u25d0 Dark', quant_desk: '\u25d0 Slate', paper: '\u2600 Paper' };
+const THEME_SHARED_KEY = 'options-desk-theme';
+const THEME_LEGACY_KEY = 'decision-hub-theme';
+function _normTheme(t) {
+  if (t === 'amber_crt' || t === 'crimson' || t === 'dark') return 'dark';
+  if (t === 'quant_desk' || t === 'paper') return t;
+  return 'dark';
+}
+function _applyTheme(t) {
+  const norm = _normTheme(t);
+  document.documentElement.setAttribute('data-theme', norm);
+  const btn = document.getElementById('b-theme');
+  if (btn) btn.textContent = THEME_LABELS[norm] || 'Theme';
+  return norm;
+}
+function theme() {
+  const cur = _normTheme(document.documentElement.getAttribute('data-theme'));
+  const nxt = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+  _applyTheme(nxt);
+  try {
+    localStorage.setItem(THEME_SHARED_KEY, nxt);
+    localStorage.setItem(THEME_LEGACY_KEY, nxt);
+  } catch {}
+}
+(function _initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_SHARED_KEY) || localStorage.getItem(THEME_LEGACY_KEY);
+  } catch {}
+  _applyTheme(saved || 'dark');
+  window.addEventListener('storage', ev => {
+    if (ev.key === THEME_SHARED_KEY && ev.newValue) _applyTheme(ev.newValue);
+  });
+})();
+$('b-theme').onclick = theme;
+$('b-density').onclick = toggleDensity;
+if ($('cmd-dlg')) $('cmd-dlg').addEventListener('click', e => { if (e.target === $('cmd-dlg')) $('cmd-dlg').close(); });
+loadFreshness();
+loadCalendar();
+loadBookRisk(null);
+(async () => { try { const w = await api('weather'); if ((w.lines || []).length) $('weather-bar').innerHTML = w.lines.map(esc).join('<br/>'); } catch {} })();
+let first = 'finder'; try { first = localStorage.getItem('decision-hub-tab') || 'finder'; } catch {}
+show(['finder','evaluate','scorecard'].includes(first) ? first : 'finder');
+</script>
+</body>
+</html>

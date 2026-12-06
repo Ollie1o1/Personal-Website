@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Platform Guide — Decide, Stocks &amp; Crypto</title>
+<style>
+
+:root, [data-theme="dark"], [data-theme="amber_crt"], [data-theme="crimson"] {
+  --bg: #0c0e12;
+  --surface: #13171e;
+  --panel: #1a1f29;
+  --panel-2: #222936;
+  --line: #293140;
+  --line-strong: #3d485e;
+  --border: var(--line);
+  --ink: #dce3ee;
+  --strong: #f8fafc;
+  --ink-strong: var(--strong);
+  --muted: #8b96a8;
+  --amber: #f5a623;
+  --primary: var(--amber);
+  --accent: #e09112;
+  --on-amber: #130e06;
+  --good: #4fd18b;
+  --good-bg: rgba(79, 209, 139, 0.12);
+  --warn: #ebb24c;
+  --warn-bg: rgba(235, 178, 76, 0.12);
+  --bad: #f2636b;
+  --bad-fill: #6e1e26;
+  --bad-bg: rgba(242, 99, 107, 0.12);
+  --crimson: var(--bad);
+  --crimson-fill: var(--bad-fill);
+  --blue: #60a5fa;
+  --info: var(--blue);
+  --blue-bg: rgba(96, 165, 250, 0.12);
+  --long: #e5a024;
+  --short: #5499f0;
+  --risk: rgba(245, 166, 35, 0.20);
+  --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.30), var(--card-shine);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.58);
+  --glass: rgba(18, 22, 30, 0.92);
+  --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "SF Mono", Consolas, Menlo, ui-monospace, monospace;
+  --page-max: 1500px;
+  --page-pad-x: 20px;
+  --page-pad-y: 16px;
+  --grid-gap: 16px;
+  --card-pad: 15px 18px;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --ctrl-h: 32px;
+  color-scheme: dark;
+}
+[data-theme="quant_desk"] {
+  --bg: #090e17;
+  --surface: #101726;
+  --panel: #172136;
+  --panel-2: #1f2d47;
+  --line: #273652;
+  --line-strong: #3b5078;
+  --border: var(--line);
+  --ink: #d6e1f2;
+  --strong: #f8fbff;
+  --ink-strong: var(--strong);
+  --muted: #8498b8;
+  --amber: #60a5fa;
+  --primary: var(--amber);
+  --accent: #3b82f6;
+  --on-amber: #071222;
+  --good: #4ade80;
+  --good-bg: rgba(74, 222, 128, 0.12);
+  --warn: #f0b44c;
+  --warn-bg: rgba(240, 180, 76, 0.12);
+  --bad: #f87171;
+  --bad-fill: #691d25;
+  --bad-bg: rgba(248, 113, 113, 0.12);
+  --crimson: var(--bad);
+  --crimson-fill: var(--bad-fill);
+  --blue: #7dd3fc;
+  --info: var(--blue);
+  --blue-bg: rgba(125, 211, 252, 0.12);
+  --long: #38bdf8;
+  --short: #a78bfa;
+  --risk: rgba(96, 165, 250, 0.20);
+  --card-shine: inset 0 1px 0 rgba(160, 200, 255, 0.06);
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.36), var(--card-shine);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.64);
+  --glass: rgba(13, 20, 34, 0.93);
+  color-scheme: dark;
+}
+[data-theme="paper"] {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --panel: #ece8de;
+  --panel-2: #e2ddd0;
+  --line: #d4cdc0;
+  --line-strong: #b4aa98;
+  --border: var(--line);
+  --ink: #27231e;
+  --strong: #110e0b;
+  --ink-strong: var(--strong);
+  --muted: #665d52;
+  --amber: #b36b00;
+  --primary: var(--amber);
+  --accent: #945800;
+  --on-amber: #ffffff;
+  --good: #167948;
+  --good-bg: rgba(22, 121, 72, 0.09);
+  --warn: #9a6200;
+  --warn-bg: rgba(154, 98, 0, 0.10);
+  --bad: #c0242d;
+  --bad-fill: #f3c4c4;
+  --bad-bg: rgba(192, 36, 45, 0.09);
+  --crimson: var(--bad);
+  --crimson-fill: var(--bad-fill);
+  --blue: #1d63b8;
+  --info: var(--blue);
+  --blue-bg: rgba(29, 99, 184, 0.09);
+  --long: #b36b00;
+  --short: #1d63b8;
+  --risk: rgba(179, 107, 0, 0.15);
+  --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow: 0 1px 3px rgba(20, 16, 10, 0.06), 0 1px 2px rgba(20, 16, 10, 0.04);
+  --shadow-lg: 0 12px 32px rgba(20, 16, 10, 0.14);
+  --glass: rgba(255, 255, 255, 0.95);
+  color-scheme: light;
+}
+[data-density="compact"] {
+  --page-pad-y: 12px;
+  --grid-gap: 11px;
+  --card-pad: 11px 14px;
+  --ctrl-h: 28px;
+}
+[data-density="compact"] body { font-size: 12.5px; line-height: 1.42; }
+[data-density="compact"] td { padding: 4px 8px 4px 0; font-size: 12px; }
+[data-density="compact"] th { padding: 5px 8px 5px 0; font-size: 10.5px; }
+[data-density="compact"] .kpi { padding: 6px 9px; }
+[data-density="compact"] .kpi b { font-size: 13px; }
+[data-density="compact"] .ctx-row { padding: 6px 12px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: radial-gradient(920px 360px at 14% -80px, color-mix(in srgb, var(--amber) 7%, transparent), transparent 68%);
+  color: var(--ink);
+  font: 13.5px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+table, .kpi b, .badge, .pill, .tier, .tag, .ctx-pill, .cal-pill, .ticket, .mono, .mono-pre,
+.mchip b, input, select, svg text, dd, code, kbd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+button, input, select, textarea { font-size: 12.5px; color: inherit; }
+button { font-family: var(--font-ui); }
+a { color: var(--amber); text-underline-offset: 2px; }
+a:hover { color: var(--strong); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* ── Unified sticky header, switcher & tab bar ── */
+header.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.header-inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 9px var(--page-pad-x);
+  min-height: 50px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--strong);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand-mark { color: var(--amber); font-size: 13px; line-height: 1; }
+.switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.switch a, .switch span {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease;
+}
+.switch a:hover { color: var(--strong); background: var(--panel-2); }
+.switch span, .switch [aria-current="page"] {
+  background: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+.right {
+  margin-left: auto;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+nav.tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--page-pad-x);
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+nav.tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+nav.tabs button:hover { color: var(--strong); }
+nav.tabs button[aria-selected="true"], nav.tabs button.active {
+  color: var(--strong);
+  border-bottom-color: var(--amber);
+  font-weight: 700;
+}
+
+/* ── Main container & non-sticky context deck ── */
+main, .wrap {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--page-pad-y) var(--page-pad-x) 42px;
+}
+.ctx-deck {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: var(--grid-gap);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.ctx-deck:empty { display: none; }
+.ctx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  padding: 8px 14px;
+  font-size: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+.ctx-row:first-child { border-top: 0; }
+.ctx-row:empty { display: none; }
+.ctx-row.subtle { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
+
+/* ── Unified 12-column responsive grid & cards ── */
+.tab { display: none; }
+.tab.on, .tab.active { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.grid > * { min-width: 0; }
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media (max-width: 1024px) {
+  .c8,.c7,.c6,.c5,.c4 { grid-column: span 12; }
+  main, .wrap { padding: 14px 14px 36px; }
+  .bar, nav.tabs { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 720px) {
+  header.app-header { position: static; }
+}
+.box, .card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+/* ── Typography & semantic ink ── */
+h2 {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--strong);
+  letter-spacing: -0.005em;
+  line-height: 1.35;
+}
+h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 12px 0 6px;
+  color: var(--strong);
+  line-height: 1.35;
+}
+p { margin: 0 0 8px; max-width: 84ch; }
+.muted { color: var(--muted); }
+.good { color: var(--good); }
+.warn { color: var(--warn); }
+.bad, .liq { color: var(--bad); }
+.amber { color: var(--amber); }
+.blue { color: var(--blue); }
+
+/* ── Buttons & segmented controls ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 4px 11px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: border-color .12s ease, background .12s ease, color .12s ease;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--amber);
+  color: var(--strong);
+  background: var(--panel-2);
+}
+.btn.active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+.btn.go {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+.btn.go:hover:not(:disabled) {
+  filter: brightness(1.07);
+  color: var(--on-amber);
+  background: var(--amber);
+}
+.btn.good-btn {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 55%, var(--line));
+  background: var(--good-bg);
+}
+.btn.good-btn:hover:not(:disabled) {
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+.btn:disabled { opacity: .48; cursor: not-allowed; }
+.seg {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+.seg button {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 11px;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease;
+}
+.seg button:hover { color: var(--strong); background: var(--panel); }
+.seg button.on {
+  background: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+
+/* ── Badges, pills & scannable metric chips ── */
+.badge, .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: var(--panel);
+  color: var(--ink);
+}
+.b-green, .pill.good {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 48%, var(--line));
+  background: var(--good-bg);
+}
+.b-amber, .pill.warn, .pill-WARN {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 48%, var(--line));
+  background: var(--warn-bg);
+}
+.b-red, .pill.bad, .pill-CRITICAL {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 52%, var(--line));
+  background: var(--bad-bg);
+}
+.b-blue, .pill.info, .pill-INFO {
+  color: var(--blue);
+  border-color: color-mix(in srgb, var(--blue) 48%, var(--line));
+  background: var(--blue-bg);
+}
+.b-muted { color: var(--muted); border-color: var(--line); background: var(--panel); }
+
+.mchips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+.mchip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.mchip span { color: var(--muted); font-size: 10.5px; }
+.mchip b { color: var(--strong); font-size: 11.5px; font-weight: 700; }
+.mchip.good b { color: var(--good); }
+.mchip.bad b { color: var(--bad); }
+.mchip.warn b { color: var(--warn); }
+
+.spark-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+.spark-svg { display: block; overflow: visible; flex-shrink: 0; }
+
+/* ── Tables, sortable headers & in-cell magnitude bars ── */
+.scroll { overflow-x: auto; max-width: 100%; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th {
+  text-align: left;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+th.sortable { cursor: pointer; user-select: none; transition: color .1s ease; }
+th.sortable:hover { color: var(--strong); }
+th.sortable::after { content: " ⇅"; opacity: 0.35; font-size: 9.5px; }
+th.sortable.sort-asc { color: var(--amber); }
+th.sortable.sort-asc::after { content: " ▲"; opacity: 1; }
+th.sortable.sort-desc { color: var(--amber); }
+th.sortable.sort-desc::after { content: " ▼"; opacity: 1; }
+td {
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: 0; }
+td.n, th.n, td.num, th.num { text-align: right; white-space: nowrap; }
+tr.row:hover td, tr.clickable:hover td { background: color-mix(in srgb, var(--panel) 72%, transparent); }
+tr.clickable { cursor: pointer; }
+.cbar {
+  position: relative;
+  background-image: linear-gradient(90deg, transparent calc(100% - var(--p, 0%)), color-mix(in srgb, var(--c, var(--amber)) 20%, transparent) calc(100% - var(--p, 0%)));
+  background-repeat: no-repeat;
+  padding-right: 6px;
+  border-radius: 3px;
+}
+
+/* ── Forms & inputs ── */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 5px 9px;
+  min-height: var(--ctrl-h);
+  color: var(--strong);
+  transition: border-color .12s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+select:hover, textarea:hover { border-color: var(--line-strong); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus, textarea:focus { border-color: var(--amber); outline: none; }
+input[type="range"] { accent-color: var(--amber); cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--amber); cursor: pointer; }
+label.f {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  min-width: 0;
+}
+label.f input, label.f select, label.f textarea { width: 100%; min-width: 0; }
+
+/* ── KPI strip ── */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.kpis.kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .kpis.kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .kpis.kpis-4 { grid-template-columns: 1fr; } }
+.kpi {
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: 6px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+.kpi span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.kpi b {
+  display: block;
+  font-size: 14px;
+  color: var(--strong);
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+/* ── Notices, callouts, pulse dot, skeleton, HUD tooltip & floating toast ── */
+.notice {
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+.notice.bad {
+  border-color: color-mix(in srgb, var(--bad) 50%, var(--line));
+  border-left-color: var(--bad);
+  background: color-mix(in srgb, var(--bad-fill) 22%, var(--panel));
+}
+code {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.9em;
+  color: var(--strong);
+}
+kbd, .kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.pulse-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  box-shadow: 0 0 0 2px var(--good-bg);
+}
+.skel {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--panel) 25%, var(--panel-2) 50%, var(--panel) 75%);
+  background-size: 200% 100%;
+  margin: 6px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skel { animation: skel-shimmer 1.3s ease-in-out infinite; }
+  @keyframes skel-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+}
+#hud-tip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 80;
+  display: none;
+  max-width: 340px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  color: var(--strong);
+  font: 11.5px/1.45 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+#hud-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 90;
+  padding: 9px 14px;
+  border-radius: 7px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--amber);
+  color: var(--strong);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease;
+}
+#hud-toast.show { opacity: 1; transform: translateY(0); }
+#hud-toast.good { border-left-color: var(--good); }
+#hud-toast.bad { border-left-color: var(--bad); }
+#hud-toast.warn { border-left-color: var(--warn); }
+
+/* ── Dialogs & unified command palette ── */
+dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  width: min(740px, 96vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(2px); }
+.dlg { padding: 18px 20px; }
+.dlg header {
+  position: static;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.dlg header h2 { margin: 0; font-size: 16px; }
+.dlg header .btn { margin-left: auto; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+.cmd-dlg { width: min(560px, 94vw); border-radius: var(--radius-lg); overflow: hidden; }
+.cmd-input {
+  width: 100%;
+  padding: 13px 16px;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: var(--bg);
+  color: var(--strong);
+  font-size: 14px;
+  outline: none;
+}
+.cmd-list { max-height: 320px; overflow-y: auto; padding: 6px; }
+.cmd-item {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 8px 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.cmd-item:hover, .cmd-item:focus {
+  background: var(--panel);
+  border-color: var(--amber);
+  color: var(--strong);
+  outline: none;
+}
+
+h3 { color:var(--amber); }
+ul, ol { margin:6px 0 10px; padding-left:20px; }
+li { margin-bottom:5px; }
+table { font-family:var(--font-ui); font-size:13px; }
+table th { font-family:var(--font-ui); }
+table code { font-family:var(--font-mono); }
+td { vertical-align:top; }
+.callout { padding:11px 14px; background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--amber); border-radius:6px; margin:10px 0; }
+.callout.good { border-left-color:var(--good); background:color-mix(in srgb,var(--good-bg) 55%,var(--panel)); }
+.callout.bad { border-left-color:var(--bad); background:color-mix(in srgb,var(--bad-bg) 55%,var(--panel)); }
+.demo-ribbon{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:5px var(--page-pad-x);background:color-mix(in srgb,var(--amber) 11%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--amber) 35%,var(--line));font-family:var(--font-mono);font-size:11px;color:var(--ink);line-height:1.35}.demo-ribbon b{color:var(--amber)}.demo-ribbon .dr-dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 6px var(--good);flex-shrink:0}.demo-ribbon .dr-right{margin-left:auto;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="demo-ribbon" role="note"><span class="dr-dot" aria-hidden="true"></span><b>INTERACTIVE DEMO</b><span>Real archived market snapshot (2026-12-02) · Live in-browser Black-Scholes &amp; risk math</span><span class="dr-right">Paper / sandboxed · Zero live orders</span></div>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="bar">
+      <span class="brand"><span class="brand-mark">◆</span>Platform Guide</span>
+      <span class="switch" aria-label="Desk switcher">
+        <a href="./decide.html" title="Unified Decision Hub (press d)">[★] Decide</a>
+        <a href="./desk.html" title="Stocks &amp; Options TFSA desk (press a)">[A] TFSA</a>
+        <a href="./crypto.html" title="Crypto &amp; Leverage desk (press b)">[B] Crypto</a>
+        <span aria-current="page">[?] Guide</span>
+      </span>
+      <span class="muted" style="font-size:12px">Keys: <kbd>1</kbd> Decide · <kbd>2</kbd> Stocks · <kbd>3</kbd> Crypto · <kbd>t</kbd> Theme</span>
+      <span class="right">
+        <button class="btn" id="b-cmd" title="Quick jump palette (Ctrl+K or /)">⌘K Jump</button>
+        <button class="btn" id="b-density" title="Toggle Comfortable / Compact density">☰ Cozy</button>
+        <button class="btn" id="b-theme" title="Cycle theme: Dark / Slate / Paper (press t)">◐ Dark</button>
+      </span>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="decide">1 Decide Guide</button>
+      <button role="tab" data-tab="stocks">2 Stocks &amp; Options Guide</button>
+      <button role="tab" data-tab="crypto">3 Crypto &amp; Leverage Guide</button>
+    </nav>
+  </div>
+</header>
+<main>
+
+<!-- ── TAB 1: DECIDE GUIDE ────────────────────────────────────────────── -->
+<section id="tab-decide" class="tab" role="tabpanel">
+  <div class="grid">
+    <div class="c12 box">
+      <h2>How to use [★] Decide (<a href="./decide.html">/decide</a>)</h2>
+      <p><b>Decide</b> is your daily cross-asset cockpit combining Stocks, Options, and Crypto into one disciplined loop: <b>Find → Evaluate → Execute → Manage → Grade</b>. It never fabricates "buy scores" or boosts probabilities—every number is either a real quote, a historical measurement, or explicitly labeled as a fallback model.</p>
+      <div class="callout good"><b>5-Minute Daily Routine:</b> (1) Check the top <b>Freshness Bar</b> and <b>Action Banner</b> → (2) Handle any urgent open-position alerts in Tab 3 → (3) Pick an idea from Tab 1 or type your own in Tab 2 → (4) Respect all 4 Pre-Buy Gate checks → (5) Copy the Broker Order Ticket &amp; log the trade before entering.</div>
+    </div>
+
+    <div class="c6 box">
+      <h2>Top Bars: Freshness &amp; Action Required</h2>
+      <h3>Unified Freshness Bar</h3>
+      <ul>
+        <li><span class="good">● Green (ok)</span> — Local data is current.</li>
+        <li><span class="warn">● Amber (stale)</span> — Data is older than the freshness threshold; click <b>Refresh Crypto</b> or <b>Refresh All</b>.</li>
+        <li><span class="bad">● Red (empty)</span> — Snapshot hasn't been scanned yet (e.g., Crypto before first scan).</li>
+      </ul>
+      <h3>Urgent Action Banner</h3>
+      <p class="muted">Appears automatically above the tabs whenever an open journal trade needs attention:</p>
+      <ul>
+        <li><span class="badge b-red">STOP HIT</span> Live mark breached your pre-committed stop.</li>
+        <li><span class="badge b-red">EARNINGS &lt; 5D</span> Stock reports earnings within 5 days (binary gap &amp; IV crush risk).</li>
+        <li><span class="badge b-amber">NEAR STOP (&lt;=1.5%)</span> Price is within 1.5% of invalidation.</li>
+        <li><span class="badge b-amber">TIME EXIT DUE</span> Reached or passed your pre-committed exit date.</li>
+        <li><span class="badge b-amber">MACRO HEDGED_ONLY</span> Crypto macro throttle flipped defensive while a perp is open.</li>
+        <li><span class="badge b-green">TARGET HIT (+2R)</span> Profit target or +2R trail check reached.</li>
+      </ul>
+    </div>
+
+    <div class="c6 box">
+      <h2>Tab 1: Find for Me (3 Evidence Tiers)</h2>
+      <p>Filter by <b>All assets</b>, <b>Stocks &amp; Options</b>, or <b>Crypto</b>. Every card is placed into one of three strict buckets:</p>
+      <div class="scroll"><table class="no-sort">
+        <thead><tr><th>Tier</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-green">Tier 1 — Tested</span></td><td>Only sources whose registered test is <b>VALIDATED</b> or <b>LEAD</b> in <code>configs/research_ledger.json</code>, read by the code each time (core sleeve, SPY O1 bull put, BTC/ETH long trend leads), on fresh data. The crypto lean is the tested rule itself: 100 complete daily bars and a 2&times;ATR stop. A source whose test failed (spot-perp carry) drops to Tier 2 with its <b>CLOSED</b> label; stale data moves a pick to Tier 3 as <b>REFRESH DATA</b>.</td></tr>
+          <tr><td><span class="badge b-amber">Tier 2 — Unproven</span></td><td>Multiple live lenses or pillars agree with zero AVOID flags, or a source whose registered test failed. <b>No measured edge</b>: the Pre-Buy Gate marks these <b>PAPER ONLY</b>.</td></tr>
+          <tr><td><span class="badge b-blue">Tier 3 — On Deck</span></td><td>One trigger away (e.g., near 100d SMA flip, timing window, or liquidity threshold). Wait instead of forcing entry.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted" style="margin-top:8px">Click <b>Evaluate →</b> on any card to pre-fill Tab 2 with that setup's direction, horizon, stop and source.</p>
+      <p class="muted">Every pick shown is recorded to <code>data/pick_log.db</code>, and the stock picks are also recorded each weekday evening the computer is on, for a locked forward read (<code>docs/PREREG_DECISION_HUB_PICKS_FORWARD_20261202.md</code>; counts only until 2027-06-01). What each pick does and does not prove: <code>docs/PICK_TRUST.md</code>.</p>
+    </div>
+
+    <div class="c12 box">
+      <h2>Tab 2: Evaluate My Idea — What Every Section Means</h2>
+      <div class="scroll"><table class="no-sort">
+        <thead><tr><th>Component</th><th>How to read the numbers</th></tr></thead>
+        <tbody>
+          <tr><td><b>Pre-Buy Gate (4 survival checks + Tested Edge)</b></td><td>Verdicts: <span class="badge b-green">PROCEED</span> (a tested edge on a real-money desk and no red survival check), <span class="badge b-amber">PAPER ONLY</span> (no registered test backs this exact symbol, side and vehicle, or the desk is paper only — the ticket is marked PAPER), <span class="badge b-amber">WAIT</span> / <span class="badge b-amber">RESIZE OR SWITCH</span> (timing/size), <span class="badge b-red">PASS</span> (hard blocker: TFSA-banned, liq trap, earnings, heat breach, or extreme spread).</td></tr>
+          <tr><td><b>Tested Edge check</b></td><td>Green only when the idea is a VALIDATED or LEAD rule exactly as tested (asset, symbol, side and vehicle) and its desk may hold real money. Your own ideas, Tier 2 picks, a BTC short, or SPY shares under the O1 bull-put lead are not the tested rule. The count of green checks covers the four survival checks only.</td></tr>
+          <tr><td><b>Check 1–4 Details</b></td><td><b>1. Thesis &amp; Catalysts:</b> earnings &amp; avoid flags. <b>2. Execution:</b> live/archived spread bps, options time window, or crypto L2 wall hazards. <b>3. Structure:</b> historical intraday stop-wick rate &amp; TFSA rules. <b>4. Portfolio Heat &amp; Tilt:</b> SPY/BTC -10% shock, total open heat vs cap, and Tilt Cooldown breaker.</td></tr>
+          <tr><td><b>3-Step Walk-Away Ladder</b></td><td>Uses <code>calibrated k</code> (max fraction of the half-spread to concede). <b>Step 1:</b> passive mid / Maker ALO. <b>Step 2:</b> small concession if unfilled. <b>Hard Abort:</b> cancel and walk away—never chase market orders.</td></tr>
+          <tr><td><b>Broker Order Ticket</b></td><td>Pre-formatted order spec (strike/expiry or perp notional/leverage, ladder prices, stop, exit date) for Wealthsimple, IBKR, or Hyperliquid. Click <b>Copy ticket</b> to paste into your broker, or <b>Stage on Crypto Paper Book</b> for 1-click paper staging.</td></tr>
+          <tr><td><b>5×3 Payoff Matrix &amp; Quote Badges</b></td><td>Click vehicle cards (Shares/Perp, ~90 DTE Option, Debit Vertical) to compare dollar P&amp;L across -2σ, -1σ, Flat chop, +1σ, and +2σ over 3 checkpoints. Badges: <span class="badge b-green">LIVE CBOE</span> / <span class="badge b-blue">ARCHIVED CHAIN</span> = real market bid/ask &amp; OI; <span class="badge b-amber">THEORETICAL BS</span> = model fallback.</td></tr>
+          <tr><td><b>Historical Analogues</b></td><td>Finds the closest past volatility/trend regimes and measures <b>real intraday stop-wick rate</b> using daily <code>high</code>/<code>low</code> bars (not just closes). High wick rate (&ge;45%) warns your stop is too tight for normal noise.</td></tr>
+          <tr><td><b>Tilt / Cooldown Breaker</b></td><td>Triggers automatically if your last 2 closed trades scored <b>&lt; 60% Process Score</b> or rolling 7-day drawdown hits <b>&le; -3.0R</b>. Paper practice stays open; pause real-money scaling until discipline stabilizes.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="c12 box">
+      <h2>Tab 3: My Scorecard, Manage What I Own &amp; Proof Sprint</h2>
+      <div class="scroll"><table class="no-sort">
+        <thead><tr><th>Metric</th><th>What it measures</th></tr></thead>
+        <tbody>
+          <tr><td><b>30-Trade Proof Sprint</b></td><td>Your objective gate before scaling real discretionary size: <b>30 closed trades</b>, <b>&ge; 80% average Process Score</b>, and <b>positive net realized R</b> after real spreads/funding. Shows your best Source &amp; Vehicle buckets.</td></tr>
+          <tr><td><b>Live Mark / Unrealized $ / Live R</b></td><td>Auto-marked against latest equity/crypto prices. <b>Live R</b> = unrealized P&amp;L divided by your pre-accepted max risk (e.g., <code>+2.0R</code> means you are up 2× your initial risk).</td></tr>
+          <tr><td><b>Close at Mark</b></td><td>1-click pre-fills exit price and P&amp;L from the live mark—leaving only the 4 discipline checkboxes (limit order, honored stop, honored clock, no FOMO) and your 1-line lesson.</td></tr>
+          <tr><td><b>Process Score (0–100%)</b></td><td>Measures <i>how well you traded</i> independently of whether you won or lost: Gate discipline (+40), Limit order (+20), Honored stop (+20), Honored exit clock (+20), FOMO chase (-25). A <b>Disciplined Loss</b> (&ge;75% process) is a good trade!</td></tr>
+          <tr><td><b>Brier Score</b></td><td>Scores your optional pre-trade win-probability estimates against reality (0.000 = perfect, <b>0.250 = coin flip</b>; lower than Market Brier means your probability instincts add edge).</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TAB 2: STOCKS & OPTIONS GUIDE ──────────────────────────────────── -->
+<section id="tab-stocks" class="tab" role="tabpanel">
+  <div class="grid">
+    <div class="c12 box">
+      <h2>How to use [A] TFSA — Stocks &amp; Options Desk (<a href="./desk.html">/desk</a>)</h2>
+      <p>The <b>Stocks &amp; Options Desk</b> is built around Canadian account rules (Wealthsimple USD TFSA vs. Taxable / IBKR), empirically tested option execution windows, and a strict research ledger so closed ideas never sneak back in as "signals."</p>
+    </div>
+
+    <div class="c6 box">
+      <h2>Top Status Pills Explained</h2>
+      <ul>
+        <li><b>SPY / VIX:</b> Broad equity benchmark level and 30-day implied volatility gauge.</li>
+        <li><b>Regime:</b> Current volatility/trend regime used to scale core allocation and context.</li>
+        <li><b>CLK (H4 Execution Window, ET):</b> Validated intraday spread study:
+          <ul>
+            <li><span class="bad">09:45 ET (Open)</span> — Option bid/ask spreads are widest; avoid crossing early.</li>
+            <li><span class="good">12:00 ET &amp; 15:45 ET</span> — Tightest, most liquid windows for limit fills.</li>
+          </ul>
+        </li>
+        <li><b>HEAT:</b> Sum of max dollar risk across all open positions vs. your <code>max_portfolio_heat_pct</code> cap.</li>
+      </ul>
+    </div>
+
+    <div class="c6 box">
+      <h2>CRA TFSA Rules &amp; Broker Fees</h2>
+      <ul>
+        <li><b>Allowed in TFSA:</b> Long shares/ETFs, long calls, long puts, covered calls.</li>
+        <li><span class="badge b-red">TAXABLE ONLY</span> <b>Blocked in TFSA:</b> Multi-leg option spreads (Bull Put, Debit Vertical, Calendar) and shorting shares. The platform automatically fences these when <code>Account = TFSA</code>.</li>
+        <li><b>Broker Commission Profile:</b> Read from <code>data/tfsa_profile.json</code>:
+          <ul>
+            <li><b>Wealthsimple USD:</b> <code>$0.00/contract</code> on US equity/ETF options.</li>
+            <li><b>IBKR Canada:</b> per-contract fee (<code>$0.65/contract</code> default).</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <div class="c12 box">
+      <h2>Research Ledger Labels — What Every Badge Actually Means</h2>
+      <div class="scroll"><table class="no-sort">
+        <thead><tr><th>Status</th><th>Meaning</th><th>Active Examples</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-green">VALIDATED</span></td><td>Passed its pre-registered out-of-sample decision rule.</td><td><b>VM_OUTLOOK_TOP3</b> (volatility-managed sector rotation core sleeve) &amp; <b>H4 Intraday Execution Windows</b>.</td></tr>
+          <tr><td><span class="badge b-amber">LEAD</span></td><td>Passed part of its rule; kept for disciplined forward tracking.</td><td><b>O1: SPY 60–120 DTE 5%-wide Bull Put</b> (taxable only; passed at limit fills <code>k &le; 0.35</code>, failed by 27 bps if crossed) &amp; <b>Uptrend Share Pullbacks</b>.</td></tr>
+          <tr><td><span class="badge b-blue">LOCKED</span></td><td>Forward study actively collecting data—returns are sealed until the read date (counts only).</td><td>O1 real fill-k tracker, Discover lens forward, sector-relative forward, selector liquidity baseline.</td></tr>
+          <tr><td><span class="badge b-muted">NULL / INCONCLUSIVE</span></td><td>No statistical separation from benchmark or underpowered.</td><td>90 DTE vs 30 DTE call per dollar, outlook composite, generic bull-put selector vs liquidity baseline.</td></tr>
+          <tr><td><span class="badge b-red">CLOSED</span></td><td>Failed its registered rule—do not trade as a proven edge.</td><td><b>Bear Calls</b>, 0DTE/weekly short premium, earnings volatility trades, non-SPY O1 arms (QQQ/IWM/TLT), non-earnings breakouts.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="c12 box">
+      <h2>Key Option &amp; Equity Numbers Explained</h2>
+      <div class="scroll"><table class="no-sort">
+        <thead><tr><th>Term</th><th>Plain-English Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><b>DTE (Days to Expiry)</b></td><td>Calendar days until option expiration. ~90 DTE options suffer much less short-term theta decay in bad weeks than 30 DTE options.</td></tr>
+          <tr><td><b>Bid / Ask &amp; Spread bps</b></td><td><code>(ask - bid) / mid × 10,000</code>. For stock options: <b>&le;200 bps</b> is tight (green), <b>200–600 bps</b> requires patient limits (amber), <b>&gt;600 bps</b> is too wide (red).</td></tr>
+          <tr><td><b>Open Interest (OI)</b></td><td>Total active contracts open at that strike. Higher OI generally means deeper market-maker liquidity and cleaner exits.</td></tr>
+          <tr><td><b>IV vs. RV20</b></td><td><b>IV</b> (Implied Volatility) is what options are pricing in; <b>RV20</b> is actual 20-day realized volatility. Buying high IV vs low RV makes options expensive; selling into flat chop benefits from theta.</td></tr>
+          <tr><td><b>Delta (&Delta;) / Theta (&Theta;)</b></td><td><b>Delta</b> is approximate dollar move per $1 stock move (0.50 = ATM). <b>Theta</b> is daily time-decay drag paid by option buyers (or earned by sellers).</td></tr>
+          <tr><td><b>SPY-Beta -10% Shock</b></td><td>Estimates your combined dollar and % account drawdown across existing holdings + open journal trades + the proposed trade if SPY drops -10% in one move.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TAB 3: CRYPTO & LEVERAGE GUIDE ─────────────────────────────────── -->
+<section id="tab-crypto" class="tab" role="tabpanel">
+  <div class="grid">
+    <div class="c12 box">
+      <h2>How to use [B] Crypto — Hyperliquid &amp; Deribit Desk (<a href="./crypto.html">/crypto</a>)</h2>
+      <p>The <b>Crypto Desk</b> is a read-only research &amp; paper-execution cockpit for Hyperliquid perpetuals and Deribit options. It cannot place live orders or accept private keys—it exists to stop you from stepping into liquidation traps, funding drains, thin books, or spoofed walls.</p>
+      <p class="muted"><b>Access:</b> Hyperliquid's terms are reported to exclude residents of Ontario and the United States. Check its current terms before using any real account; this desk stays paper only.</p>
+    </div>
+
+    <div class="c6 box">
+      <h2>Tab 1: Desk &amp; Decision Board</h2>
+      <ul>
+        <li><b>Risk Meters:</b> Track Open Risk vs. Heat Budget, Gross Leverage vs. cap, and Today's P&amp;L vs. Daily Loss Limit.</li>
+        <li><b>Macro Throttle:</b>
+          <ul>
+            <li><span class="badge b-green">DEPLOY (1.0x)</span> Normal sizing allowed.</li>
+            <li><span class="badge b-amber">HALF_SIZE (0.5x)</span> Elevated volatility or contested macro event ahead.</li>
+            <li><span class="badge b-red">HEDGED_ONLY</span> Defensive posture—avoid adding unhedged directional leverage.</li>
+          </ul>
+        </li>
+        <li><b>Decision Board Verdicts:</b> Every scanned candidate gets one clear verdict: <span class="badge b-green">ACTIONABLE</span> (passes evidence + liquidity + BTC regime), <span class="badge b-amber">WATCH</span> (unproven tier or warning flag), or <span class="badge b-muted">PASS</span> (hard fail—collapsed under "passed on, with the reasons").</li>
+        <li><b>Majors (BTC / ETH / SOL):</b> 1-click jump to <b>Trade Lab</b> or <b>Coin Call</b> (BTC &amp; ETH pre-2020 trend leads; shorts are unsupported and kept small).</li>
+      </ul>
+    </div>
+
+    <div class="c6 box">
+      <h2>Tab 2: Trade Lab — 3 Models &amp; Mirror</h2>
+      <ul>
+        <li><b>Directional Evidence Compass:</b> Summarizes funding, trend, vol, and L2 book context side-by-side—never merged into a fake composite score.</li>
+        <li><b>Long vs. Short Mirror:</b> Compares both sides at the <i>exact same</i> dollar risk, stop %, and hold time so you can see immediately which side pays vs. earns funding.</li>
+        <li><b>3 Transparent Probability Models:</b>
+          <ol>
+            <li><b>Empirical history:</b> Actual past OHLC windows (all history + similar-vol band).</li>
+            <li><b>Fat-tail Student-t MC:</b> Zero-drift baseline vs. your custom tilted view.</li>
+            <li><b>Deribit SVI Options (Market Q):</b> Risk-neutral probabilities implied by live options markets.</li>
+          </ol>
+        </li>
+        <li><b>Zero-EV Drift Needed:</b> The minimum favorable price move you need just to break even after fees, slippage, and funding over your hold time.</li>
+      </ul>
+    </div>
+
+    <div class="c12 box">
+      <h2>L2 Order Book Depth, Order-Count (n) Spoof Detection &amp; Wall Hazards</h2>
+      <div class="callout"><b>Strict Honesty Rule:</b> Order-book depth and order counts (<code>n</code>) diagnose <b>execution quality, sweep/stall risk, and spoof risk only</b>. Book imbalance <b>NEVER</b> inflates Monte Carlo, Empirical, or Deribit win probabilities.</div>
+      <div class="scroll"><table class="no-sort">
+        <thead><tr><th>Visual / Label</th><th>What it means &amp; how to act</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-green">Structural Shelf (n &ge; 10)</span></td><td>Large resting USD level backed by <b>10 or more distinct orders</b> (green/amber bars on the rail). Organic multi-participant liquidity—safer reference for Maker ALO entries.</td></tr>
+          <tr><td><span class="badge b-amber">Mixed Cluster (4 &le; n &le; 9)</span></td><td>Moderate participant count; treat as softer support/resistance.</td></tr>
+          <tr><td><span class="badge b-red">Concentrated / Spoofable (n &le; 3)</span></td><td>Large wall made of <b>1–3 whale orders</b> (dashed crimson bars on the rail). Can be pulled in milliseconds—<b>do not lean your stop blindly on it.</b></td></tr>
+          <tr><td><b>Persistence (e.g. 4/5)</b></td><td>Tracks whether a resting wall stayed at that price across recent archived <code>l2_depth_snapshots</code> (<code>persistent</code>) vs. just flashed onto the book (<code>new_or_flashing</code>).</td></tr>
+          <tr><td><span class="badge b-red">STOP SWEEP RISK</span></td><td>Your stop sits just in front of a major structural shelf—liquidity hunters frequently sweep stops right before bouncing off the shelf.</td></tr>
+          <tr><td><span class="badge b-amber">TARGET WALL STALL</span></td><td>Your profit target sits behind a major opposing wall; consider taking profit slightly <i>ahead</i> of the wall.</td></tr>
+          <tr><td><span class="badge b-red">STOP AIR POCKET</span></td><td>Very thin resting liquidity around your stop price—elevated stop-market slippage risk if triggered.</td></tr>
+          <tr><td><b>Maker ALO Suggestion</b></td><td>Exact passive post-only limit price anchored just ahead of the nearest structural shelf (or top-of-book if none within 2.5%), saving taker fees.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="c12 box">
+      <h2>Risk Tools, Liquidation &amp; Ring-Fenced Paper Books</h2>
+      <div class="scroll"><table class="no-sort">
+        <thead><tr><th>Feature</th><th>Plain-English Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><b>LIQ TRAP &amp; Max Safe Leverage</b></td><td>A <b>LIQ TRAP</b> means your liquidation price is closer than your stop (or too close to survive slippage). Always keep leverage below <b>Max Safe Leverage</b>.</td></tr>
+          <tr><td><b>Stop × Hold-Time Heatmap</b></td><td>Shows the probability of surviving normal price noise without getting wicked out across different stops and hold horizons. <b>Click any cell</b> to apply its stop and hold time instantly.</td></tr>
+          <tr><td><b>Kelly Compound Growth</b></td><td>Shows mathematically optimal risk % per trade under the model. Warns in red if your current risk % is overbetting Kelly (increases 20% drawdown risk).</td></tr>
+          <tr><td><b>BTC Correlated Shock Table</b></td><td>Simulates -10% / -20% / +15% BTC moves using each coin's 30-day BTC beta across your open book + proposed trade, flagging which positions stop out or liquidate.</td></tr>
+          <tr><td><b>Paper Book vs. Shadow Books</b></td><td>Your <b>Desk Paper Book</b> (Tab 5, exportable to tax CSV) is completely ring-fenced from the locked forward shadow/call research books in Tab 6 (Lab), which show counts only until their read dates.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<dialog id="cmd-dlg" class="cmd-dlg" aria-label="Quick jump palette"></dialog>
+<script>window.__DEMO_META={page:"guide",snapshotDate:"2026-12-02"};</script>
+<script src="./demo-engine.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const TABS = ['decide', 'stocks', 'crypto'];
+function show(tab) {
+  const t = TABS.includes(tab) ? tab : 'decide';
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-' + t));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  try { localStorage.setItem('platform-guide-tab', t); } catch {}
+  if (location.hash !== '#' + t) { try { history.replaceState(null, '', '#' + t); } catch {} }
+}
+const GUIDE_CMDS = [
+  {q:'guide decide', desc:'1 Decide Guide (Finder, Gate, Scorecard)'},
+  {q:'guide stocks', desc:'2 Stocks & Options Guide (TFSA, O1, Greeks)'},
+  {q:'guide crypto', desc:'3 Crypto & Leverage Guide (L2 Book, Trade Lab)'},
+  {q:'decide', desc:'Open [★] Unified Decision Hub (/decide)'},
+  {q:'desk', desc:'Open [A] Wealthsimple TFSA Desk (/desk)'},
+  {q:'crypto', desc:'Open [B] Crypto & Leverage Desk (/crypto)'},
+  {q:'theme', desc:'Cycle Dark / Slate / Paper theme'},
+  {q:'density', desc:'Toggle Comfortable / Compact density'},
+];
+function paintGuideCmd(raw) {
+  const box = $('cmd-list'); if (!box) return;
+  const ql = String(raw || '').trim().toLowerCase();
+  const hits = GUIDE_CMDS.filter(c => !ql || c.q.includes(ql) || c.desc.toLowerCase().includes(ql));
+  box.innerHTML = hits.map(r => `<button type="button" class="cmd-item" data-cmdrun="${esc(r.q)}"><b class="mono">${esc(r.q)}</b><span class="muted" style="font-size:12px">${esc(r.desc)}</span></button>`).join('');
+}
+function openGuideCmd() {
+  const d = $('cmd-dlg'); if (!d) return;
+  d.innerHTML = `<input id="cmd-input" class="cmd-input" placeholder="Jump: guide stocks, decide, desk, crypto, theme, density…" autocomplete="off"/><div id="cmd-list" class="cmd-list"></div>`;
+  paintGuideCmd('');
+  if (!d.open) d.showModal();
+  const inp = $('cmd-input');
+  if (inp) {
+    inp.focus();
+    inp.oninput = () => paintGuideCmd(inp.value);
+    inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); d.close(); runGuideCmd(inp.value); } };
+  }
+}
+function runGuideCmd(raw) {
+  const low = String(raw || '').trim().toLowerCase();
+  if (!low) return;
+  if (low === 'decide') { location.href = './decide.html'; return; }
+  if (low === 'desk') { location.href = './desk.html'; return; }
+  if (low === 'crypto') { location.href = './crypto.html'; return; }
+  if (low === 'theme') { theme(); return; }
+  if (low === 'density') { toggleDensity(); return; }
+  if (low.includes('stock') || low.includes('tfsa')) { show('stocks'); return; }
+  if (low.includes('crypto')) { show('crypto'); return; }
+  show('decide');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (t && t.dataset && t.dataset.tab) show(t.dataset.tab);
+  else if (t && t.id === 'b-cmd') openGuideCmd();
+  else if (t && t.dataset && t.dataset.cmdrun) { $('cmd-dlg').close(); runGuideCmd(t.dataset.cmdrun); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openGuideCmd(); return; }
+  if ($('cmd-dlg') && $('cmd-dlg').open) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || ['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.key === '/') { e.preventDefault(); openGuideCmd(); return; }
+  if (TABS[+e.key - 1]) show(TABS[+e.key - 1]);
+  else if (e.key === 'd') location.href = './decide.html';
+  else if (e.key === 'a') location.href = './desk.html';
+  else if (e.key === 'b') location.href = './crypto.html';
+  else if (e.key === 't') theme();
+});
+const THEMES = ['dark', 'quant_desk', 'paper'];
+const THEME_LABELS = { dark: '\u25d0 Dark', quant_desk: '\u25d0 Slate', paper: '\u2600 Paper' };
+const THEME_SHARED_KEY = 'options-desk-theme';
+const THEME_LEGACY_KEY = 'decision-hub-theme';
+function _normTheme(t) {
+  if (t === 'amber_crt' || t === 'crimson' || t === 'dark') return 'dark';
+  if (t === 'quant_desk' || t === 'paper') return t;
+  return 'dark';
+}
+function _applyTheme(t) {
+  const norm = _normTheme(t);
+  document.documentElement.setAttribute('data-theme', norm);
+  const btn = document.getElementById('b-theme');
+  if (btn) btn.textContent = THEME_LABELS[norm] || 'Theme';
+  return norm;
+}
+function theme() {
+  const cur = _normTheme(document.documentElement.getAttribute('data-theme'));
+  const nxt = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+  _applyTheme(nxt);
+  try {
+    localStorage.setItem(THEME_SHARED_KEY, nxt);
+    localStorage.setItem(THEME_LEGACY_KEY, nxt);
+  } catch {}
+}
+(function _initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_SHARED_KEY) || localStorage.getItem(THEME_LEGACY_KEY);
+  } catch {}
+  _applyTheme(saved || 'dark');
+  window.addEventListener('storage', ev => {
+    if (ev.key === THEME_SHARED_KEY && ev.newValue) _applyTheme(ev.newValue);
+  });
+})();
+// ---- shared quant UI kit (src/web_chrome.py) ----
+const DENSITY_KEY = 'options-desk-density';
+function _applyDensity(d) {
+  const mode = d === 'compact' ? 'compact' : 'comfortable';
+  document.documentElement.setAttribute('data-density', mode);
+  const b = document.getElementById('b-density');
+  if (b) b.textContent = mode === 'compact' ? '≡ Compact' : '☰ Cozy';
+  return mode;
+}
+function toggleDensity() {
+  const cur = document.documentElement.getAttribute('data-density') === 'compact' ? 'compact' : 'comfortable';
+  const nxt = cur === 'compact' ? 'comfortable' : 'compact';
+  _applyDensity(nxt);
+  try { localStorage.setItem(DENSITY_KEY, nxt); } catch {}
+  showHudToast('Density: ' + (nxt === 'compact' ? 'Compact (Bloomberg)' : 'Comfortable'), 'info');
+}
+(function _initDensity() {
+  let saved = null;
+  try { saved = localStorage.getItem(DENSITY_KEY); } catch {}
+  _applyDensity(saved || 'comfortable');
+  window.addEventListener('storage', ev => {
+    if (ev.key === DENSITY_KEY && ev.newValue) _applyDensity(ev.newValue);
+  });
+})();
+
+let _hudToastTimer = null;
+function showHudToast(msg, tone) {
+  let el = document.getElementById('hud-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'hud-toast';
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+  }
+  el.textContent = String(msg || '');
+  el.className = 'show' + (tone ? ' ' + tone : '');
+  clearTimeout(_hudToastTimer);
+  _hudToastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function hudTip(e, html) {
+  let el = document.getElementById('hud-tip');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'hud-tip';
+    document.body.appendChild(el);
+  }
+  if (!e || !html) { el.style.display = 'none'; return; }
+  el.innerHTML = html;
+  el.style.display = 'block';
+  const tw = el.offsetWidth || 200, th = el.offsetHeight || 40;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + tw > window.innerWidth - 10) x = Math.max(8, e.clientX - tw - 14);
+  if (y + th > window.innerHeight - 10) y = Math.max(8, e.clientY - th - 14);
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+}
+
+let _sparkUid = 0;
+function sparkSvg(vals, opts) {
+  const arr = (Array.isArray(vals) ? vals : []).filter(v => typeof v === 'number' && isFinite(v));
+  if (arr.length < 2) return '';
+  const o = opts || {};
+  const W = o.w || 74, H = o.h || 22, pad = 2.5;
+  const lo = Math.min(...arr), hi = Math.max(...arr), span = hi - lo || Math.abs(hi) * 0.01 || 1;
+  const xOf = i => pad + (i / (arr.length - 1)) * (W - 2 * pad);
+  const yOf = v => pad + (1 - (v - lo) / span) * (H - 2 * pad);
+  const up = arr[arr.length - 1] >= arr[0];
+  const col = o.color || (up ? 'var(--good)' : 'var(--bad)');
+  const gid = 'spg' + (++_sparkUid);
+  const pts = arr.map((v, i) => xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1));
+  const area = `${xOf(0).toFixed(1)},${(H - pad).toFixed(1)} ${pts.join(' ')} ${xOf(arr.length - 1).toFixed(1)},${(H - pad).toFixed(1)}`;
+  const lx = xOf(arr.length - 1).toFixed(1), ly = yOf(arr[arr.length - 1]).toFixed(1);
+  return `<svg class="spark-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">` +
+    `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.28"/><stop offset="100%" stop-color="${col}" stop-opacity="0.02"/></linearGradient></defs>` +
+    `<polygon points="${area}" fill="url(#${gid})"/>` +
+    `<polyline fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(' ')}"/>` +
+    `<circle cx="${lx}" cy="${ly}" r="2.1" fill="${col}"/></svg>`;
+}
+
+function vixCurveSvg(vc, termLabel) {
+  if (!vc || typeof vc !== 'object') return '';
+  const order = [['vix9d', '9D'], ['vix', '30D'], ['vix3m', '3M'], ['vix6m', '6M']];
+  const pts = order.map(([k, lbl], i) => ({ i, k, lbl, v: Number(vc[k]) })).filter(p => isFinite(p.v) && p.v > 0);
+  if (pts.length < 2) return '';
+  const W = 270, H = 74, pL = 32, pR = 14, pT = 14, pB = 20;
+  const vs = pts.map(p => p.v);
+  const yMin = Math.min(...vs) * 0.90, yMax = Math.max(...vs) * 1.10 + 0.5;
+  const xOf = idx => pL + (idx / Math.max(1, pts.length - 1)) * (W - pL - pR);
+  const yOf = v => pT + (1 - (v - yMin) / (yMax - yMin)) * (H - pT - pB);
+  const inv = String(termLabel || '').toUpperCase().includes('BACKWARD') || pts[0].v > pts[pts.length - 1].v * 1.03;
+  const col = inv ? 'var(--bad)' : 'var(--good)';
+  const path = pts.map((p, idx) => (idx ? 'L' : 'M') + xOf(idx).toFixed(1) + ',' + yOf(p.v).toFixed(1)).join(' ');
+  const area = `M${xOf(0).toFixed(1)},${(H - pB).toFixed(1)} ` + pts.map((p, idx) => `L${xOf(idx).toFixed(1)},${yOf(p.v).toFixed(1)}`).join(' ') + ` L${xOf(pts.length - 1).toFixed(1)},${(H - pB).toFixed(1)} Z`;
+  const dots = pts.map((p, idx) => {
+    const cx = xOf(idx).toFixed(1), cy = yOf(p.v).toFixed(1);
+    return `<circle cx="${cx}" cy="${cy}" r="3" fill="${col}" stroke="var(--bg)" stroke-width="1.2"/>` +
+      `<text x="${cx}" y="${(yOf(p.v) - 6).toFixed(1)}" text-anchor="middle" style="fill:var(--strong);font-size:9.5px">${p.v.toFixed(1)}</text>` +
+      `<text x="${cx}" y="${H - 4}" text-anchor="middle" style="fill:var(--muted);font-size:9px">${p.lbl}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto" role="img" aria-label="CBOE VIX term structure">` +
+    `<line x1="${pL}" y1="${pT}" x2="${W - pR}" y2="${pT}" stroke="var(--line)" stroke-opacity=".4" stroke-dasharray="2,3"/>` +
+    `<line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="var(--line)" stroke-opacity=".6"/>` +
+    `<text x="${pL - 5}" y="${pT + 3}" text-anchor="end" style="fill:var(--muted);font-size:9px">${yMax.toFixed(0)}</text>` +
+    `<text x="${pL - 5}" y="${H - pB}" text-anchor="end" style="fill:var(--muted);font-size:9px">${yMin.toFixed(0)}</text>` +
+    `<path d="${area}" fill="${col}" fill-opacity="0.14"/>` +
+    `<path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
+    dots + `</svg>`;
+}
+
+function _parseSortVal(txt) {
+  const s = String(txt || '').trim();
+  if (!s || s === '—' || s === '-' || s.toLowerCase() === 'n/a') return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return Date.parse(s.slice(0, 10)) || s;
+  const m = s.replace(/,/g, '').match(/^([+-]?\$?\s*[+-]?\d+(?:\.\d+)?)([BMK%xR]?)/i);
+  if (m) {
+    let v = parseFloat(m[1].replace(/[$\s]/g, ''));
+    if (isFinite(v)) {
+      const suf = (m[2] || '').toUpperCase();
+      if (suf === 'B') v *= 1e9;
+      else if (suf === 'M') v *= 1e6;
+      else if (suf === 'K') v *= 1e3;
+      return v;
+    }
+  }
+  return s.toLowerCase();
+}
+
+function wireSortableTables(root) {
+  const scope = root || document;
+  scope.querySelectorAll('table').forEach(tbl => {
+    if (tbl.classList.contains('mx') || tbl.classList.contains('hm') || tbl.classList.contains('no-sort')) return;
+    if (tbl.dataset.sortWired) return;
+    const thead = tbl.tHead, tbody = tbl.tBodies && tbl.tBodies[0];
+    if (!thead || !tbody || !thead.rows.length) return;
+    tbl.dataset.sortWired = '1';
+    const ths = Array.from(thead.rows[0].cells);
+    ths.forEach((th, ci) => {
+      const label = (th.textContent || '').trim();
+      if (!label || /^(stage|action|liquidation rail|why)$/i.test(label)) return;
+      th.classList.add('sortable');
+      th.addEventListener('click', () => {
+        const rows = Array.from(tbody.rows).filter(r => r.cells.length > ci);
+        if (rows.length < 2) return;
+        const dir = th.classList.contains('sort-desc') ? 1 : -1;
+        ths.forEach(h => h.classList.remove('sort-asc', 'sort-desc'));
+        th.classList.add(dir === 1 ? 'sort-asc' : 'sort-desc');
+        rows.sort((a, b) => {
+          const va = _parseSortVal(a.cells[ci].textContent);
+          const vb = _parseSortVal(b.cells[ci].textContent);
+          if (va === null && vb === null) return 0;
+          if (va === null) return 1;
+          if (vb === null) return -1;
+          if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+          return String(va).localeCompare(String(vb)) * dir;
+        });
+        rows.forEach(r => tbody.appendChild(r));
+      });
+    });
+  });
+}
+
+(function _watchTables() {
+  const run = () => wireSortableTables(document);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+  if (typeof MutationObserver !== 'undefined') {
+    let t = null;
+    new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(run, 80);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+})();
+
+function metricChipsHtml(text) {
+  const s = String(text || '');
+  const specs = [
+    ['Sharpe', /Sharpe\s+([+-]?\d+(?:\.\d+)?)/i, ''],
+    ['PF', /\bPF\s+(\d+(?:\.\d+)?)/i, 'good'],
+    ['Win', /\b(\d{2,3}%)\s*(?:\[|\(n=)/i, 'good'],
+    ['Avg', /Avg\s+([+-]\d+(?:\.\d+)?%)/i, ''],
+    ['DD', /(?:Drawdown|AvgLoss)\s+(-?\d+(?:\.\d+)?%)/i, 'bad'],
+    ['12-1m', /12-1m\s+([+-]?\d+(?:\.\d+)?%)/i, 'good'],
+    ['vs 200d', /([+-]?\d+(?:\.\d+)?%)\s+vs\s+200d/i, ''],
+    ['RSI2', /RSI2?=(\d+(?:\.\d+)?)/i, 'warn'],
+    ['Fric', /Fric\s+(\d+(?:\.\d+)?%)/i, ''],
+  ];
+  const out = [];
+  for (const [lbl, re, tone] of specs) {
+    const m = s.match(re);
+    if (!m) continue;
+    let cls = tone;
+    if (!cls && m[1].startsWith('+')) cls = 'good';
+    else if (!cls && m[1].startsWith('-')) cls = 'bad';
+    out.push(`<span class="mchip ${cls}"><span>${lbl}</span><b>${m[1]}</b></span>`);
+    if (out.length >= 5) break;
+  }
+  return out.length ? `<div class="mchips">${out.join('')}</div>` : '';
+}
+// ---- end shared quant UI kit ----
+$('b-theme').onclick = theme;
+$('b-density').onclick = toggleDensity;
+if ($('cmd-dlg')) $('cmd-dlg').addEventListener('click', e => { if (e.target === $('cmd-dlg')) $('cmd-dlg').close(); });
+const hashTab = (location.hash || '').replace(/^#/, '').toLowerCase();
+let first = TABS.includes(hashTab) ? hashTab : '';
+if (!first) { try { first = localStorage.getItem('platform-guide-tab') || 'decide'; } catch { first = 'decide'; } }
+show(first);
+</script>
+</body>
+</html>

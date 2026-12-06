@@ -9,8 +9,9 @@ interface Props {
 
 const { entry, wide = false, index } = Astro.props;
 const { title, category, summary, stats, stack, demo } = entry.data;
-// A case study with an in-page demo link has a playable build embedded
+// A case study with an in-page demo link has a playable/interactive build embedded
 const playable = !!demo?.href && demo.href.startsWith('#');
+const playLabel = category.includes('QUANT') ? 'Interactive in browser' : 'Playable in browser';
 const num = String(entry.data.order).padStart(2, '0');
 const notes = stats.filter((s) => s.note);
 ---
@@ -19,7 +20,7 @@ const notes = stats.filter((s) => s.note);
   <div class="text">
     <p class="label">
       {num} / {category}
-      {playable && <span class="play mono"><span class="dot" aria-hidden="true"></span>Playable in browser</span>}
+      {playable && <span class="play mono"><span class="dot" aria-hidden="true"></span>{playLabel}</span>}
     </p>
     <h3>{title}</h3>
     <p class="sum">{summary}</p>

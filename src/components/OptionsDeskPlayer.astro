@@ -1,0 +1,290 @@
+---
+// Interactive static web demo of Options Desk (public/options-desk/, exported by
+// options/scripts/export_web_demo.py and synced by scripts/sync-options.sh).
+// Loads lazily inside an iframe on click; Black-Scholes pricing, 2D Price x IV
+// risk surfaces, and sandboxed paper books run client-side against real archived data.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const buildDir = join(process.cwd(), 'public', 'options-desk');
+const info = JSON.parse(readFileSync(join(buildDir, 'build-info.json'), 'utf8'));
+const sizeMb = (Number(info.totalBytes || 0) / 1_000_000).toFixed(1);
+const snapshotDate = String(info.snapshotDate || info.build || '');
+const tickers = Number(info.tickersScreened || 0);
+const chains = Number(info.archivedChains || 0);
+const desks = [
+  { id: 'decide', label: '[★] Decide', page: 'decide.html', hint: 'Opportunity Finder, Pre-Buy Gate, Fan Charts & Scorecard' },
+  { id: 'desk', label: '[A] TFSA', page: 'desk.html', hint: 'VIX Curve, Comet RRG, Payoff Sandbox & Dealer GEX Chain' },
+  { id: 'crypto', label: '[B] Crypto', page: 'crypto.html', hint: '908d Trade Lab, GARCH Odds Cones & Liquidation Rails' },
+  { id: 'guide', label: '[?] Guide', page: 'guide.html', hint: 'Research Ledger Labels, TFSA Rules & L2 Spoof Checks' },
+];
+---
+
+<section class="odk" id="play" data-odk-release={info.build} aria-label="Interactive Options Desk cockpit">
+  <header class="bar mono">
+    <span class="lamp" aria-hidden="true"></span>
+    <span data-odk-state>OPTIONS DESK · ready</span>
+    <span class="spacer"></span>
+    <span class="dim">Snapshot {snapshotDate} · {tickers} tickers · {chains} chains · {sizeMb} MB</span>
+  </header>
+
+  <div class="stage" data-odk-stage>
+    <img
+      src="/work/options-desk-preview.jpg"
+      width="1280"
+      height="720"
+      alt="Preview of the Options Desk web cockpit showing Tier 1 and Tier 2 opportunity cards, 20-day sparklines, and metric chips."
+      loading="lazy"
+    />
+    <button type="button" class="launch mono" data-odk-launch>
+      <span class="tri" aria-hidden="true">▶</span>
+      <span>Launch interactive cockpit</span>
+      <span class="size">Starts on [★] Decide · live in-browser Black-Scholes &amp; 2D risk heatmaps · sandboxed</span>
+    </button>
+  </div>
+
+  <div class="foot mono">
+    <div class="desks" role="group" aria-label="Choose desk view">
+      {
+        desks.map((d, i) => (
+          <button
+            type="button"
+            class:list={['desk-btn', { active: i === 0 }]}
+            data-odk-page={d.page}
+            data-odk-name={d.label}
+            title={d.hint}
+          >
+            {d.label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="acts">
+      <button type="button" class="act" data-odk-fullscreen hidden>Fullscreen</button>
+      <a class="act link" data-odk-popout href="/options-desk/decide.html" target="_blank" rel="noopener">
+        Full tab <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+  <p class="hint mono">
+    Try <kbd>Ctrl+K</kbd> to jump tickers, click <kbd>Evaluate →</kbd> for GARCH cones &amp; SVI odds, or open <kbd>[A] TFSA</kbd> → <kbd>8 Options Hub</kbd> to build live Black-Scholes spreads.
+  </p>
+</section>
+
+<script type="module" is:inline>
+  const root = document.getElementById('play');
+  const stage = root.querySelector('[data-odk-stage]');
+  const state = root.querySelector('[data-odk-state]');
+  const fsBtn = root.querySelector('[data-odk-fullscreen]');
+  const popout = root.querySelector('[data-odk-popout]');
+  const deskBtns = Array.from(root.querySelectorAll('[data-odk-page]'));
+  const ver = encodeURIComponent(root.dataset.odkRelease || '1');
+
+  const themeParam = () => (document.documentElement.dataset.theme === 'light' ? 'paper' : 'dark');
+  let activePage = 'decide.html';
+
+  const markActive = (page) => {
+    activePage = page;
+    deskBtns.forEach((b) => b.classList.toggle('active', b.dataset.odkPage === page));
+    if (popout) popout.href = `/options-desk/${page}`;
+  };
+
+  const launch = (page = activePage, label = '[★] Decide') => {
+    markActive(page);
+    const url = `/options-desk/${page}?theme=${themeParam()}&v=${ver}`;
+    let frame = stage.querySelector('iframe');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.title = 'Options Desk interactive cockpit';
+      frame.allow = 'fullscreen';
+      frame.allowFullscreen = true;
+      stage.replaceChildren(frame);
+      root.classList.add('live');
+      fsBtn.hidden = false;
+    }
+    frame.src = url;
+    state.textContent = `OPTIONS DESK · ${label} · live`;
+  };
+
+  root.querySelector('[data-odk-launch]')?.addEventListener('click', () => launch('decide.html', '[★] Decide'));
+
+  deskBtns.forEach((btn) => {
+    btn.addEventListener('click', () => launch(btn.dataset.odkPage, btn.dataset.odkName));
+  });
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else stage.querySelector('iframe')?.requestFullscreen?.().catch(() => {});
+  };
+
+  document.addEventListener('fullscreenchange', () => {
+    fsBtn.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+  });
+
+  fsBtn.addEventListener('click', toggleFullscreen);
+</script>
+
+<style>
+  .odk {
+    margin: 8px 0 36px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+    flex-wrap: wrap;
+  }
+  .bar .spacer { flex: 1; }
+  .bar .dim { color: var(--dim); }
+  .lamp {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--faint);
+    transition: background 200ms, box-shadow 200ms;
+  }
+  .live .lamp {
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #0b0e14;
+    transition: height 240ms var(--ease-out);
+  }
+  .live .stage {
+    aspect-ratio: auto;
+    height: clamp(560px, 72vh, 780px);
+  }
+  .stage img,
+  .stage :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .stage img {
+    object-fit: cover;
+    object-position: top center;
+    filter: saturate(0.95) brightness(0.76);
+  }
+  .launch {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.74));
+    color: #ececef;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+  }
+  .launch .tri {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 50%;
+    font-size: 18px;
+    transition: border-color 150ms, color 150ms, transform 250ms var(--ease-out);
+  }
+  .launch:hover .tri,
+  .launch:focus-visible .tri {
+    border-color: #f5b83d;
+    color: #f5b83d;
+    transform: scale(1.06);
+  }
+  .launch .size {
+    font-size: 10.5px;
+    color: #b4bccb;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .desks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .desk-btn,
+  .act {
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--mute);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: border-color 140ms, color 140ms, background 140ms;
+  }
+  .desk-btn:hover,
+  .act:hover {
+    border-color: var(--amber);
+    color: var(--fg);
+  }
+  .desk-btn.active {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: color-mix(in srgb, var(--amber) 10%, var(--bg));
+  }
+  .acts {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .act.link {
+    color: var(--amber);
+  }
+  .hint {
+    margin: 0;
+    padding: 0 14px 12px;
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.8;
+  }
+  kbd {
+    display: inline-block;
+    padding: 0 5px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--bg);
+    font: inherit;
+    color: var(--mute);
+  }
+  @media (max-width: 640px) {
+    .live .stage { height: 520px; }
+    .acts { margin-left: 0; }
+  }
+</style>
