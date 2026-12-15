@@ -2,26 +2,26 @@
 order: 1
 title: 'Options Screener'
 category: 'QUANT · PYTHON'
-summary: 'An options research platform that prices, scores and gates thousands of contracts a scan, and refuses to show any prediction that has not passed its own out-of-sample test.'
-description: 'Case study: a 27-factor options screener in Python with Black-Scholes pricing, IV cross-validation, walk-forward calibration, a model guard, and a ledger of 52 research questions that publishes its own negative results.'
+summary: 'An options and crypto research desk that prices, scores and gates thousands of contracts a scan, trains execution via blind historical replay, and refuses to show any prediction that has not passed its own out-of-sample test.'
+description: 'Case study: a 27-factor options and crypto research desk in Python with Black-Scholes pricing, IV cross-validation, walk-forward calibration, blind replay gyms, cross-desk stress testing, and a ledger of 67 research questions that publishes its own negative results.'
 role: 'Solo — design, research and implementation'
 timeline: 'Nov 2025 — Present'
 stack: ['Python', 'NumPy', 'Pandas', 'SciPy', 'SQLite', 'Streamlit', 'FastAPI']
 repo: 'https://github.com/Ollie1o1/options'
 demo: { label: 'Try the cockpit on this page', href: '#play' }
 stats:
-  - { k: 'Tests', v: '7,000+' }
-  - { k: 'Commits', v: '1,573' }
-  - { k: 'Scoring factors', v: '27' }
+  - { k: 'Tests', v: '7,800+' }
+  - { k: 'Commits', v: '1,747' }
+  - { k: 'Research studies', v: '67' }
   - { k: 'Realized', v: '+$9.2k', accent: true, note: 'discretionary trades I picked from its ranked signals, not autonomous trading' }
-asOf: '2026-12-01'
+asOf: '2026-12-14'
 ---
 
 <OptionsDeskPlayer />
 
 ## Overview
 
-I started this in November 2025 as a script that ranked option contracts for a single ticker. It is now 278k lines of Python across 40 subpackages: live and archived chains from several providers, Black-Scholes pricing and Greeks, an SVI volatility smile, a 27-factor scorer whose weights shift with the VIX regime, portfolio and earnings gates, a paper-trading ledger, and six front ends (the `opt` CLI, a Textual terminal app, a local web cockpit, a Streamlit dashboard, a FastAPI service, and Discord/Telegram bots) on one shared core. In November it also gained a separate desk for crypto perps and options, which is paper-only and cannot place an order. Its board marks every setup actionable, watch or pass with the reason, and nothing is actionable until its rule has passed a registered test; today no rule on the board has.
+I started this in November 2025 as a script that ranked option contracts for a single ticker. It is now 355k lines of Python across 47 subpackages: live and archived chains from several providers, Black-Scholes pricing and Greeks, an SVI volatility smile, a 27-factor scorer whose weights shift with the VIX regime, portfolio and earnings gates, a paper-trading ledger, and six front ends (the `opt` CLI, a Textual terminal app, a unified zero-CDN local web cockpit spanning `/decide`, `/desk`, and `/crypto`, a Streamlit dashboard, a FastAPI service, and Discord/Telegram bots) on one shared core. In November it gained a separate crypto perps and options desk (paper-only; it cannot place live orders), and in December it gained a closed-loop execution and training layer across both desks: as-of Chart Reads with zero lookahead, MAE/MFE path forensics with 50%-TP/21-DTE counterfactuals and Delta/Theta/Vega attribution, blind historical bar-replay and options-chain replay gyms, unified cross-desk portfolio Greeks with a 4-scenario joint crisis stress test, a live H4 OPRA execution timing coach, a weekly automated quant review with behavioral tilt guards, and a mission-control board monitoring all 14 locked forward studies.
 
 The part I'm proudest of isn't any of that. It's that **the system is built to tell me when it's wrong**. Every number a decision depends on is labelled as either *verifiable* (prices, IV, Greeks), *calibrated* (checked out of sample), or *experimental*, and a model that fails its own reliability test is refused at both the write side and the read side, so it can never reach a screen.
 
@@ -95,11 +95,19 @@ The tempting mistake in a project like this is to test a ranking rule on trades 
 
 A failed idea that isn't written down gets tested again until it passes. So every question now goes into a generated **research ledger**: the rule is registered first, the data is read once, and the verdict is recorded, with its interval and the smallest effect the test could have detected where those apply. The ledger also marks data as **spent**, because asking the same history a second question raises the chance of a false lead.
 
-It holds **52 questions**: 2 validated, 4 leads, 7 locked, 5 inconclusive, 9 null, 22 closed as failures and 3 recorded. Most were added in November, using OPRA quotes, SEC filings, intraday bars and crypto history.
+It holds **67 questions**: 3 validated, 7 leads, 14 locked until their read dates, 5 inconclusive, 9 null, 26 closed as failures and 3 recorded. A nightly local + GitHub Actions recorder archives option chains, analyst estimates, equity lenses, and crypto snapshots so all 14 forward studies collect point-in-time data without peeking, while Mission Control tracks capture health and dry-run read-script readiness (counts only — never forward returns).
+
+### Closing the loop between research and execution
+
+Good statistical calibration still leaks money if execution is sloppy or emotional. To measure and train execution directly, the cockpit now closes the loop across equities, options, and crypto:
+
+- **Blind replay gyms with zero lookahead.** On `/crypto`, the Bar-Replay Gym samples masked historical windows from non-locked 2020–2026 Binance intraday data, draws as-of `DRAW`/`BREAKS` levels and Chart Reads, steps forward bar-by-bar, and grades realized net R against a zero-edge baseline (`Skill Alpha`), fee drag, and `BREAKS` stop-trap violations. On `/desk`, the Options Chain Replay Gym masks archived historical chains so you choose between Pass, Shares, Debit Vertical, Covered Call, or Bull Put plus a limit concession `k`, then resolves against real archived follow-up quotes.
+- **Cross-desk Greeks & path forensics.** Closed option trades and crypto plans are reconstructed against archived quotes and 15m bars for MAE/MFE, edge efficiency (`realized / MFE`), 50%-TP / 21-DTE counterfactuals, and approximate Delta/Theta/Vega P&L attribution, while Unified Portfolio aggregates SPY-beta-weighted Net `Δ$`, `Θ$/day`, `Vega$/1%`, and `Gamma$` with rolling 30d/90d BTC–SPY correlation into a 4-scenario joint crisis stress test.
+- **Execution coach & behavioral tilt guard.** Option staging modals surface a live H4 OPRA open-spread warning (`09:30–10:15 ET` wide vs `12:00` and `15:45 ET` optimal) and track realized limit concession `k` against the `0.35` O1 hurdle, while `/decide` builds a Weekly Automated Quant Review (Process × Outcome 2×2, `<4h` post-loss tilt detector, Chart Read adherence vs override P&L, and soft cooldown prompts after consecutive losses).
 
 ## Results
 
-These are the project's own verdicts as of 2026-12-01. The book and structure rows come from its track record of 2026-11-18 (1,001 closed **paper trades**); the probability and profit rows are from its 2026-08-24 snapshot of the paper book, and the rest are historical or candidate tests:
+These are the project's own verdicts as of 2026-12-14. The book and structure rows come from its track record of 2026-11-18 (1,001 closed **paper trades**); the probability and profit rows are from its 2026-08-24 snapshot of the paper book, and the rest are historical or candidate studies from `docs/RESEARCH_LEDGER.md`:
 
 | Question | Verdict |
 |---|---|
@@ -109,9 +117,12 @@ These are the project's own verdicts as of 2026-12-01. The book and structure ro
 | Does anything predict expected profit per contract? | **No.** Both candidate models were refused by the guard and are not displayed. |
 | Does expected value order the board? | **No.** It failed its one registered look: rank IC −0.098, CI [−0.203, +0.012]. |
 | Does a volatility-managed ETF rotation hold up? | **Validated, mainly for drawdown.** 2006–2026 backtest: max drawdown −17.3% against −55.0% for SPY, at 9.9% a year against 10.7%. Its Sharpe is higher (0.82 against 0.69), but the difference is not significant: CI [−0.24, +0.48]. |
+| Are option spreads wider early in the session? (H4) | **Validated.** On OPRA intraday quotes, 09:45 ET spreads are materially wider; 12:00 and 15:45 ET are the tightest liquidity windows. Now surfaced live inside every option staging modal. |
+| Do 7-day crypto Odds ranges and touch chances hold up? | **Validated (move size only, no direction).** Across 312 weeks each on BTC and ETH, 7-day bands held 52/81/95% and 52/80/93%, beating recent-history counting on touch Brier skill (+2.6% BTC, +1.7% ETH). |
+| Do equity Odds & intraday crypto Session-Odds v2 pass? | **Mixed — strict guard held.** Equity ETFs passed 1w/1m calibration (+6.3% touch skill, single stocks slightly narrow at 1w — kept as a **Lead**). Both Equity Odds v2 (GJR-GARCH + wicks) and Crypto Session-Odds v2 (Student-t GJR-GARCH + wicks, which cut rare-touch error 65% and beat v1 on all 10 coins) missed their strict joint pass rules, so both are **Closed** and live screens stay on v1. |
 | Do shorter-dated bull puts beat their delta? | **No sign of it.** On OPRA quotes from 2024–2026, every bucket under 60 days trailed its own delta on the point estimate, despite win rates of 76–87%. The intervals are wide and all contain zero. |
 | Do 60–120 day SPY bull puts? | **A lead, not a pass.** On 2010–2023 quotes, crossing the spread missed the bar by 27 bps; limit fills beat delta by +1.59%, CI [+0.26%, +2.67%]. The same trade on QQQ, IWM and TLT is closed. |
-| Do the crypto rules earn after costs? | **Mostly no.** Momentum, washout and squeeze rules, four simple perp rules and stock-perp carry all failed, funding carry stays speculative, and in December a persistent-carry rule failed too: it won 72% of 188 trades but lost 0.89% a trade after liquidations. An open-interest squeeze had too few trades to judge. A trend lean passed on Bitcoin and narrowly on ETH, but on history that ends in 2019, with ETH's result mostly from 2017. |
+| Do the crypto rules and intraday levels earn after costs? | **Mostly no, with narrow leads.** Momentum, washout, squeeze, four simple perp rules, stock-perp carry, persistent carry (−0.89%/trade after liquidations), and 15m sweep-and-reclaim (−0.30R holdout) all **failed**. Intraday 15m lines showed real touch/break asymmetries on holdout (equal 1h highs/lows +6.5 pts, round numbers +4.2, estimated liq clusters +3.5 `DRAW`; yesterday's high/low −5.7 `BREAKS`), daily long pullbacks earned +5.6R/wk concentrated in one rally, and pre-2020 trend leans held on BTC/ETH — all tracked forward as **Leads**, paper-only. |
 
 The bull put result didn't survive a harder question. A structure that sells puts earns money in a rising market just by being long it, so in October I pre-registered a test of whether the bull put book beats simply holding its own delta, and replayed the live rule on fourteen years of real SPY option quotes (optionsDX, 2010–2023, 927 trades). It earned **2.10% of capital at risk per trade less than its own delta**, CI [−2.72%, −1.59%], entirely below zero: costly beta, not an edge. The paper book points the same way (−4.02% per trade against its delta, CI [−9.61%, +1.64%]). The project's written decision rule now vetoes that rule for real money, and the screener stopped paper-logging bull puts the same day. The cost is the round trip: held to expiry, the same trades earn +0.03% over their delta, CI [−2.91%, +2.90%], which settles nothing either way.
 
@@ -119,7 +130,7 @@ Separately, and outside the tool, I've traded its signals with my own money: **+
 
 ## What I'd do next
 
-- **Read the locked tests on their dates, and not before.** The bull put evaluation and estimate revisions come due on 2027-01-15, the liquidity-first contract picker on 2027-03-01, the Discover lenses on 2027-05-25 and the crypto playbooks on 2027-06-01.
-- **Fix the within-strategy inversions.** Inside bear calls and short puts the calibrated ordering still points the wrong way on about 50 trades a side. That's reported today, not gated on, because choosing what to display from the same data that measured it would fit the display to noise.
-- **Measure real fills.** The one options lead depends on limit orders filling within 35% of the half-spread. That is now a registered test that needs at least 20 real fills, and it has none yet.
+- **Read the 14 locked studies on their dates, and not before.** Estimate revisions unlock first on **2027-01-15**, the liquidity-first option selector on **2027-03-01**, Discover lenses on **2027-05-25**, the nine-study crypto/options wave (playbooks, crowding, liq map, pullbacks, picks, earnings implied move, news volume, screener PoP, sector-relative) on **2027-06-01**, weekly coin calls on **2028-01-03**, and the O1 limit-fill experiment once 20 real fills are logged.
+- **Close capture gaps and measure real fills.** Keep every nightly local + GitHub Actions archive running cleanly ahead of the 2027 unlocks, and accumulate at least 20 real O1 option fills inside `k ≤ 0.35` of the half-spread during the validated 12:00 / 15:45 ET windows.
+- **Accumulate blind replay & journal sample power.** Build 50+ blind replay reps across both gyms and thesis-tagged paper plans so Forensics, Execution Coach, and Weekly Review evaluate real personal execution habits rather than sparse samples.
 - **Find a rule that beats its own delta, or stop looking.** The decision rule's only path to real money is a new rule, pre-registered, that clears its delta on the fourteen-year index replay and then on its own forward paper record, followed by a pilot capped at $1,500 of risk. The replay said where to start: at mid-price fills the premium turns positive (+0.31%), so the cost of crossing the spread twice is the deficit to fix first. The 60–120 day SPY spread is the first candidate to attack it.

@@ -12,11 +12,12 @@ const sizeMb = (Number(info.totalBytes || 0) / 1_000_000).toFixed(1);
 const snapshotDate = String(info.snapshotDate || info.build || '');
 const tickers = Number(info.tickersScreened || 0);
 const chains = Number(info.archivedChains || 0);
+const lockedStudies = Number(info.lockedStudies || 14);
 const desks = [
-  { id: 'decide', label: '[★] Decide', page: 'decide.html', hint: 'Opportunity Finder, Pre-Buy Gate, Fan Charts & Scorecard' },
-  { id: 'desk', label: '[A] TFSA', page: 'desk.html', hint: 'VIX Curve, Comet RRG, Payoff Sandbox & Dealer GEX Chain' },
-  { id: 'crypto', label: '[B] Crypto', page: 'crypto.html', hint: '908d Trade Lab, GARCH Odds Cones & Liquidation Rails' },
-  { id: 'guide', label: '[?] Guide', page: 'guide.html', hint: 'Research Ledger Labels, TFSA Rules & L2 Spoof Checks' },
+  { id: 'decide', label: '[★] Decide', page: 'decide.html', hint: 'Opportunity Finder, Pre-Buy Gate, Unified Cross-Desk Greeks & Weekly Quant Review' },
+  { id: 'desk', label: '[A] TFSA', page: 'desk.html', hint: 'VIX Curve, Comet RRG, Options Forensics, Blind Chain Replay & 14-Study Mission Control' },
+  { id: 'crypto', label: '[B] Crypto', page: 'crypto.html', hint: 'Trade Lab, GARCH Odds, Levels + Chart Read, Plan Journal & Blind Bar-Replay Gym' },
+  { id: 'guide', label: '[?] Guide', page: 'guide.html', hint: 'Research Ledger Labels (67 studies), TFSA Rules & L2 Spoof Checks' },
 ];
 ---
 
@@ -25,7 +26,7 @@ const desks = [
     <span class="lamp" aria-hidden="true"></span>
     <span data-odk-state>OPTIONS DESK · ready</span>
     <span class="spacer"></span>
-    <span class="dim">Snapshot {snapshotDate} · {tickers} tickers · {chains} chains · {sizeMb} MB</span>
+    <span class="dim">Snapshot {snapshotDate} · {tickers} tickers · {chains} chains · {lockedStudies} locked studies · {sizeMb} MB</span>
   </header>
 
   <div class="stage" data-odk-stage>
@@ -39,7 +40,7 @@ const desks = [
     <button type="button" class="launch mono" data-odk-launch>
       <span class="tri" aria-hidden="true">▶</span>
       <span>Launch interactive cockpit</span>
-      <span class="size">Starts on [★] Decide · live in-browser Black-Scholes &amp; 2D risk heatmaps · sandboxed</span>
+      <span class="size">Starts on [★] Decide · live Black-Scholes, Blind Replay Gyms &amp; Cross-Desk Stress Test · sandboxed</span>
     </button>
   </div>
 
@@ -67,7 +68,7 @@ const desks = [
     </div>
   </div>
   <p class="hint mono">
-    Try <kbd>Ctrl+K</kbd> to jump tickers, click <kbd>Evaluate →</kbd> for GARCH cones &amp; SVI odds, or open <kbd>[A] TFSA</kbd> → <kbd>8 Options Hub</kbd> to build live Black-Scholes spreads.
+    Try <kbd>Ctrl+K</kbd> to jump tickers, <kbd>[★] Decide</kbd> → <kbd>3 Scorecard</kbd> for Weekly Quant Review, <kbd>[A] TFSA</kbd> → <kbd>8 Options Hub</kbd> → <kbd>Replay</kbd> for Blind Chain Replay &amp; <kbd>5 Mission Lab</kbd> for the 14 locked studies, or <kbd>[B] Crypto</kbd> → <kbd>9 Replay</kbd> for bar-by-bar blind replay.
   </p>
 </section>
 

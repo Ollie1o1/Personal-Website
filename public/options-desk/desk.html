@@ -169,7 +169,7 @@ header.app-header {
   top: 0;
   z-index: 30;
   background: color-mix(in srgb, var(--panel) 94%, transparent);
-  backdrop-filter: blur(10px);
+  /* No backdrop blur: behind a 94%-opaque fill it was invisible, yet re-blurred on every scroll frame. */
   border-bottom: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
@@ -631,6 +631,8 @@ kbd, .kbd {
 }
 #hud-tip {
   position: fixed;
+  left: 0;
+  top: 0;
   pointer-events: none;
   z-index: 80;
   display: none;
@@ -638,7 +640,7 @@ kbd, .kbd {
   padding: 7px 10px;
   border-radius: 6px;
   background: var(--glass);
-  backdrop-filter: blur(8px);
+  will-change: transform;
   border: 1px solid var(--line-strong);
   box-shadow: var(--shadow-lg);
   color: var(--strong);
@@ -733,6 +735,534 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(2px); 
   color: var(--strong);
   outline: none;
 }
+/* Price charts (pcMount; TradingView Lightweight Charts, vendored) */
+.pc-host { position: relative; width: 100%; min-height: 160px; }
+.pc-node, .pc-chart { position: absolute; inset: 0; }
+.pc-read {
+  position: absolute; top: 6px; left: 8px; z-index: 3; pointer-events: none;
+  padding: 2px 7px; border-radius: 4px; background: var(--glass);
+  font: 11px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap;
+}
+.pc-read b { color: var(--ink); font-weight: 600; }
+.pc-read .up { color: var(--good); }
+.pc-read .dn { color: var(--bad); }
+.pc-fallback { width: 100%; height: 100%; }
+.pc-fallback p { margin: 4px 0 0; font-size: 11.5px; }
+/* Personalized Chart Read & Playbook panel (shared by /crypto and /desk) */
+.cr-panel {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel) 78%, var(--bg));
+  padding: 11px 13px;
+  box-shadow: var(--shadow);
+}
+.cr-panel.tone-good { border-left-color: var(--good); }
+.cr-panel.tone-warn { border-left-color: var(--warn); }
+.cr-panel.tone-bad { border-left-color: var(--bad); }
+.cr-panel.tone-info { border-left-color: var(--blue); }
+.cr-panel.tone-long { border-left-color: var(--long); }
+.cr-panel.tone-short { border-left-color: var(--short); }
+.cr-panel.tone-muted { border-left-color: var(--line-strong); }
+.cr-panel.cr-compact { padding: 9px 11px; margin-top: 8px; }
+.cr-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px;
+  margin-bottom: 6px;
+}
+.cr-kicker {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted);
+}
+.cr-stance {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  font-family: var(--font-mono); letter-spacing: 0.02em;
+  border: 1px solid color-mix(in srgb, var(--amber) 55%, var(--line));
+  background: color-mix(in srgb, var(--amber) 13%, var(--bg)); color: var(--strong);
+}
+.cr-stance.tone-good { border-color: color-mix(in srgb, var(--good) 55%, var(--line)); background: var(--good-bg); color: var(--good); }
+.cr-stance.tone-warn { border-color: color-mix(in srgb, var(--warn) 60%, var(--line)); background: var(--warn-bg); color: var(--warn); }
+.cr-stance.tone-bad { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); background: var(--bad-bg); color: var(--bad); }
+.cr-stance.tone-info { border-color: color-mix(in srgb, var(--blue) 55%, var(--line)); background: var(--blue-bg); color: var(--blue); }
+.cr-stance.tone-long { border-color: color-mix(in srgb, var(--long) 55%, var(--line)); background: color-mix(in srgb, var(--long) 13%, var(--bg)); color: var(--long); }
+.cr-stance.tone-short { border-color: color-mix(in srgb, var(--short) 55%, var(--line)); background: color-mix(in srgb, var(--short) 13%, var(--bg)); color: var(--short); }
+.cr-iv {
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px;
+  font-size: 10.5px; font-weight: 700; font-family: var(--font-mono);
+  background: var(--bg); border: 1px solid var(--line-strong); color: var(--strong);
+}
+.cr-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-left: auto; align-items: center; }
+.cr-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px;
+  font-size: 11px; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  background: var(--bg); border: 1px solid var(--line); color: var(--muted);
+}
+.cr-pill b { color: var(--strong); font-weight: 700; }
+.cr-pill.good b { color: var(--good); }
+.cr-pill.warn b { color: var(--warn); }
+.cr-pill.bad b { color: var(--bad); }
+.cr-headline {
+  margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--strong); line-height: 1.45;
+}
+.cr-compact .cr-headline { font-size: 12.2px; margin-bottom: 6px; }
+.cr-mtf {
+  display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px;
+}
+.cr-mtf-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 5px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+  font-size: 11px; font-family: var(--font-mono); cursor: pointer;
+  transition: border-color .12s, background .12s, color .12s;
+}
+.cr-mtf-chip:hover { border-color: var(--line-strong); color: var(--strong); }
+.cr-mtf-chip.on {
+  border-color: var(--amber); background: color-mix(in srgb, var(--amber) 13%, var(--panel));
+  color: var(--strong); font-weight: 700;
+}
+.cr-mtf-chip i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.cr-mtf-chip.t-long i, .cr-mtf-chip.t-good i { background: var(--good); }
+.cr-mtf-chip.t-short i, .cr-mtf-chip.t-bad i { background: var(--bad); }
+.cr-mtf-chip.t-warn i { background: var(--warn); }
+.cr-mtf-chip.t-info i { background: var(--blue); }
+.cr-live-note {
+  margin: 0 0 8px; padding: 6px 9px; border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--line));
+  background: var(--warn-bg); color: var(--ink); font-size: 11.5px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+}
+.cr-live-note.info { border-color: color-mix(in srgb, var(--blue) 48%, var(--line)); background: var(--blue-bg); }
+.cr-live-note.good { border-color: color-mix(in srgb, var(--good) 48%, var(--line)); background: var(--good-bg); }
+.cr-live-note .btn { min-height: 22px; padding: 1px 8px; font-size: 11px; }
+.cr-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+.cr-compact .cr-grid { grid-template-columns: 1fr; gap: 7px; }
+@media (max-width: 860px) { .cr-grid { grid-template-columns: 1fr; } }
+.cr-col {
+  background: var(--bg); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 6px; padding: 8px 10px; min-width: 0;
+}
+.cr-col-h {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.055em;
+  color: var(--muted); margin: 0 0 5px; display: flex; justify-content: space-between; align-items: center;
+}
+.cr-list { margin: 0; padding-left: 15px; font-size: 12px; color: var(--ink); line-height: 1.45; }
+.cr-list li { margin-bottom: 4px; }
+.cr-list li:last-child { margin-bottom: 0; }
+.cr-act-main { margin: 0 0 6px; font-size: 12px; color: var(--strong); font-weight: 600; line-height: 1.45; }
+.cr-act-row { font-size: 11.5px; color: var(--muted); margin: 3px 0; line-height: 1.4; }
+.cr-act-row b { color: var(--ink); font-weight: 600; }
+.cr-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.cr-acts .btn { min-height: 24px; padding: 2px 9px; font-size: 11px; }
+.cr-fac-wrap {
+  margin-top: 8px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); padding-top: 7px;
+}
+.cr-fac-wrap summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted); user-select: none; padding: 2px 0;
+}
+.cr-fac-wrap summary::-webkit-details-marker { display: none; }
+.cr-fac-wrap summary::before { content: "▸ "; color: var(--amber); }
+.cr-fac-wrap[open] summary::before { content: "▾ "; }
+.cr-fac-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+.cr-fac {
+  display: grid; grid-template-columns: minmax(115px, 1.1fr) minmax(110px, 1fr) auto auto;
+  gap: 3px 8px; align-items: baseline; padding: 6px 8px; border-radius: 5px;
+  background: var(--bg); border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  font-size: 11.5px;
+}
+.cr-compact .cr-fac { grid-template-columns: minmax(90px, 1fr) auto; }
+.cr-fac-n { font-weight: 700; color: var(--strong); }
+.cr-fac-m { font-family: var(--font-mono); font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cr-fac-m.sig-bullish { color: var(--good); }
+.cr-fac-m.sig-bearish { color: var(--bad); }
+.cr-fac-m.sig-caution { color: var(--warn); }
+.cr-fac-m.sig-pinning, .cr-fac-m.sig-info, .cr-fac-m.sig-expansion { color: var(--blue); }
+.cr-pips { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; color: var(--amber); white-space: nowrap; }
+.cr-pips span { opacity: 0.25; }
+.cr-ev {
+  display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 9.5px; font-weight: 700;
+  font-family: var(--font-mono); border: 1px solid var(--line); color: var(--muted); background: var(--panel);
+  white-space: nowrap;
+}
+.cr-ev.ev-good { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: var(--good-bg); }
+.cr-ev.ev-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); background: var(--warn-bg); }
+.cr-ev.ev-bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, var(--line)); background: var(--bad-bg); }
+.cr-fac-why { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.cr-foot { margin: 7px 0 0; font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+[data-density="compact"] .cr-panel { padding: 8px 10px; }
+[data-density="compact"] .cr-headline { font-size: 12px; margin-bottom: 5px; }
+[data-density="compact"] .cr-col { padding: 6px 8px; }
+[data-density="compact"] .cr-fac { padding: 4px 7px; font-size: 11px; }
+/* Pre-Trade Thesis Lock & Path Forensics (shared by /crypto and /desk) */
+.thesis-lock {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--panel) 72%, var(--bg));
+}
+.thesis-lock-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.thesis-lock-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.8fr) minmax(120px, 0.9fr);
+  gap: 7px;
+  align-items: center;
+}
+@media (max-width: 720px) { .thesis-lock-row { grid-template-columns: 1fr; } }
+.thesis-lock input, .thesis-lock select {
+  width: 100%;
+  min-height: var(--ctrl-h);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--strong);
+  font-size: 12px;
+}
+.thesis-lock-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.pf-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pf-kpi {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+}
+.pf-kpi span {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.pf-kpi b {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--strong);
+}
+.pf-kpi small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.pf-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 960px) { .pf-charts { grid-template-columns: 1fr; } }
+.pf-chart-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  min-width: 0;
+}
+.pf-chart-box h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pf-prog {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin: 6px 0;
+}
+.pf-prog > i {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+}
+.pf-greek-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.pf-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.pf-tag.stance {
+  border-color: color-mix(in srgb, var(--blue) 45%, var(--line));
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+.pf-tag.setup {
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+  background: color-mix(in srgb, var(--amber) 12%, var(--bg));
+  color: var(--amber);
+}
+.pf-note {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 280px;
+  white-space: normal;
+  line-height: 1.35;
+}
+.pf-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.pf-svg text {
+  fill: var(--muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+[data-density="compact"] .thesis-lock { padding: 6px 8px; margin: 6px 0; }
+[data-density="compact"] .pf-kpi { padding: 5px 8px; }
+[data-density="compact"] .pf-kpi b { font-size: 12.5px; }
+[data-density="compact"] .pf-chart-box { padding: 8px 10px; }
+
+/* ── Unified Cross-Desk Portfolio Greeks & Crisis Stress Test (Phase 3) ── */
+.up-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.up-badge.tone-cool { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: var(--good-bg); }
+.up-badge.tone-normal { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); background: var(--blue-bg); }
+.up-badge.tone-elevated { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); background: var(--warn-bg); }
+.up-badge.tone-hot { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 65%, var(--line)); background: var(--bad-bg); }
+.up-corr-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  padding: 8px 11px;
+  margin: 8px 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+  background: var(--bg);
+  font-size: 12px;
+}
+.up-sleeve-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.up-sleeve {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 11.5px;
+}
+.up-sleeve b { display: block; color: var(--strong); font-size: 12px; margin-bottom: 3px; }
+.up-shock-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.up-shock-tbl th, .up-shock-tbl td {
+  padding: 6px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.up-shock-tbl th { text-align: right; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.up-shock-tbl th:first-child, .up-shock-tbl td:first-child { text-align: left; }
+.up-shock-tbl td { text-align: right; font-family: var(--font-mono); }
+.up-shock-tbl td:first-child { font-family: var(--font-sans); font-weight: 600; color: var(--strong); }
+.up-liq-warn {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--bad);
+  background: var(--bad-bg);
+  border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--line));
+}
+[data-density="compact"] .up-corr-strip { padding: 6px 9px; margin: 6px 0 8px; font-size: 11.5px; }
+[data-density="compact"] .up-sleeve { padding: 6px 8px; }
+[data-density="compact"] .up-shock-tbl th, [data-density="compact"] .up-shock-tbl td { padding: 4px 6px; font-size: 11.5px; }
+
+/* ── Execution Edge Coach & H4 Timing Banner (Phase 4) ── */
+.ec-banner {
+  padding: 9px 12px;
+  margin: 0 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  background: var(--bg);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ec-banner.sev-danger {
+  border-left-color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+  background: color-mix(in srgb, var(--bad-bg) 85%, var(--bg));
+}
+.ec-banner.sev-warn {
+  border-left-color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 50%, var(--line));
+  background: color-mix(in srgb, var(--warn-bg) 75%, var(--bg));
+}
+.ec-banner.sev-optimal {
+  border-left-color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+  background: color-mix(in srgb, var(--good-bg) 75%, var(--bg));
+}
+.ec-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-weight: 700;
+  color: var(--strong);
+  margin-bottom: 3px;
+}
+.ec-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+[data-density="compact"] .ec-banner { padding: 6px 9px; margin: 0 0 7px; font-size: 11.5px; }
+
+/* ── Weekly Quant Review 2x2 Matrix & Soft Tilt Cooldown Banner (Phase 5) ── */
+.wr-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+@media (max-width: 680px) { .wr-matrix { grid-template-columns: 1fr; } }
+.wr-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 12px;
+}
+.wr-cell.good-good { border-left-color: var(--good); background: color-mix(in srgb, var(--good-bg) 55%, var(--bg)); }
+.wr-cell.good-bad { border-left-color: var(--blue); background: color-mix(in srgb, var(--blue-bg) 45%, var(--bg)); }
+.wr-cell.bad-good { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn-bg) 60%, var(--bg)); }
+.wr-cell.bad-bad { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad-bg) 70%, var(--bg)); }
+.wr-cell-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 3px; }
+.wr-cell-head b { color: var(--strong); font-size: 12px; }
+.tilt-banner {
+  padding: 9px 12px;
+  margin: 0 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--warn) 60%, var(--line));
+  border-left: 4px solid var(--warn);
+  background: color-mix(in srgb, var(--warn-bg) 80%, var(--bg));
+  font-size: 12px;
+  line-height: 1.4;
+}
+.tilt-banner.high {
+  border-color: color-mix(in srgb, var(--bad) 65%, var(--line));
+  border-left-color: var(--bad);
+  background: color-mix(in srgb, var(--bad-bg) 85%, var(--bg));
+}
+.tilt-ack {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--strong);
+  cursor: pointer;
+}
+[data-density="compact"] .wr-cell { padding: 6px 8px; font-size: 11.5px; }
+[data-density="compact"] .tilt-banner { padding: 6px 9px; margin: 0 0 7px; font-size: 11.5px; }
+
+/* ── Locked-Study Mission Control (Phase 6) ── */
+.mc-guard {
+  padding: 8px 11px;
+  margin: 0 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--blue) 45%, var(--line));
+  border-left: 3px solid var(--blue);
+  background: color-mix(in srgb, var(--blue-bg) 55%, var(--bg));
+  font-size: 12px;
+  color: var(--ink);
+}
+.mc-alerts {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.mc-alert-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--line));
+  border-left: 3px solid var(--bad);
+  background: color-mix(in srgb, var(--bad-bg) 70%, var(--bg));
+  font-size: 12px;
+}
+.mc-alert-item.warn {
+  border-color: color-mix(in srgb, var(--warn) 55%, var(--line));
+  border-left-color: var(--warn);
+  background: color-mix(in srgb, var(--warn-bg) 65%, var(--bg));
+}
+[data-density="compact"] .mc-guard, [data-density="compact"] .mc-alert-item { padding: 5px 8px; font-size: 11.5px; }
 
 .cmd-inline { display:flex; align-items:center; gap:6px; flex:1 1 260px; max-width:400px; }
 .cmd-inline input { flex:1 1 180px; min-width:140px; border-color:color-mix(in srgb,var(--amber) 55%,var(--line)); }
@@ -803,7 +1333,7 @@ svg { width:100%; height:auto; display:block; }
 </style>
 </head>
 <body>
-<div class="demo-ribbon" role="note"><span class="dr-dot" aria-hidden="true"></span><b>INTERACTIVE DEMO</b><span>Real archived market snapshot (2026-12-02) · Live in-browser Black-Scholes &amp; risk math</span><span class="dr-right">Paper / sandboxed · Zero live orders</span></div>
+<div class="demo-ribbon" role="note"><span class="dr-dot" aria-hidden="true"></span><b>INTERACTIVE DEMO</b><span>Real archived market snapshot (2026-12-14) · Live in-browser Black-Scholes &amp; risk math</span><span class="dr-right">Paper / sandboxed · Zero live orders</span></div>
 
 <header class="app-header">
   <div class="header-inner">
@@ -815,6 +1345,7 @@ svg { width:100%; height:auto; display:block; }
         <a href="./crypto.html" title="Crypto &amp; Leverage desk (press b)">[B] Crypto</a>
         <a href="./guide.html#stocks" title="Platform Guide for Decide, Stocks &amp; Crypto (press g)">[?] Guide</a>
       </span>
+      <span id="h-xheat" class="up-badge tone-cool" onclick="showTab('book'); scrollToUnifiedPortfolio()" title="Combined Cross-Desk Risk Heat (TFSA + Picks + Options + Crypto)">X-HEAT —</span>
       <span class="right">
         <span id="status-toast" class="toast" role="status">Ready</span>
         <button class="btn" id="b-cmd" onclick="openDeskCmd()" title="Command palette (Ctrl+K or /)">⌘K Jump</button>
@@ -846,6 +1377,9 @@ svg { width:100%; height:auto; display:block; }
       <span id="tb-regime" class="pill">—</span>
       <span id="tb-exec" class="pill" title="H4 OPRA execution window (ET)">CLK —</span>
       <span id="tb-heat" class="pill" style="cursor:pointer" onclick="showTab('book')" title="Open portfolio heat vs cap">HEAT —</span>
+      <span id="tb-xheat" class="pill info" style="cursor:pointer" onclick="showTab('book'); scrollToUnifiedPortfolio()" title="Combined Cross-Desk Risk Heat (BTC-SPY correlation adjusted)">X-HEAT —</span>
+      <span id="tb-guard" class="pill info" style="cursor:pointer" onclick="showTab('book')" title="Core TFSA Sleeve drawdown stop-rule state (docs/CORE_SLEEVE_STOP_RULES.md)">SLEEVE —</span>
+      <span id="tb-xregime" class="pill info" style="cursor:pointer" onclick="location.href='./decide.html?tab=thesis'" title="Cross-asset Macro x Vol x Trend Regime Posture (open Decide Catalyst &amp; Thesis tab)">POSTURE —</span>
       <span id="tb-uni" class="pill info" style="cursor:pointer" onclick="showTab('discover'); loadDiscover(false)" title="Tracked equities / expanded target &amp; archived chains">UNI —</span>
       <span id="tb-macro" class="muted" style="margin-left:auto">Next: —</span>
     </div>
@@ -897,7 +1431,7 @@ svg { width:100%; height:auto; display:block; }
         <div id="t-plan">Loading…</div>
       </div>
       <div class="card c5">
-        <h3><span>Core TFSA Sleeve (PROVEN · Wealthsimple USD)</span><span id="t-sgov" class="badge b-green"></span></h3>
+        <h3><span>Core TFSA Sleeve (PROVEN · Wealthsimple USD)</span><span><span id="t-guard" class="pill info" style="margin-right:6px">SLEEVE —</span><span id="t-sgov" class="badge b-green"></span></span></h3>
         <div id="t-core"></div>
       </div>
       <div class="card c12">
@@ -928,6 +1462,7 @@ svg { width:100%; height:auto; display:block; }
       <div class="card c6">
         <h3><span>4-Quadrant Sector Rotation Graph (RRG)</span><span class="sub-note">RS 3m vs Acceleration</span></h3>
         <div id="s-rrg"></div>
+        <div id="s-rrg-read"></div>
       </div>
       <div class="card c6">
         <h3>16-ETF Outlook Ranking (PROVEN Order)</h3>
@@ -977,14 +1512,22 @@ svg { width:100%; height:auto; display:block; }
         <div id="b-heat-strip" style="margin-bottom:10px"></div>
         <div id="b-attr-strip" class="kpi-grid"></div>
       </div>
+      <div class="card c12" id="b-unified-card">
+        <h3>
+          <span>Unified Cross-Desk Portfolio Greeks &amp; Joint Crisis Stress Test</span>
+          <span id="b-unified-meta" class="sub-note">TFSA Core + Equity Picks + Options (BS) + Crypto Paper / HL Wallet</span>
+        </h3>
+        <div id="b-unified"><span class="muted">Loading cross-desk Greeks &amp; joint crisis stress test…</span></div>
+      </div>
       <div class="card c12">
         <h3><span>Ghost Benchmark Race (Normalized Base = 100)</span><span id="b-race-meta" class="sub-note"></span></h3>
         <div id="b-race-svg"></div>
+        <div id="b-race-read"></div>
       </div>
       <div class="card c7">
         <h3><span>Open &amp; Closed Stock/ETF Picks (data/own_picks.db)</span><span id="lg-size-hint" class="sub-note"></span></h3>
         <div class="form-grid picks-grid">
-          <label class="f">Ticker<input id="lg-tk" class="inp" placeholder="NVDA"/></label>
+          <label class="f">Ticker<input id="lg-tk" class="inp" placeholder="NVDA" oninput="syncPickChartReadBadge()"/></label>
           <label class="f">Entry $<input id="lg-px" class="inp" placeholder="125.00" oninput="autoSizePickShares()"/></label>
           <label class="f">Stop $<input id="lg-st" class="inp" placeholder="116.00" oninput="autoSizePickShares()"/></label>
           <label class="f">Shares<input id="lg-sh" class="inp" placeholder="Auto"/></label>
@@ -996,7 +1539,25 @@ svg { width:100%; height:auto; display:block; }
           </select></label>
           <button class="btn good-btn" style="min-height:var(--ctrl-h)" onclick="submitLogPick()">+ Log Pick</button>
         </div>
-        <div class="scroll"><table id="b-picks"><thead><tr><th>ID</th><th>Date</th><th>Ticker</th><th>Playbook</th><th class="num">Entry</th><th class="num">Now</th><th class="num">P&amp;L%</th><th>Status / Action</th></tr></thead><tbody></tbody></table></div>
+        <div class="thesis-lock">
+          <div class="thesis-lock-head">
+            <span>Pre-Trade Thesis Lock (optional)</span>
+            <span id="lg-cr-badge" class="thesis-lock-meta"><span class="muted">Chart Read auto-attaches from Evidence Card</span></span>
+          </div>
+          <div class="thesis-lock-row">
+            <input id="lg-thesis" maxlength="280" autocomplete="off" placeholder="1-line thesis (e.g. RSI(2) pullback to 50d SMA in FAVOR sector)"/>
+            <select id="lg-setup" aria-label="Pick setup tag">
+              <option value="">Setup tag (optional)</option>
+              <option value="PULLBACK">Uptrend Pullback</option>
+              <option value="BREAKOUT">Breakout</option>
+              <option value="VOL_MANAGED">Vol-Managed Core</option>
+              <option value="EVENT_CATALYST">Catalyst / Drift</option>
+              <option value="MEAN_REVERT">Mean Reversion</option>
+              <option value="DISCRETIONARY">Discretionary</option>
+            </select>
+          </div>
+        </div>
+        <div class="scroll"><table id="b-picks"><thead><tr><th>ID</th><th>Date</th><th>Ticker</th><th>Playbook / Thesis</th><th class="num">Entry</th><th class="num">Now</th><th class="num">P&amp;L%</th><th>Status / Action</th></tr></thead><tbody></tbody></table></div>
       </div>
       <div class="card c5">
         <h3>CRA TFSA Safety, 15% Tax-Drag &amp; Wealthsimple Sync</h3>
@@ -1017,7 +1578,18 @@ svg { width:100%; height:auto; display:block; }
       </div>
       <div class="card c12">
         <h3><span>Open Paper Options Book (paper_trades.db)</span><span class="sub-note">21 DTE / 50% TP Alerts &amp; 1-Click Close</span></h3>
-        <div class="scroll"><table id="b-open-opts"><thead><tr><th>ID</th><th>Ticker</th><th>Strategy</th><th>Exp / DTE</th><th>Strikes</th><th class="num">Entry</th><th class="num">Qty</th><th class="num">Risk $</th><th>Alert</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+        <div class="scroll"><table id="b-open-opts"><thead><tr><th>ID</th><th>Ticker</th><th>Strategy / Thesis</th><th>Exp / DTE</th><th>Strikes</th><th class="num">Entry</th><th class="num">Qty</th><th class="num">Risk $</th><th>Alert</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card c12" id="b-exec-coach-card">
+        <h3>
+          <span>Execution Edge Coach (H4 OPRA Timing · Realized Limit k vs 0.35 O1 Hurdle)</span>
+          <span id="b-ec-meta" class="sub-note">data/fills.db</span>
+        </h3>
+        <div id="b-exec-coach"><span class="muted">Loading execution edge audit…</span></div>
+      </div>
+      <div class="card c12" id="b-opt-forensics-card">
+        <h3><span>Options Path Forensics (MAE / MFE · 50%-TP / 21-DTE Counterfactual · Δ/Θ/Vega Split)</span><span id="b-of-meta" class="sub-note">Reconstructed strictly from archived two-sided chain quotes</span></h3>
+        <div id="b-opt-forensics"><span class="muted">Loading closed options path forensics…</span></div>
       </div>
     </div>
   </div>
@@ -1025,6 +1597,16 @@ svg { width:100%; height:auto; display:block; }
   <!-- [5] MISSION LAB -->
   <div id="tab-lab" class="tab">
     <div class="grid">
+      <div class="card c12" id="l-mission-control-card">
+        <h3>
+          <span>Locked-Study Mission Control · 2027 Unlock Readiness (Counts &amp; Capture Health ONLY)</span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <span id="l-mc-meta" class="sub-note">14 locked studies · zero forward returns read</span>
+            <button class="btn" onclick="loadMissionControl(true)">Re-verify Dry-Run</button>
+          </span>
+        </h3>
+        <div id="l-mission-control"><span class="muted">Loading locked-study countdown &amp; capture-gap alerts…</span></div>
+      </div>
       <div class="card c12">
         <h3>Data Pipeline Heartbeat LEDs</h3>
         <div id="l-leds" class="led-row"></div>
@@ -1074,6 +1656,7 @@ svg { width:100%; height:auto; display:block; }
       <div class="card c6">
         <h3>SVI / Market Probability Curve &amp; Share Payoff</h3>
         <div id="sb-svg"></div>
+        <div id="sb-chart-read"></div>
       </div>
       <div class="card c6">
         <h3>Vehicle Comparison &amp; Walk-Away Ticket <button class="btn" onclick="copyTicket()">Copy Ticket</button></h3>
@@ -1093,6 +1676,7 @@ svg { width:100%; height:auto; display:block; }
             <button class="btn active" id="oh-btn-scan" onclick="showOptSub('scan')">Scanner</button>
             <button class="btn" id="oh-btn-chain" onclick="showOptSub('chain')">Chain Matrix</button>
             <button class="btn" id="oh-btn-intel" onclick="showOptSub('intel')">Flow &amp; Vol Intel</button>
+            <button class="btn" id="oh-btn-replay" onclick="showOptSub('replay')">Replay</button>
           </span>
         </h3>
         <div id="oh-pane-scan">
@@ -1193,6 +1777,18 @@ svg { width:100%; height:auto; display:block; }
               </div>
             </div>
           </div>
+        </div>
+
+        <div id="oh-pane-replay" style="display:none">
+          <div class="form-row" style="justify-content:space-between;margin-bottom:8px">
+            <span>
+              <button class="btn good-btn" onclick="startOptionsReplay()">New Blind Chain</button>
+              <label style="margin-left:8px">Limit k <input id="or-k" type="range" min="0" max="1" step="0.05" value="0.25" oninput="updateOptReplayK()"/> <b id="or-k-v">0.25</b> <span id="or-k-badge" class="pill good">O1 ≤0.35</span></label>
+            </span>
+            <span id="or-meta" class="muted">Masked historical archived chain surface · real follow-up quotes · zero lookahead</span>
+          </div>
+          <div id="or-body"><p class="muted">Click <b>New Blind Chain</b> to sample a masked archived chain snapshot with as-of GEX, IV Smile, Term Structure &amp; Chart Read.</p></div>
+          <div id="or-stats" style="margin-top:12px"></div>
         </div>
       </div>
     </div>
@@ -1310,14 +1906,45 @@ svg { width:100%; height:auto; display:block; }
       <span id="tm-title">Trade Staging Ticket &amp; Limit Ladder</span>
       <button class="btn" onclick="hideTicketModal()">✕ Close</button>
     </h3>
+    <div id="tm-h4-banner" style="display:none"></div>
+    <div id="tm-cooldown-banner" style="display:none"></div>
     <div id="tm-gates"></div>
     <div id="tm-sizing" class="subcard" style="margin:8px 0"></div>
+    <div id="tm-book-impact" class="subcard" style="margin:8px 0;display:none"></div>
+    <div class="thesis-lock" id="tm-thesis-wrap">
+      <div class="thesis-lock-head">
+        <span>Pre-Trade Thesis Lock (optional)</span>
+        <span id="tm-cr-badge" class="thesis-lock-meta"></span>
+      </div>
+      <div class="thesis-lock-row">
+        <input id="tm-thesis" maxlength="280" autocomplete="off" placeholder="1-line thesis (saved with paper log / pick / fill)"/>
+        <select id="tm-setup" aria-label="Staged setup tag">
+          <option value="">Setup tag (optional)</option>
+          <option value="O1_BULL_PUT">O1 Bull Put</option>
+          <option value="PULLBACK">Uptrend Pullback</option>
+          <option value="COVERED_CALL">Covered Call</option>
+          <option value="DEBIT_VERTICAL">Debit Vertical</option>
+          <option value="VOL_VRP">Rich Vol / VRP</option>
+          <option value="BREAKOUT">Breakout</option>
+          <option value="EVENT_CATALYST">Catalyst / Drift</option>
+          <option value="DISCRETIONARY">Discretionary</option>
+        </select>
+      </div>
+    </div>
     <pre id="tm-ladder" class="mono-pre" style="padding:8px;background:var(--panel);border-radius:3px;font-size:11px;margin-bottom:8px"></pre>
-    <div class="form-row" style="justify-content:space-between">
-      <span id="tm-o1" class="muted" style="font-size:11px"></span>
-      <span>
+    <div class="subcard" style="margin-bottom:8px">
+      <div class="form-row" style="justify-content:space-between;margin-bottom:6px">
+        <b id="tm-o1" style="font-size:11.5px;color:var(--strong)"></b>
+        <span id="tm-o1-status" class="muted" style="font-size:11px"></span>
+      </div>
+      <div class="form-row" style="justify-content:space-between;margin-bottom:0">
+        <span class="btn-pair">
+          <button class="btn good-btn" onclick="quickLogFill(true)">✓ Log Limit Filled</button>
+          <button class="btn" onclick="quickLogFill(false)">✕ Log Limit Aborted</button>
+          <button class="btn" id="tm-log-paper-btn" onclick="logStagedWithThesis()">+ Paper Log with Thesis</button>
+        </span>
         <button class="btn" onclick="copyStagedTicket()">Copy Broker Ticket</button>
-      </span>
+      </div>
     </div>
     <hr style="border:0;border-top:1px solid var(--border);margin:10px 0"/>
     <h4 style="margin:0 0 6px;color:var(--primary)">Log Real Brokerage Fill Attempt (data/fills.db · Calibrates k)</h4>
@@ -1357,7 +1984,7 @@ svg { width:100%; height:auto; display:block; }
   <div id="cmd-dlg-list" class="cmd-list"></div>
 </dialog>
 
-<script>window.__DEMO_META={page:"desk",snapshotDate:"2026-12-02"};</script>
+<script>window.__DEMO_META={page:"desk",snapshotDate:"2026-12-14"};</script>
 <script src="./demo-engine.js"></script>
 <script>
 const THEMES = ['dark', 'quant_desk', 'paper'];
@@ -1435,6 +2062,9 @@ function showHudToast(msg, tone) {
   _hudToastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
+// Hover tooltip. Mouse moves arrive every frame: the HTML is re-parsed and measured only when it changes,
+// and the box moves by transform, so a plain move costs no layout.
+let _hudTipHtml = null, _hudTipW = 200, _hudTipH = 40;
 function hudTip(e, html) {
   let el = document.getElementById('hud-tip');
   if (!el) {
@@ -1442,15 +2072,18 @@ function hudTip(e, html) {
     el.id = 'hud-tip';
     document.body.appendChild(el);
   }
-  if (!e || !html) { el.style.display = 'none'; return; }
-  el.innerHTML = html;
-  el.style.display = 'block';
-  const tw = el.offsetWidth || 200, th = el.offsetHeight || 40;
+  if (!e || !html) { el.style.display = 'none'; _hudTipHtml = null; return; }
+  if (html !== _hudTipHtml) {
+    el.innerHTML = html;
+    el.style.display = 'block';
+    _hudTipHtml = html;
+    _hudTipW = el.offsetWidth || 200;
+    _hudTipH = el.offsetHeight || 40;
+  }
   let x = e.clientX + 14, y = e.clientY + 14;
-  if (x + tw > window.innerWidth - 10) x = Math.max(8, e.clientX - tw - 14);
-  if (y + th > window.innerHeight - 10) y = Math.max(8, e.clientY - th - 14);
-  el.style.left = x + 'px';
-  el.style.top = y + 'px';
+  if (x + _hudTipW > window.innerWidth - 10) x = Math.max(8, e.clientX - _hudTipW - 14);
+  if (y + _hudTipH > window.innerHeight - 10) y = Math.max(8, e.clientY - _hudTipH - 14);
+  el.style.transform = `translate3d(${x}px,${y}px,0)`;
 }
 
 let _sparkUid = 0;
@@ -1509,11 +2142,11 @@ function _parseSortVal(txt) {
   const s = String(txt || '').trim();
   if (!s || s === '—' || s === '-' || s.toLowerCase() === 'n/a') return null;
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return Date.parse(s.slice(0, 10)) || s;
-  const m = s.replace(/,/g, '').match(/^([+-]?\$?\s*[+-]?\d+(?:\.\d+)?)([BMK%xR]?)/i);
+  const m = s.replace(/,/g, '').match(/^([+-]?\$?\s*[+-]?\d+(?:\.\d+)?)([BMK](?![a-z])|[%xR])?/);
   if (m) {
     let v = parseFloat(m[1].replace(/[$\s]/g, ''));
     if (isFinite(v)) {
-      const suf = (m[2] || '').toUpperCase();
+      const suf = m[2] || '';
       if (suf === 'B') v *= 1e9;
       else if (suf === 'M') v *= 1e6;
       else if (suf === 'K') v *= 1e3;
@@ -1595,6 +2228,502 @@ function metricChipsHtml(text) {
   }
   return out.length ? `<div class="mchips">${out.join('')}</div>` : '';
 }
+
+// ---- price charts: TradingView Lightweight Charts, vendored (src/web_vendor.py) ----
+// pcMount(hostId, key, spec) draws a price chart into #hostId. The chart for `key` lives across repaints: a host
+// replaced by innerHTML gets the same chart moved into it, so zoom and crosshair survive and data is re-sent only when
+// it changes. The library loads once, on first use. If it cannot load, a plain SVG line of the closes is drawn.
+const PC_LIB_URL = './vendor/lightweight-charts-5.4.0.js';
+const _PC = {};
+let _pcLib = null, _pcSweepTimer = 0, _pcObserver = null;
+function _pcEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function _pcVar(name, dflt) {
+  try { const v = window.getComputedStyle(document.documentElement).getPropertyValue(name); return (v && v.trim()) || dflt; }
+  catch { return dflt; }
+}
+function _pcColor(c, dflt) {
+  if (!c) return dflt;
+  const m = /^var\((--[a-z0-9-]+)\)$/i.exec(String(c).trim());
+  return m ? _pcVar(m[1], dflt) : String(c);
+}
+function _pcTheme() {
+  return { bg: _pcVar('--panel', '#1a1f29'), muted: _pcVar('--muted', '#8b96a8'), line: _pcVar('--line', '#293140'),
+           up: _pcVar('--good', '#4fd18b'), down: _pcVar('--bad', '#f2636b'), accent: _pcVar('--amber', '#f5a623'),
+           font: _pcVar('--font-mono', 'monospace') };
+}
+function _pcAlpha(c, a) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(c || '').trim());
+  if (!m) return c;
+  const n = parseInt(m[1], 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function _pcChartOptions(t, spec) {
+  const LC = window.LightweightCharts;
+  const grid = spec && spec.subtleGrid ? _pcAlpha(t.line, 0.42) : t.line;
+  const rightOffset = spec && typeof spec.rightOffset === 'number' ? spec.rightOffset : 3;
+  return {
+    layout: { background: { type: LC.ColorType.Solid, color: t.bg }, textColor: t.muted, fontFamily: t.font, fontSize: 11,
+              attributionLogo: true },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderColor: t.line, scaleMargins: { top: 0.08, bottom: 0.08 } },
+    timeScale: { borderColor: t.line, timeVisible: !!(spec && spec.intraday), secondsVisible: false, rightOffset },
+    crosshair: { mode: LC.CrosshairMode.Normal },
+  };
+}
+function _pcSeriesOptions(t, kind, spec) {
+  /* Up candles hollow, down candles filled: told apart by shape, not only by colour */
+  const base = kind === 'candles'
+    ? { upColor: 'rgba(0,0,0,0)', downColor: t.down, borderUpColor: t.up, borderDownColor: t.down,
+        wickUpColor: t.up, wickDownColor: t.down, priceLineColor: t.accent }
+    : { color: t.accent, lineWidth: 2, priceLineColor: t.accent };
+  const pts = spec && Array.isArray(spec.scalePrices) ? spec.scalePrices.filter(v => typeof v === 'number' && isFinite(v) && v > 0) : [];
+  if (pts.length) {
+    base.autoscaleInfoProvider = orig => {
+      const res = orig();
+      if (!res || !res.priceRange) return res;
+      let lo = res.priceRange.minValue, hi = res.priceRange.maxValue;
+      pts.forEach(p => { if (p < lo) lo = p; if (p > hi) hi = p; });
+      return Object.assign({}, res, { priceRange: { minValue: lo, maxValue: hi } });
+    };
+  }
+  return base;
+}
+/* Missing values stay gaps (whitespace rows); nothing is filled or bridged */
+function _pcGapRows(rows) {
+  return rows.map(p => (p.value == null || !isFinite(p.value)) ? { time: p.time } : { time: p.time, value: +p.value });
+}
+function _pcRows(spec) {
+  return spec.kind === 'candles'
+    ? spec.data.map(b => ({ time: b.time, open: +b.open, high: +b.high, low: +b.low, close: +b.close }))
+    : _pcGapRows(spec.data);
+}
+function _pcSig(rows) {
+  if (!rows.length) return '0';
+  const a = rows[0], z = rows[rows.length - 1];
+  return [rows.length, a.time, z.time, z.close != null ? z.close : z.value, z.high, z.low].join('|');
+}
+function _pcFmt(spec) {
+  return (spec && spec.fmt) || (v => {
+    const a = Math.abs(v);
+    return Number(v).toLocaleString('en-US', { maximumFractionDigits: a >= 1000 ? 0 : a >= 1 ? 2 : 6 });
+  });
+}
+function _pcTime(t, intraday) {
+  if (typeof t === 'number') {
+    const s = new Date(t * 1000).toISOString();
+    return intraday ? s.slice(0, 16).replace('T', ' ') + ' UTC' : s.slice(0, 10);
+  }
+  if (t && typeof t === 'object' && t.year) return `${t.year}-${String(t.month).padStart(2, '0')}-${String(t.day).padStart(2, '0')}`;
+  return String(t == null ? '' : t);
+}
+/* TradingView-style readout of the bar under the cursor (the last bar when the cursor is away) */
+function _pcReadout(e, param) {
+  if (!e.read) return;
+  const f = _pcFmt(e.spec), sd = param && param.seriesData;
+  let bar = sd && param.time !== undefined ? sd.get(e.series) : null;
+  const tm = bar ? param.time : (e.last && e.last.time);
+  if (!bar) bar = e.last;
+  if (!bar) { e.read.innerHTML = ''; return; }
+  let html = `<span>${_pcEsc(_pcTime(tm, e.spec.intraday))}</span> `;
+  if (e.spec.kind === 'candles' && bar.open != null) {
+    const ch = bar.open ? (bar.close - bar.open) / bar.open * 100 : 0;
+    html += `O <b>${f(bar.open)}</b> H <b>${f(bar.high)}</b> L <b>${f(bar.low)}</b> C <b>${f(bar.close)}</b> ` +
+            `<span class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</span>`;
+  } else if (bar.value != null) {
+    html += `${_pcEsc(e.spec.name || 'Close')} <b>${f(bar.value)}</b>`;
+    e.ov.forEach(o => {
+      const d = sd ? sd.get(o.series) : null;
+      if (d && d.value != null) html += ` · ${_pcEsc(o.name)} <b>${f(d.value)}</b>`;
+    });
+  }
+  e.read.innerHTML = html;
+}
+function _pcLines(e, spec) {
+  const LC = window.LightweightCharts, styles = [LC.LineStyle.Solid, LC.LineStyle.Dotted, LC.LineStyle.Dashed];
+  e.lines.forEach(l => { try { e.series.removePriceLine(l); } catch {} });
+  e.lines = (spec.lines || []).filter(l => l && isFinite(l.price) && l.price > 0).map(l => e.series.createPriceLine({
+    price: +l.price, color: _pcColor(l.color, _pcTheme().muted), lineWidth: l.width || 1,
+    lineStyle: styles[l.dash || 0] != null ? styles[l.dash || 0] : LC.LineStyle.Solid,
+    axisLabelVisible: l.axisLabel !== false, title: String(l.title || ''),
+  }));
+}
+function _pcOverlays(e, spec, t) {
+  const LC = window.LightweightCharts, ovs = spec.overlays || [];
+  const sig = ovs.map(o => o.name + ':' + _pcSig(o.data || [])).join(';');
+  if (sig === e.ovSig) return;
+  e.ov.forEach(o => { try { e.chart.removeSeries(o.series); } catch {} });
+  e.ov = ovs.map(o => {
+    const s = e.chart.addSeries(LC.LineSeries, { color: _pcColor(o.color, t.muted), lineWidth: 1, priceLineVisible: false,
+                                                 lastValueVisible: false, crosshairMarkerVisible: false });
+    s.setData(_pcGapRows(o.data || []));
+    return { name: o.name, series: s };
+  });
+  e.ovSig = sig;
+}
+function _pcUpdate(e, spec) {
+  e.spec = spec;
+  const spSig = (Array.isArray(spec.scalePrices) ? spec.scalePrices : []).join(',');
+  if (spSig !== e.spSig) {
+    e.spSig = spSig;
+    const opts = _pcSeriesOptions(_pcTheme(), spec.kind, spec);
+    if (!opts.autoscaleInfoProvider) opts.autoscaleInfoProvider = undefined;
+    try { e.series.applyOptions(opts); } catch {}
+  }
+  const rows = _pcRows(spec), sig = _pcSig(rows);
+  if (sig !== e.sig) { e.series.setData(rows); e.sig = sig; e.last = rows[rows.length - 1]; e.count = rows.length; }
+  _pcOverlays(e, spec, _pcTheme());
+  _pcLines(e, spec);
+  _pcReadout(e, null);
+}
+function _pcApplyRange(e, mode) {
+  if (!e || !e.chart) return;
+  const ts = e.chart.timeScale();
+  const n = e.count || 0, keep = e.spec && e.spec.initialBars;
+  const off = (e.spec && typeof e.spec.rightOffset === 'number') ? e.spec.rightOffset : 3;
+  if (mode !== 'fit' && keep > 0 && n > keep && ts.setVisibleLogicalRange) {
+    ts.setVisibleLogicalRange({ from: Math.max(0, n - keep), to: n + off });
+  } else {
+    ts.fitContent();
+  }
+}
+function pcZoom(key, mode) {
+  const e = _PC[key];
+  if (e && e.chart) _pcApplyRange(e, mode);
+}
+function _pcWatchTheme() {
+  if (_pcObserver || typeof MutationObserver === 'undefined') return;
+  _pcObserver = new MutationObserver(() => {
+    const t = _pcTheme();
+    Object.values(_PC).forEach(e => {
+      if (!e.chart) return;
+      try {
+        e.chart.applyOptions(_pcChartOptions(t, e.spec));
+        e.series.applyOptions(_pcSeriesOptions(t, e.spec.kind, e.spec));
+        _pcLines(e, e.spec);
+        e.ovSig = ''; _pcOverlays(e, e.spec, t);
+      } catch {}
+    });
+  });
+  _pcObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+function _pcCreate(host, key, spec) {
+  const LC = window.LightweightCharts, t = _pcTheme();
+  const node = document.createElement('div'), box = document.createElement('div'), read = document.createElement('div');
+  node.className = 'pc-node'; box.className = 'pc-chart'; read.className = 'pc-read'; read.setAttribute('aria-hidden', 'true');
+  node.appendChild(box); node.appendChild(read);
+  host.innerHTML = ''; host.appendChild(node);
+  const opts = Object.assign({ autoSize: true }, _pcChartOptions(t, spec), spec.fmt ? { localization: { priceFormatter: spec.fmt } } : {});
+  const chart = LC.createChart(box, opts);
+  const series = chart.addSeries(spec.kind === 'candles' ? LC.CandlestickSeries : LC.LineSeries, _pcSeriesOptions(t, spec.kind, spec));
+  const e = { key, node, chart, series, read, lines: [], ov: [], ovSig: '', spSig: (Array.isArray(spec.scalePrices) ? spec.scalePrices : []).join(','), sig: '', spec, last: null, count: 0 };
+  _PC[key] = e;
+  _pcUpdate(e, spec);
+  _pcApplyRange(e, 'initial');
+  chart.subscribeCrosshairMove(p => _pcReadout(e, p));
+  /* spec.onPick(price, info): the page decides what a click near a price means (Levels inspects the nearest line) */
+  chart.subscribeClick(p => {
+    if (!e.spec.onPick || !p || !p.point) return;
+    const v = e.series.coordinateToPrice(p.point.y);
+    if (v != null && isFinite(v)) {
+      e.spec.onPick(+v, {
+        y: p.point.y,
+        priceToCoordinate: px => (e.series.priceToCoordinate ? e.series.priceToCoordinate(px) : null),
+      });
+    }
+  });
+  _pcWatchTheme();
+  return e;
+}
+function _pcFallbackSvg(spec) {
+  const pts = (spec.data || []).map(b => {
+    const raw = spec.kind === 'candles' ? b.close : b.value;
+    return raw == null ? NaN : +raw;
+  }).filter(v => isFinite(v));
+  if (pts.length < 2) return `<p class="muted">${_pcEsc(spec.empty || 'No price history.')}</p>`;
+  const W = 600, H = Math.max(120, (spec.height || 320) - 30), lo = Math.min(...pts), hi = Math.max(...pts), rng = (hi - lo) || 1;
+  const poly = pts.map((v, i) => `${(i / (pts.length - 1) * W).toFixed(1)},${(H - 4 - (v - lo) / rng * (H - 8)).toFixed(1)}`).join(' ');
+  const f = _pcFmt(spec);
+  return `<div class="pc-fallback"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" ` +
+         `aria-label="${_pcEsc(spec.label || 'price chart')}"><polyline fill="none" stroke="${_pcColor('var(--amber)', '#f5a623')}" ` +
+         `stroke-width="1.5" points="${poly}"/></svg><p class="muted">Closes ${_pcEsc(f(lo))} to ${_pcEsc(f(hi))}. ` +
+         `The interactive chart could not load, so this is a plain line.</p></div>`;
+}
+function pcLoad() {
+  if (window.LightweightCharts) return Promise.resolve(true);
+  if (_pcLib) return _pcLib;
+  _pcLib = new Promise(resolve => {
+    let settled = false;
+    const done = ok => { if (settled) return; settled = true; resolve(!!ok && !!window.LightweightCharts); };
+    const s = document.createElement('script');
+    s.src = PC_LIB_URL; s.async = true;
+    s.onload = () => done(true); s.onerror = () => done(false);
+    setTimeout(() => done(false), 10000);
+    document.head.appendChild(s);
+  });
+  return _pcLib;
+}
+function pcDispose(key) {
+  const e = _PC[key];
+  if (!e) return;
+  delete _PC[key];
+  if (e.chart) { try { e.chart.remove(); } catch {} }
+}
+/* Charts whose node is still detached a moment after a paint belong to a closed view: free them */
+function _pcScheduleSweep() {
+  if (_pcSweepTimer) return;
+  _pcSweepTimer = setTimeout(() => {
+    _pcSweepTimer = 0;
+    Object.keys(_PC).forEach(k => { const e = _PC[k]; if (e.node && !e.node.isConnected) pcDispose(k); });
+  }, 1500);
+}
+function pcMount(hostId, key, spec) {
+  const host = document.getElementById(hostId);
+  if (!host || !spec) return;
+  host.classList.add('pc-host');
+  if (spec.label) { host.setAttribute('role', 'img'); host.setAttribute('aria-label', spec.label); }
+  _pcScheduleSweep();
+  const data = Array.isArray(spec.data) ? spec.data : [];
+  if (!data.length) {
+    pcDispose(key);
+    host.style.height = '';
+    host.innerHTML = `<p class="muted">${_pcEsc(spec.empty || 'No price history.')}</p>`;
+    return;
+  }
+  host.style.height = (spec.height || 320) + 'px';
+  const cur = _PC[key];
+  if (cur && cur.chart) {
+    if (cur.node.parentNode !== host) { host.innerHTML = ''; host.appendChild(cur.node); }
+    _pcUpdate(cur, spec);
+    return;
+  }
+  if (window.LightweightCharts) { _pcCreate(host, key, spec); return; }
+  host.innerHTML = '<p class="muted">Loading chart…</p>';
+  if (cur && cur.loading) { cur.spec = spec; cur.hostId = hostId; return; }
+  _PC[key] = { loading: true, spec, hostId };
+  pcLoad().then(ok => {
+    const e = _PC[key];
+    if (!e || !e.loading) return;
+    delete _PC[key];
+    const h = document.getElementById(e.hostId);
+    if (!h) return;
+    if (ok) _pcCreate(h, key, e.spec); else h.innerHTML = _pcFallbackSvg(e.spec);
+  });
+}
+function _crEvClass(ev) {
+  const s = String(ev || '').toUpperCase();
+  if (s.includes('VALIDATED') || s.includes('DRAW') || s === 'LEAD' || s === 'PROMISING') return 'ev-good';
+  if (s.includes('BREAKS') || s.includes('CAUTION')) return 'ev-warn';
+  if (s.includes('FAILED')) return 'ev-bad';
+  return '';
+}
+function renderChartReadCard(read, opts) {
+  if (!read || !read.headline) return '';
+  const o = opts || {};
+  const tone = String(read.stance_tone || 'info').replace(/[^a-z]/g, '') || 'info';
+  const compact = !!o.compact;
+  const facOpen = o.factorsOpen !== undefined ? !!o.factorsOpen : !compact;
+  const ivLbl = read.interval_label || read.context_label || '';
+  const pills = [];
+  if (Array.isArray(read.personal_pills) && read.personal_pills.length) {
+    read.personal_pills.forEach(p => {
+      const cls = p.tone ? ' ' + String(p.tone).replace(/[^a-z]/g, '') : '';
+      pills.push(`<span class="cr-pill${cls}"><span>${_pcEsc(p.label)}</span><b>${_pcEsc(p.value)}</b></span>`);
+    });
+  } else if (read.personal && typeof read.personal === 'object' && Object.keys(read.personal).length) {
+    const ps = read.personal;
+    if (typeof ps.risk_usd === 'number' && isFinite(ps.risk_usd)) {
+      const capTag = ps.risk_capped ? ' cap' : '';
+      pills.push(`<span class="cr-pill${ps.daily_limit_hit || ps.remaining_heat_usd <= 0 ? ' bad' : ''}"><span>Risk</span><b>$${Math.round(ps.risk_usd).toLocaleString()} (${Number(ps.eff_risk_pct || 0).toFixed(2).replace(/\.?0+$/, '')}%${capTag})</b></span>`);
+    }
+    if (typeof ps.safe_leverage === 'number' && isFinite(ps.safe_leverage)) {
+      pills.push(`<span class="cr-pill"><span>Safe Lev</span><b>≤${ps.safe_leverage.toFixed(1)}x</b></span>`);
+    }
+    if (typeof ps.stop_floor_frac === 'number' && isFinite(ps.stop_floor_frac) && ps.stop_floor_frac > 0) {
+      pills.push(`<span class="cr-pill"><span>Min Stop</span><b>${(ps.stop_floor_frac * 100).toFixed(2).replace(/\.?0+$/, '')}%</b></span>`);
+    }
+    if (typeof ps.active_drag_r === 'number' && isFinite(ps.active_drag_r) && ps.active_drag_r >= 0.08) {
+      pills.push(`<span class="cr-pill warn"><span>Fee/1R</span><b>${Math.round(ps.active_drag_r * 100)}%</b></span>`);
+    }
+  }
+  const mtfList = Array.isArray(read.timeframe_strip) ? read.timeframe_strip : [];
+  const tfAttr = o.tfAttr || '';
+  const activeIv = o.activeIv || read.interval || '';
+  const mtfHtml = mtfList.length ? `<div class="cr-mtf" role="group" aria-label="Timeframe alignment">${mtfList.map(m => {
+    const on = String(m.iv) === String(activeIv) ? ' on' : '';
+    const tCls = m.tone ? ' t-' + String(m.tone).replace(/[^a-z]/g, '') : '';
+    const attr = tfAttr ? ` ${tfAttr}="${_pcEsc(m.iv)}"` : '';
+    const tag = tfAttr ? 'button type="button"' : 'span';
+    const close = tfAttr ? 'button' : 'span';
+    return `<${tag} class="cr-mtf-chip${tCls}${on}"${attr} title="${_pcEsc(m.detail || '')}"><i></i><span>${_pcEsc(m.label)}</span><span class="muted">${_pcEsc(m.tag)}</span></${close}>`;
+  }).join('')}</div>` : '';
+  const see = Array.isArray(read.what_you_see) ? read.what_you_see.filter(Boolean) : [];
+  const coa = read.course_of_action || {};
+  const actRows = [];
+  if (coa.stop_hygiene) actRows.push(`<div class="cr-act-row"><b>Risk / Stop:</b> ${_pcEsc(coa.stop_hygiene)}</div>`);
+  if (coa.target_focus) actRows.push(`<div class="cr-act-row"><b>Target / Structure:</b> ${_pcEsc(coa.target_focus)}</div>`);
+  if (coa.invalidation) actRows.push(`<div class="cr-act-row"><b>Changes if:</b> ${_pcEsc(coa.invalidation)}</div>`);
+  const facs = Array.isArray(read.factors) ? read.factors : [];
+  const facHtml = facs.length ? `<details class="cr-fac-wrap"${facOpen ? ' open' : ''}>
+    <summary><span>Why you're seeing this (${facs.length} weighted factors)</span><span style="font-weight:500;text-transform:none;letter-spacing:0">weight ●●● · evidence grade</span></summary>
+    <div class="cr-fac-list">${facs.map(f => {
+      const w = Math.max(1, Math.min(3, Number(f.weight || 1)));
+      const pips = '●'.repeat(w) + (w < 3 ? `<span>${'●'.repeat(3 - w)}</span>` : '');
+      const sigCls = f.signal ? ' sig-' + String(f.signal).replace(/[^a-z]/g, '') : '';
+      return `<div class="cr-fac">
+        <span class="cr-fac-n">${_pcEsc(f.name)}</span>
+        <span class="cr-fac-m${sigCls}">${_pcEsc(f.metric || '')}</span>
+        <span class="cr-pips" title="Factor weight ${w}/3">${pips}</span>
+        <span class="cr-ev ${_crEvClass(f.evidence)}">${_pcEsc(f.evidence || 'CONTEXT')}</span>
+        ${f.why ? `<div class="cr-fac-why">${_pcEsc(f.why)}</div>` : ''}
+      </div>`;
+    }).join('')}</div>
+  </details>` : '';
+  return `<div class="cr-panel tone-${tone}${compact ? ' cr-compact' : ''}">
+    <div class="cr-head">
+      <span class="cr-kicker">${_pcEsc(o.title || 'Chart Read')}</span>
+      ${ivLbl ? `<span class="cr-iv">${_pcEsc(ivLbl)}</span>` : ''}
+      <span class="cr-stance tone-${tone}">${_pcEsc(read.stance || 'READ')}</span>
+      ${pills.length ? `<div class="cr-pills">${pills.join('')}</div>` : ''}
+    </div>
+    <p class="cr-headline">${_pcEsc(read.headline)}</p>
+    ${mtfHtml}
+    ${o.extraBannerHtml || ''}
+    <div class="cr-grid">
+      ${see.length ? `<div class="cr-col"><div class="cr-col-h"><span>What You're Seeing</span></div><ul class="cr-list">${see.map(x => `<li>${_pcEsc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${(coa.primary || actRows.length || o.actionsHtml) ? `<div class="cr-col"><div class="cr-col-h"><span>Best Course of Action</span></div>${coa.primary ? `<p class="cr-act-main">${_pcEsc(coa.primary)}</p>` : ''}${actRows.join('')}${o.actionsHtml ? `<div class="cr-acts">${o.actionsHtml}</div>` : ''}</div>` : ''}
+    </div>
+    ${facHtml}
+    ${read.disclaimer ? `<div class="cr-foot"><span>${_pcEsc(read.disclaimer)}</span>${o.badgeRight ? `<span>${_pcEsc(o.badgeRight)}</span>` : ''}</div>` : ''}
+  </div>`;
+}
+
+function _upUsd(x, signed) {
+  if (typeof x !== 'number' || !isFinite(x)) return 'n/a';
+  const abs = '$' + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  if (signed) return (x > 0 ? '+' : x < 0 ? '-' : '') + abs;
+  return (x < 0 ? '-' : '') + abs;
+}
+
+function _upCls(x) {
+  if (typeof x !== 'number' || !isFinite(x) || x === 0) return 'muted';
+  return x > 0 ? 'good' : 'bad';
+}
+
+function paintUnifiedHeatBadge(el, u) {
+  if (!el || !u || !u.heat) return;
+  const h = u.heat;
+  const st = String(h.status || 'COOL').toLowerCase();
+  const tone = st === 'hot' ? 'tone-hot' : st === 'elevated' ? 'tone-elevated' : st === 'normal' ? 'tone-normal' : 'tone-cool';
+  el.className = 'up-badge ' + tone;
+  const cPct = typeof h.combined_heat_pct === 'number' && isFinite(h.combined_heat_pct) ? h.combined_heat_pct.toFixed(1) : '0.0';
+  const capPct = typeof h.cap_pct === 'number' && isFinite(h.cap_pct) ? Math.round(h.cap_pct) : 10;
+  el.textContent = 'X-HEAT ' + cPct + '%/' + capPct + '% · ' + String(h.status || 'COOL');
+  const g = u.greeks || {};
+  const corr = u.correlation || {};
+  const c30 = typeof corr.corr_30d === 'number' && isFinite(corr.corr_30d) ? corr.corr_30d.toFixed(2) : 'n/a';
+  el.title = 'Combined Cross-Desk Risk Heat: ' + _upUsd(h.combined_risk_usd, false)
+    + ' (naive sum ' + _upUsd(h.naive_sum_risk_usd, false) + ', 30d BTC-SPY corr ' + c30 + ')'
+    + ' | SPY-Beta Delta ' + _upUsd(g.spy_beta_delta_usd, true)
+    + ' | Crisis -7%/-15%: ' + _upUsd(h.worst_crisis_pnl_usd, true);
+}
+
+function renderUnifiedPortfolioHtml(u, opts) {
+  const o = opts || {};
+  if (!u || !u.greeks || !u.heat) {
+    return '<p class="muted" style="margin:0">Loading unified cross-desk Greeks &amp; crisis stress matrix…</p>';
+  }
+  const g = u.greeks || {};
+  const h = u.heat || {};
+  const cap = u.capital || {};
+  const corr = u.correlation || {};
+  const sl = u.sleeves || {};
+  const scs = Array.isArray(u.scenarios) ? u.scenarios : [];
+  const st = String(h.status || 'COOL').toLowerCase();
+  const tone = st === 'hot' ? 'tone-hot' : st === 'elevated' ? 'tone-elevated' : st === 'normal' ? 'tone-normal' : 'tone-cool';
+
+  const c30 = typeof corr.corr_30d === 'number' && isFinite(corr.corr_30d) ? corr.corr_30d.toFixed(2) : 'n/a';
+  const c90 = typeof corr.corr_90d === 'number' && isFinite(corr.corr_90d) ? corr.corr_90d.toFixed(2) : 'n/a';
+  const bSpy = typeof corr.beta_btc_to_spy_90d === 'number' && isFinite(corr.beta_btc_to_spy_90d) ? corr.beta_btc_to_spy_90d.toFixed(2) + 'x' : 'n/a';
+  const regLabel = String(corr.regime || 'UNAVAILABLE').replace(/_/g, ' ');
+
+  const kpis = `<div class="pf-kpis">
+    <div class="pf-kpi"><span>SPY-Beta Net Δ$</span><b class="${_upCls(g.spy_beta_delta_usd)}">${_upUsd(g.spy_beta_delta_usd, true)}</b><small>Raw Δ$ ${_upUsd(g.net_delta_usd, true)} · ${typeof g.spy_beta_exposure_pct === 'number' ? g.spy_beta_exposure_pct.toFixed(0) : '0'}% cap</small></div>
+    <div class="pf-kpi"><span>Net Θ$ / Day</span><b class="${_upCls(g.theta_day_usd)}">${_upUsd(g.theta_day_usd, true)}</b><small>Opts ${_upUsd(g.options_theta_day_usd, true)} · Carry ${_upUsd(g.crypto_carry_day_usd, true)}</small></div>
+    <div class="pf-kpi"><span>Net Vega$ / 1% IV</span><b class="${_upCls(g.vega_1pct_usd)}">${_upUsd(g.vega_1pct_usd, true)}</b><small>Options surface sensitivity</small></div>
+    <div class="pf-kpi"><span>Net Gamma$ / 1%</span><b class="${_upCls(g.gamma_1pct_usd)}">${_upUsd(g.gamma_1pct_usd, true)}</b><small>Δ$ shift per +1% spot move</small></div>
+    <div class="pf-kpi"><span>Combined Heat</span><b class="${st === 'hot' ? 'bad' : st === 'elevated' ? 'warn' : 'good'}">${typeof h.combined_heat_pct === 'number' ? h.combined_heat_pct.toFixed(1) : '0.0'}% / ${typeof h.cap_pct === 'number' ? h.cap_pct.toFixed(0) : '10'}%</b><small>${_upUsd(h.combined_risk_usd, false)} corr-adj vs ${_upUsd(h.naive_sum_risk_usd, false)} naive</small></div>
+    <div class="pf-kpi"><span>Total Capital Base</span><b>${_upUsd(cap.total_capital_usd, false)}</b><small>Eq ${_upUsd(cap.equity_desk_usd, false)} · Cr ${_upUsd(cap.crypto_desk_usd, false)} (${_pcEsc(cap.wallet_status || 'OFF')})</small></div>
+  </div>`;
+
+  const corrStrip = `<div class="up-corr-strip">
+    <span class="up-badge ${tone}">${_pcEsc(h.badge_text || 'X-HEAT')}</span>
+    <span><b>BTC–SPY Corr:</b> <span class="mono">30d ${c30}</span> · <span class="mono">90d ${c90}</span> · <span class="mono">β ${bSpy}</span> <span class="muted">(${_pcEsc(regLabel)}${corr.overlap_days ? ', ' + corr.overlap_days + 'd' : ''})</span></span>
+    <span class="muted" style="margin-left:auto">Eq risk ${_upUsd(h.equity_tactical_risk_usd, false)} · Cr risk ${_upUsd(h.crypto_tactical_risk_usd, false)}${h.diversification_savings_usd > 1 ? ' · Div offset ' + _upUsd(h.diversification_savings_usd, false) : ''}</span>
+  </div>`;
+
+  const sleeveDefs = [
+    ['tfsa_core', 'TFSA Core'],
+    ['equity_picks', 'Equity Picks'],
+    ['options', 'Options Book'],
+    ['crypto', 'Crypto + HL'],
+  ];
+  const sleeveHtml = `<div class="up-sleeve-grid">${sleeveDefs.map(([k, lbl]) => {
+    const s = sl[k] || {};
+    return `<div class="up-sleeve">
+      <b>${_pcEsc(lbl)} <span class="muted mono" style="font-weight:400">(${s.count || 0})</span></b>
+      <div class="mono">SPY-Δ$ <span class="${_upCls(s.spy_beta_delta_usd)}">${_upUsd(s.spy_beta_delta_usd, true)}</span></div>
+      <div class="muted mono" style="font-size:11px">Gross ${_upUsd(s.gross_notional_usd, false)} · Risk ${_upUsd(s.open_risk_usd, false)}</div>
+    </div>`;
+  }).join('')}</div>`;
+
+  const shockRows = scs.map(sc => {
+    const liqTag = sc.liq_breach_count > 0
+      ? `<span class="up-liq-warn" title="${_pcEsc((sc.liq_breaches || []).join(', '))}">${sc.liq_breach_count} LIQ BREACH</span>`
+      : '';
+    const pctStr = typeof sc.total_pnl_pct === 'number' && isFinite(sc.total_pnl_pct)
+      ? (sc.total_pnl_pct >= 0 ? '+' : '') + sc.total_pnl_pct.toFixed(2) + '%'
+      : 'n/a';
+    return `<tr>
+      <td>${_pcEsc(sc.label || '')}${liqTag}</td>
+      <td class="${_upCls(sc.tfsa_core_pnl_usd)}">${_upUsd(sc.tfsa_core_pnl_usd, true)}</td>
+      <td class="${_upCls(sc.equity_picks_pnl_usd)}">${_upUsd(sc.equity_picks_pnl_usd, true)}</td>
+      <td class="${_upCls(sc.options_pnl_usd)}">${_upUsd(sc.options_pnl_usd, true)}</td>
+      <td class="${_upCls(sc.crypto_pnl_usd)}">${_upUsd(sc.crypto_pnl_usd, true)}</td>
+      <td class="${_upCls(sc.total_pnl_usd)}" style="font-weight:700">${_upUsd(sc.total_pnl_usd, true)} <span class="muted" style="font-weight:400">(${pctStr})</span></td>
+    </tr>`;
+  }).join('');
+
+  const shockTable = `<div style="overflow-x:auto"><table class="up-shock-tbl">
+    <thead><tr><th>Joint Crisis Scenario</th><th>TFSA Core</th><th>Eq Picks</th><th>Options (BS)</th><th>Crypto</th><th>Total Shock P&amp;L</th></tr></thead>
+    <tbody>${shockRows}</tbody>
+  </table></div>`;
+
+  const posList = Array.isArray(u.positions) ? u.positions : [];
+  const posDetails = posList.length ? `<details style="margin-top:8px;font-size:12px">
+    <summary class="muted" style="cursor:pointer">Position-level breakdown (${posList.length} open across all desks)</summary>
+    <div style="overflow-x:auto;margin-top:6px"><table class="up-shock-tbl">
+      <thead><tr><th>Position</th><th>Sleeve</th><th>Raw Δ$</th><th>β SPY</th><th>SPY-Δ$</th><th>Θ/d</th><th>Vega</th><th>Risk $</th></tr></thead>
+      <tbody>${posList.map(p => `<tr>
+        <td>${_pcEsc(p.label || p.symbol || '')}</td>
+        <td class="muted">${_pcEsc(String(p.sleeve || '').replace(/_/g, ' '))}</td>
+        <td class="${_upCls(p.delta_usd)}">${_upUsd(p.delta_usd, true)}</td>
+        <td class="muted">${typeof p.beta_to_spy === 'number' ? p.beta_to_spy.toFixed(2) : 'n/a'}</td>
+        <td class="${_upCls(p.spy_beta_delta_usd)}">${_upUsd(p.spy_beta_delta_usd, true)}</td>
+        <td class="${_upCls(p.theta_day_usd)}">${_upUsd(p.theta_day_usd, true)}</td>
+        <td class="${_upCls(p.vega_1pct_usd)}">${_upUsd(p.vega_1pct_usd, true)}</td>
+        <td>${_upUsd(p.open_risk_usd, false)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </details>` : '<p class="muted" style="font-size:11.5px;margin:8px 0 0">No open positions detected across TFSA Core, Equity Picks, Options Book, or Crypto Paper/HL Wallet yet.</p>';
+
+  const warnHtml = (u.warnings || []).length
+    ? `<p class="muted" style="font-size:11px;margin:6px 0 0">${_pcEsc((u.warnings || []).join(' · '))}</p>`
+    : '';
+
+  return kpis + corrStrip + sleeveHtml + shockTable + posDetails + warnHtml;
+}
 // ---- end shared quant UI kit ----
 let STATE = null;
 let LIVE_TAPE_TIMER = null;
@@ -1602,6 +2731,8 @@ let CLOSING_PICK_ID = null;
 let CLOSING_OPT_ID = null;
 let LAST_TICKET_TEXT = '';
 let LAST_STAGED_TICKET = '';
+let LAST_STAGED_OBJ = null;
+let LAST_SCAN_READ = null;
 let RADAR_DIVERSIFY = false;
 let SB_INIT_DONE = false;
 let OH_INTEL_LOADED = false;
@@ -1928,6 +3059,9 @@ function showTicket(idx) {
   if (!v) return;
   if (window._SB_DATA) {
     document.getElementById('sb-svg').innerHTML = renderSandboxSVG(window._SB_DATA, idx);
+    const sbReadEl = document.getElementById('sb-chart-read');
+    const sbRead = (window._SB_DATA.chart_reads || [])[idx] || null;
+    if (sbReadEl) sbReadEl.innerHTML = sbRead ? renderChartReadCard(sbRead, { compact: true, title: 'Sandbox Payoff & Density Read', factorsOpen: false }) : '';
   }
   const lines = [
     `ORDER TICKET // ${v.vehicle} (${v.tfsa_legal ? 'TFSA LEGAL' : 'TAXABLE ONLY'})`,
@@ -2060,15 +3194,42 @@ async function applyRebalanceWeb() {
   else setToast('Rebalance save error: ' + (d.error || ''), 'bad');
 }
 
+function activePickChartRead(ticker) {
+  const tk = String(ticker || '').trim().toUpperCase();
+  if (tk && _CARD_DATA && String(_CARD_DATA.ticker || '').toUpperCase() === tk) {
+    const r = (_CARD_DATA.chart_reads || {})[_CARD_TF] || (_CARD_DATA.chart_reads || {})['1Y'] || null;
+    if (r && r.stance) return { stance: r.stance, interval: r.interval_label || _CARD_TF || '1Y', tone: r.stance_tone || 'info' };
+  }
+  return null;
+}
+function syncPickChartReadBadge() {
+  const badge = document.getElementById('lg-cr-badge');
+  if (!badge) return;
+  const tk = (document.getElementById('lg-tk')?.value || '').trim().toUpperCase();
+  const cr = activePickChartRead(tk);
+  if (cr) {
+    const tone = String(cr.tone || 'info').replace(/[^a-z]/g, '') || 'info';
+    badge.innerHTML = `<span class="cr-stance tone-${tone}" title="Auto-attached from Evidence Card">${esc(cr.interval)} · ${esc(cr.stance)}</span>`;
+  } else {
+    badge.innerHTML = '<span class="muted">Chart Read auto-attaches from Evidence Card</span>';
+  }
+}
+
 async function submitLogPick() {
   if (!document.getElementById('lg-sh').value) autoSizePickShares();
+  const tk = document.getElementById('lg-tk').value.trim().toUpperCase();
+  const cr = activePickChartRead(tk);
   const body = {
-    ticker: document.getElementById('lg-tk').value.trim().toUpperCase(),
+    ticker: tk,
     price: Number(document.getElementById('lg-px').value),
     shares: Number(document.getElementById('lg-sh').value || 1),
     stop_price: document.getElementById('lg-st').value || null,
     target_price: document.getElementById('lg-tg').value || null,
     playbook_id: document.getElementById('lg-pb').value,
+    thesis_note: (document.getElementById('lg-thesis')?.value || '').trim(),
+    setup_tag: (document.getElementById('lg-setup')?.value || '').trim(),
+    chart_read_stance: cr ? cr.stance : '',
+    chart_read_interval: cr ? cr.interval : '',
   };
   if (!body.ticker || !(body.price > 0) || !(body.shares > 0)) { setToast('Enter valid ticker, price & shares'); return; }
   const resp = await fetch('/desk/api/log-pick', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
@@ -2078,6 +3239,9 @@ async function submitLogPick() {
     document.getElementById('lg-tk').value = '';
     document.getElementById('lg-px').value = '';
     document.getElementById('lg-sh').value = '';
+    if (document.getElementById('lg-thesis')) document.getElementById('lg-thesis').value = '';
+    if (document.getElementById('lg-setup')) document.getElementById('lg-setup').value = '';
+    syncPickChartReadBadge();
     await loadAll(false);
   } else setToast('Log error: ' + (d.error || 'failed'), 'bad');
 }
@@ -2153,19 +3317,117 @@ async function handleWsFile(file) {
   });
 })();
 
+let _cardSeq = 0;
+let _CARD_DATA = null;
+let _CARD_TF = '1Y';
+const _CARD_TF_DAYS = { '1M': 21, '3M': 63, '6M': 126, '1Y': 252, 'MAX': null };
+function setCardTimeframe(tf) {
+  const d = _CARD_DATA;
+  if (!d) return;
+  const key = (tf in _CARD_TF_DAYS) ? tf : '1Y';
+  _CARD_TF = key;
+  const tk = String(d.ticker || '').toUpperCase();
+  const bar = document.getElementById('c-tf-bar');
+  if (bar) {
+    bar.querySelectorAll('button[data-card-tf]').forEach(b => {
+      const on = b.getAttribute('data-card-tf') === key;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  const ph = d.price_history;
+  const allDates = (ph && Array.isArray(ph.dates)) ? ph.dates : [];
+  const allCloses = (ph && Array.isArray(ph.close)) ? ph.close : [];
+  const allS50 = (ph && Array.isArray(ph.sma50)) ? ph.sma50 : [];
+  const allS200 = (ph && Array.isArray(ph.sma200)) ? ph.sma200 : [];
+  const lim = _CARD_TF_DAYS[key];
+  const st = (lim != null && allDates.length > lim) ? (allDates.length - lim) : 0;
+  const dates = allDates.slice(st), closes = allCloses.slice(st), s50 = allS50.slice(st), s200 = allS200.slice(st);
+  const overlays = [];
+  if (s50.some(v => v != null && isFinite(v))) {
+    overlays.push({ name: 'SMA 50', color: 'var(--blue)', data: dates.map((t, i) => ({ time: t, value: s50[i] })) });
+  }
+  if (s200.some(v => v != null && isFinite(v))) {
+    overlays.push({ name: 'SMA 200', color: 'var(--muted)', data: dates.map((t, i) => ({ time: t, value: s200[i] })) });
+  }
+  pcMount('c-px', 'card:' + tk, {
+    kind: 'line',
+    name: 'Adj Close',
+    height: 290,
+    fmt: v => '$' + Number(v).toFixed(2),
+    label: tk + ' ' + key + ' adjusted daily close with 50- and 200-day averages',
+    empty: 'No price history in local OHLCV cache for ' + tk + '.',
+    data: dates.map((t, i) => ({ time: t, value: closes[i] })),
+    overlays,
+  });
+  if (typeof pcZoom === 'function') pcZoom('card:' + tk, 'fit');
+  const readEl = document.getElementById('c-chart-read');
+  const read = (d.chart_reads || {})[key] || (d.chart_reads || {})['1Y'] || null;
+  if (readEl) {
+    const acts = `<button type="button" class="btn good-btn" onclick="stageActiveCardStock()">Stage Shares</button>` +
+      `<button type="button" class="btn go" onclick="document.getElementById('sb-tk').value='${esc(tk)}';showTab('sandbox');runSandbox()">Open in Sandbox</button>` +
+      `<button type="button" class="btn" onclick="openWebChainFromScan('${esc(tk)}','');showTab('options')">Inspect Option Chain</button>`;
+    readEl.innerHTML = read ? renderChartReadCard(read, {
+      title: 'Personalized Chart Read',
+      activeIv: key,
+      tfAttr: 'data-card-tf',
+      actionsHtml: acts,
+      factorsOpen: true,
+    }) : '';
+    readEl.querySelectorAll('[data-card-tf]').forEach(btn => {
+      btn.onclick = () => setCardTimeframe(btn.getAttribute('data-card-tf'));
+    });
+  }
+  syncPickChartReadBadge();
+}
+function stageActiveCardStock() {
+  const d = _CARD_DATA;
+  if (!d) return;
+  const spot = Number(d.dossier?.spot || (d.price_history?.close || []).slice(-1)[0] || 0);
+  const read = (d.chart_reads || {})[_CARD_TF] || (d.chart_reads || {})['1Y'] || null;
+  openStageTicket({
+    asset_type: 'stock',
+    ticker: d.ticker,
+    strategy: 'TFSA Shares',
+    spot,
+    price: spot,
+    stop_price: spot > 0 ? Number((spot * 0.93).toFixed(2)) : null,
+    tfsa_legal: true,
+    chart_read_stance: read ? (read.stance || '') : '',
+    chart_read_interval: read ? (read.interval_label || _CARD_TF) : _CARD_TF,
+    chart_read_tone: read ? (read.stance_tone || 'info') : 'info',
+  });
+}
 async function openCard(ticker) {
+  const seq = ++_cardSeq;
   showTab('card');
   document.getElementById('c-title').innerHTML = `EVIDENCE CARD // ${esc(ticker)}`;
   document.getElementById('c-body').innerHTML = 'Loading evidence card…';
   try {
     const resp = await fetch('/desk/api/card/' + encodeURIComponent(ticker));
     const d = await resp.json();
+    if (seq !== _cardSeq) return;
+    _CARD_DATA = d;
+    const tk = String(d.ticker || ticker).toUpperCase();
     const dos = d.dossier || {};
     const prem = d.premortem || {};
     const risks = (prem.kill_switches || []).map(x => `<li class="warn">${esc(x)}</li>`).join('');
     const flags = (dos.risk_flags || []).map(f => `<span class="pill bad">${esc(f)}</span>`).join(' ');
+    const swatch = col => `<i style="display:inline-block;width:10px;height:2px;background:${col};vertical-align:middle;margin:0 4px 2px 6px"></i>`;
+    const tfBtns = ['1M', '3M', '6M', '1Y', 'MAX'].map(k =>
+      `<button type="button" class="btn${k === '1Y' ? ' active' : ''}" data-card-tf="${k}" aria-pressed="${k === '1Y' ? 'true' : 'false'}" onclick="setCardTimeframe('${k}')">${k}</button>`
+    ).join('');
     document.getElementById('c-body').innerHTML = `
       <div class="grid">
+        <div class="card c12">
+          <h3>
+            <span>Adjusted Daily Close <span class="muted">split- &amp; dividend-adjusted${swatch('var(--amber)')}Adj Close${swatch('var(--blue)')}SMA 50${swatch('var(--muted)')}SMA 200</span></span>
+            <span id="c-tf-bar" class="btn-pair" role="group" aria-label="Chart timeframe">${tfBtns}</span>
+          </h3>
+          <div id="c-px"></div>
+          <div id="c-chart-read"></div>
+          <p class="muted" style="font-size:11.5px;margin:6px 0 0">Closes from local OHLCV cache are split- and dividend-adjusted (do not compare directly against option strikes; no strikes are drawn). Averages stay blank until 50 or 200 sessions exist. Drag to pan · scroll to zoom.</p>
+        </div>
         <div class="card c6">
           <h3>Verdict &amp; Structure <button class="btn" onclick="document.getElementById('sb-tk').value='${esc(ticker)}';showTab('sandbox');runSandbox()">Open in Sandbox</button></h3>
           <p><span class="pill ${d.verdict_style === 'green' ? 'good' : d.verdict_style === 'red' ? 'bad' : 'warn'}">${esc(d.verdict)}</span>
@@ -2179,7 +3441,9 @@ async function openCard(ticker) {
           <ul>${risks || '<li class="good">No immediate deterministic red flags.</li>'}</ul>
         </div>
       </div>`;
+    setCardTimeframe('1Y');
   } catch (err) {
+    if (seq !== _cardSeq) return;
     document.getElementById('c-body').innerHTML = `<span class="bad">Failed to load card: ${esc(err)}</span>`;
   }
 }
@@ -2416,7 +3680,11 @@ function stageRadarOpp(idx) {
       ask: Number(ex.credit_mid || 0) + 0.05,
       max_risk_usd: Number(ex.max_risk_usd || 0),
       expiration: ex.expiration || '',
+      strike: ex.short_strike ?? null,
+      long_strike: ex.long_strike ?? null,
+      opt_type: String(o.playbook_label || '').toLowerCase().includes('call') ? 'call' : 'put',
       strikes_label: ex.short_strike != null ? `${ex.short_strike}/${ex.long_strike}` : '',
+      iv: ex.short_iv ?? ex.iv ?? ex.atm_iv ?? null,
     });
   } else {
     const px = Number(ex.spot || ex.price || ex.last || 0);
@@ -2449,7 +3717,11 @@ function stageLiveEtf(idx) {
     ask: Number(ex.credit_mid || 0) + 0.05,
     max_risk_usd: Number(ex.max_risk_usd || 0),
     expiration: ex.expiration || '',
+    strike: ex.short_strike ?? null,
+    long_strike: ex.long_strike ?? null,
+    opt_type: String(o.playbook_label || '').toLowerCase().includes('call') ? 'call' : 'put',
     strikes_label: `${ex.short_strike ?? ''}/${ex.long_strike ?? ''}`,
+    iv: ex.short_iv ?? ex.iv ?? ex.atm_iv ?? null,
   });
 }
 
@@ -2518,6 +3790,27 @@ async function loadAll(refresh = false) {
   if (tbHeat && ht.heat_cap_usd != null) {
     tbHeat.textContent = `HEAT $${Number(ht.total_heat_usd||0).toFixed(0)}/${Number(ht.heat_cap_usd||0).toFixed(0)} (${Number(ht.heat_pct||0).toFixed(1)}%)`;
     tbHeat.className = 'pill ' + (ht.status === 'OVER_CAP' ? 'bad' : ht.status === 'ELEVATED' ? 'warn' : 'good');
+  }
+  const sg = STATE.sleeve_guard || STATE.rebalance?.sleeve_guard || {};
+  const sgSt = String(sg.state || 'WAITING').toUpperCase();
+  const sgCls = sgSt === 'OK' ? 'good' : (sgSt === 'PAUSE' ? 'bad' : (sgSt === 'REVIEW' ? 'warn' : 'info'));
+  const sgTip = `VM_OUTLOOK_TOP3 guard: ${sgSt} (${sg.sessions || 0} sessions${sg.as_of ? ' as of ' + sg.as_of : ''}) · ${sg.rules || 'docs/CORE_SLEEVE_STOP_RULES.md'}`;
+  for (const gid of ['tb-guard', 't-guard']) {
+    const gel = document.getElementById(gid);
+    if (gel) {
+      gel.textContent = `SLEEVE: ${sgSt}`;
+      gel.className = 'pill ' + sgCls;
+      gel.title = sgTip;
+    }
+  }
+  const xr = STATE.cross_asset_regime || {};
+  const tbXr = document.getElementById('tb-xregime');
+  if (tbXr && xr.posture) {
+    const xp = String(xr.posture);
+    const xCls = xp === 'RISK_ON_QUIET' ? 'good' : (xp === 'EVENT_SHOCK_BACKWARDATION' || xp === 'MACRO_HEADWIND_DEFENSIVE' ? 'bad' : 'warn');
+    tbXr.textContent = 'POSTURE: ' + xp.replace(/_/g, ' ');
+    tbXr.className = 'pill ' + xCls;
+    tbXr.title = `${xr.headline || ''} · Options: ${(xr.options_playbook && xr.options_playbook.bias) || ''} · Click to open /decide Thesis Radar`;
   }
   const us = STATE.universe_stats || {};
   const tbUni = document.getElementById('tb-uni');
@@ -2635,6 +3928,8 @@ async function loadAll(refresh = false) {
   // [2] Sectors + RRG
   const rows = STATE.sector_board || [];
   document.getElementById('s-rrg').innerHTML = renderRRG(rows);
+  const rrgReadEl = document.getElementById('s-rrg-read');
+  if (rrgReadEl) rrgReadEl.innerHTML = STATE.rrg_read ? renderChartReadCard(STATE.rrg_read, { title: 'Sector Rotation Read', factorsOpen: false }) : '';
   const maxRs63 = Math.max(8, ...rows.map(r => Math.abs(Number(r.rs_63d_pct || 0))));
   document.querySelector('#s-board tbody').innerHTML = rows.map(r => {
     const rs63 = r.rs_63d_pct != null ? Number(r.rs_63d_pct) : null;
@@ -2710,8 +4005,19 @@ async function loadAll(refresh = false) {
       <div class="muted" style="font-size:11px">Target: $0 unforced rule-break drag</div>
     </div>`;
 
+  function _thesisMetaHtml(obj) {
+    const bits = [];
+    if (obj.setup_tag) bits.push(`<span class="pf-tag setup">${esc(obj.setup_tag)}</span>`);
+    if (obj.chart_read_stance) {
+      const iv = obj.chart_read_interval ? esc(obj.chart_read_interval) + ' · ' : '';
+      bits.push(`<span class="pf-tag stance">${iv}${esc(obj.chart_read_stance)}</span>`);
+    }
+    if (obj.thesis_note) bits.push(`<span class="pf-note">${esc(obj.thesis_note)}</span>`);
+    return bits.length ? `<div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px">${bits.join('')}</div>` : '';
+  }
+
   document.querySelector('#b-open-opts tbody').innerHTML = (ht.open_options || []).map(o => `<tr>
-    <td>#${o.entry_id}</td><td><b>${esc(o.ticker)}</b></td><td>${esc(o.strategy_name)}</td>
+    <td>#${o.entry_id}</td><td><b>${esc(o.ticker)}</b></td><td>${esc(o.strategy_name)}${_thesisMetaHtml(o)}</td>
     <td>${esc((o.expiration||'').slice(0,10))} (${o.dte!=null?o.dte+'d':'—'})</td>
     <td>${o.strike ?? '—'}${o.long_strike!=null ? ' / '+o.long_strike : ''}</td>
     <td class="num">$${Number(o.net_credit || o.entry_price || 0).toFixed(2)}</td>
@@ -2720,12 +4026,23 @@ async function loadAll(refresh = false) {
     <td class="${o.exit_alert?'bad':'muted'}">${esc(o.exit_alert || 'HOLD')}</td>
     <td><button class="btn" onclick="openCloseOptModal(${o.entry_id},'${esc(o.ticker)}','${esc(o.strategy_name)}',${Number(o.net_credit || o.entry_price || 0)})">Close</button></td></tr>`).join('') || '<tr><td colspan="10" class="muted">No open paper option positions in paper_trades.db.</td></tr>';
 
+  const ofEl = document.getElementById('b-opt-forensics');
+  if (ofEl) ofEl.innerHTML = renderOptionsForensicsHtml(STATE.options_forensics);
+  const ofMeta = document.getElementById('b-of-meta');
+  if (ofMeta && STATE.options_forensics) {
+    const of = STATE.options_forensics;
+    const rng = Array.isArray(of.chain_archive_range) ? ` · archive ${of.chain_archive_range[0]}..${of.chain_archive_range[1]}` : '';
+    ofMeta.textContent = `${of.reconstructed_count || 0}/${of.total_closed || 0} closed with archived paths${rng}`;
+  }
+
   const race = STATE.ghost_race || {};
   document.getElementById('b-race-meta').textContent = `${(race.dates||[])[0]||''} .. ${(race.dates||[]).slice(-1)[0]||''}`;
   document.getElementById('b-race-svg').innerHTML = renderGhostSVG(race);
+  const raceReadEl = document.getElementById('b-race-read');
+  if (raceReadEl) raceReadEl.innerHTML = STATE.ghost_race_read ? renderChartReadCard(STATE.ghost_race_read, { title: 'Portfolio Curve & Heat Read', factorsOpen: false }) : '';
   document.querySelector('#b-picks tbody').innerHTML = (STATE.book?.equity_picks || []).map(p => `<tr>
     <td>#${p.pick_id}</td><td>${esc((p.date||'').slice(0,10))}</td><td><b>${esc(p.ticker)}</b></td>
-    <td>${esc(p.playbook_id)}</td><td class="num">$${Number(p.entry_price||0).toFixed(2)}</td>
+    <td>${esc(p.playbook_id)}${_thesisMetaHtml(p)}</td><td class="num">$${Number(p.entry_price||0).toFixed(2)}</td>
     <td class="num">${p.current_price!=null?'$'+Number(p.current_price).toFixed(2):'—'}</td>
     <td class="num ${(p.unrealized_pct||0)>=0?'good':'bad'}">${p.unrealized_pct!=null?Number(p.unrealized_pct).toFixed(1)+'%':'—'}</td>
     <td>${p.status === 'OPEN'
@@ -2753,7 +4070,11 @@ async function loadAll(refresh = false) {
   }
 
   const reb = STATE.rebalance || {};
-  document.getElementById('b-rebal').innerHTML = `<div class="rebal-head"><div><b>${esc(reb.due_message||'')}</b><div class="muted" style="font-size:12px">Account $${Number(reb.account_usd||0).toLocaleString()} USD · ${esc(STATE.profile?.cash_etf||'SGOV')} reserve $${Number(reb.estimated_cash_after_usd||0).toLocaleString()}</div></div><button class="btn good-btn" onclick="applyRebalanceWeb()">Apply &amp; Save Rebalance</button></div>` +
+  const rebSg = reb.sleeve_guard || STATE.sleeve_guard || {};
+  const rebSgSt = String(rebSg.state || 'WAITING').toUpperCase();
+  const rebSgCls = rebSgSt === 'OK' ? 'good' : (rebSgSt === 'PAUSE' ? 'bad' : (rebSgSt === 'REVIEW' ? 'warn' : 'info'));
+  const rebSgNote = rebSgSt === 'PAUSE' ? ' · PAUSE: drawdown limit exceeded' : (rebSgSt === 'REVIEW' ? ' · REVIEW: no new capital until reviewed' : '');
+  document.getElementById('b-rebal').innerHTML = `<div class="rebal-head"><div><span class="pill ${rebSgCls}" style="margin-right:6px">SLEEVE: ${esc(rebSgSt)}</span><b>${esc(reb.due_message||'')}</b><div class="muted" style="font-size:12px">Account $${Number(reb.account_usd||0).toLocaleString()} USD · ${esc(STATE.profile?.cash_etf||'SGOV')} reserve $${Number(reb.estimated_cash_after_usd||0).toLocaleString()}${esc(rebSgNote)}</div></div><button class="btn good-btn" onclick="applyRebalanceWeb()">Apply &amp; Save Rebalance</button></div>` +
     `<div class="scroll"><table><thead><tr><th>Action</th><th>ETF</th><th class="num">Order Sh</th><th class="num">Delta $</th></tr></thead><tbody>` +
     (reb.orders||[]).map(o => `<tr><td class="${o.action==='BUY'?'good':o.action==='SELL'?'bad':'muted'}">${esc(o.action)}</td><td><b>${esc(o.ticker)}</b></td><td class="num">${o.delta_shares||0}</td><td class="num">$${Number(o.delta_usd||0).toFixed(0)}</td></tr>`).join('') + '</tbody></table></div>';
 
@@ -2783,6 +4104,314 @@ async function loadAll(refresh = false) {
   document.querySelector('#l-playbooks tbody').innerHTML = (STATE.playbooks || []).map(p => `<tr>
     <td><span class="pill ${p.evidence_tier==='VALIDATED'?'good':p.evidence_tier==='LEAD'?'info':'warn'}">${esc(p.evidence_tier)}</span></td>
     <td><b>${esc(p.id)}</b></td><td>${esc((p.accounts||[]).join(', '))}</td><td>${esc(p.horizon_label)}</td></tr>`).join('');
+  loadUnifiedPortfolio();
+  loadExecutionCoach();
+  loadMissionControl(false);
+}
+
+function renderMissionControl(mc) {
+  const box = document.getElementById('l-mission-control');
+  if (!box) return;
+  if (!mc || !mc.summary || !Array.isArray(mc.studies)) {
+    box.innerHTML = '<p class="muted">Locked-study mission control unavailable.</p>';
+    return;
+  }
+  const sm = mc.summary;
+  const meta = document.getElementById('l-mc-meta');
+  if (meta) {
+    meta.textContent = `${sm.total_locked || 0} locked · ${sm.dry_run_verified_count || 0}/${sm.total_locked || 0} read scripts verified · ${mc.asof_utc || ''}`;
+  }
+  const nxtDays = sm.next_unlock_days != null ? `${sm.next_unlock_days}d` : '—';
+  const kpis = `<div class="pf-kpis">
+    <div class="pf-kpi"><span>Locked Studies</span><b>${sm.total_locked || 0}</b><small>${sm.healthy_count || 0} capture healthy · ${sm.waiting_count || 0} waiting</small></div>
+    <div class="pf-kpi"><span>Next Unlock</span><b class="warn">${esc(sm.next_unlock_date || '—')} (${esc(nxtDays)})</b><small>${esc(sm.next_unlock_label || '')}</small></div>
+    <div class="pf-kpi"><span>&gt;24h Gap Alerts</span><b class="${(sm.gap_alert_count || 0) > 0 ? 'bad' : 'good'}">${sm.gap_alert_count || 0}</b><small>${sm.missing_count || 0} missing archive(s)</small></div>
+    <div class="pf-kpi"><span>Read Scripts Dry-Run</span><b class="${sm.dry_run_verified_count === sm.total_locked ? 'good' : 'warn'}">${sm.dry_run_verified_count || 0} / ${sm.total_locked || 0}</b><small>Import &amp; signature verified (zero outcomes read)</small></div>
+  </div>`;
+
+  const guard = `<div class="mc-guard"><b>LOCKED-STUDY GUARDRAIL:</b> ${esc(mc.guardrail_notice || '')}</div>`;
+  const alerts = Array.isArray(mc.gap_alerts) ? mc.gap_alerts : [];
+  const alertHtml = alerts.length
+    ? `<div class="mc-alerts">${alerts.map(a => `<div class="mc-alert-item ${a.health === 'MISSING' ? '' : 'warn'}">
+        <span class="pill ${a.health === 'MISSING' ? 'bad' : 'warn'}">${esc(a.health || 'GAP_ALERT')}</span>
+        <b>${esc(a.label || a.id)}</b>
+        <span class="muted mono">${esc(a.read_date || 'sample')} ${a.days_remaining != null ? '(' + a.days_remaining + 'd)' : ''}</span>
+        <span>${esc(a.reason || '')}</span>
+        <code class="muted" style="margin-left:auto;font-size:11px">${esc(a.archive_path || '')}</code>
+      </div>`).join('')}</div>`
+    : '<p class="good" style="font-size:12px;margin:0 0 8px">All daily locked-study capture feeds are within their 24h freshness window.</p>';
+
+  const rows = mc.studies.map(s => {
+    const hCls = s.health === 'OK' ? 'good' : (s.health === 'MISSING' ? 'bad' : (s.health === 'GAP_ALERT' ? 'warn' : 'info'));
+    const rs = s.read_script || {};
+    const dryPill = rs.dry_run_ok
+      ? `<span class="pill good" title="${esc(rs.module + '.' + rs.signature)}">DRY-RUN OK</span>`
+      : `<span class="pill bad" title="${esc(rs.error || 'Verify failed')}">DRY-RUN ERR</span>`;
+    const ageTxt = s.age_hours != null ? (s.age_hours >= 48 ? (s.age_hours / 24).toFixed(1) + 'd ago' : Math.round(s.age_hours) + 'h ago') : '—';
+    const dRem = s.days_remaining != null ? `<span class="muted mono">(${s.days_remaining}d)</span>` : '';
+    return `<tr>
+      <td class="mono" style="white-space:nowrap"><b>${esc(s.read_date || '20 fills')}</b> ${dRem}</td>
+      <td><b>${esc(s.label || s.id)}</b><div class="muted" style="font-size:11px">${esc(s.target_note || '')}</div></td>
+      <td class="num mono">${Number(s.row_count || 0).toLocaleString()}<div class="muted" style="font-size:10.5px">${esc(s.archive_path || '')}</div></td>
+      <td style="white-space:nowrap">${esc(s.last_capture_utc || '—')}<div class="muted" style="font-size:10.5px">${esc(ageTxt)}</div></td>
+      <td><span class="pill ${hCls}">${esc(s.health || '')}</span><div class="muted" style="font-size:10.5px">${esc(s.gap_reason || '')}</div></td>
+      <td>${dryPill}<div class="muted mono" style="font-size:10.5px">${esc(rs.command || '')}</div></td>
+    </tr>`;
+  }).join('');
+
+  box.innerHTML = guard + kpis + alertHtml +
+    `<div class="scroll"><table><thead><tr><th>Unlock Date</th><th>Locked Study</th><th class="num">Captured Rows</th><th>Last Capture</th><th>Capture Health</th><th>Read Script Dry-Run</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+async function loadMissionControl(force) {
+  try {
+    const mc = await apiFetch('/desk/api/mission-control?verify=1');
+    renderMissionControl(mc);
+    if (force) setToast('Re-verified all locked study capture counts & read scripts (zero outcomes read)', 'good');
+  } catch (err) {
+    const box = document.getElementById('l-mission-control');
+    if (box) box.innerHTML = `<p class="muted">Mission control unavailable (${esc(err?.message || err)}).</p>`;
+  }
+}
+
+function renderTicketCooldownBanner(tk) {
+  const el = document.getElementById('tm-cooldown-banner');
+  if (!el) return;
+  const tg = tk && tk.tilt_guard ? tk.tilt_guard : null;
+  if (!tg || !tg.triggered) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const hi = tg.severity === 'high_tilt';
+  const rTxt = (tg.reasons || []).map(r => esc(r)).join(' ');
+  el.style.display = 'block';
+  el.className = 'tilt-banner' + (hi ? ' high' : '');
+  el.innerHTML = `<div class="ec-banner-head"><span>SOFT COOLDOWN GUARD (${hi ? 'HIGH TILT' : 'SOFT COOLDOWN'})</span><span class="pill ${hi ? 'bad' : 'warn'}">${tg.consecutive_losses || 0} loss streak · ${Number(tg.daily_loss_util_pct || 0).toFixed(0)}% daily cap</span></div>` +
+    `<div>${rTxt}</div>` +
+    `<div class="muted" style="font-size:11.5px;margin-top:3px">${esc(tg.prompt || '')}</div>` +
+    `<label class="tilt-ack"><input type="checkbox" id="tm-tilt-ack"/> I paused and confirm this trade still passes my written rules (optional soft check)</label>`;
+}
+
+function renderTicketH4Banner(tk) {
+  const el = document.getElementById('tm-h4-banner');
+  if (!el) return;
+  const ec = tk && tk.execution_coach ? tk.execution_coach : null;
+  const h4 = ec && ec.h4_timing ? ec.h4_timing : null;
+  const okA = ec && ec.options_k ? ec.options_k : null;
+  if (!h4 || (tk && tk.asset_type === 'stock')) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const sev = 'sev-' + String(h4.severity || 'info').replace(/[^a-z]/g, '');
+  const kLine = okA && okA.median_realized_k != null
+    ? `Your realized median k: <b>${Number(okA.median_realized_k).toFixed(2)}</b> vs ${Number(okA.hurdle_k || 0.35).toFixed(2)} O1 hurdle (${okA.n_filled || 0}/${okA.n_attempts || 0} filled)`
+    : `O1 hurdle: work limits inside k <= ${Number((okA && okA.hurdle_k) || 0.35).toFixed(2)} (${(okA && okA.n_filled) || 0} fills logged)`;
+  el.style.display = 'block';
+  el.className = 'ec-banner ' + sev;
+  el.innerHTML = `<div class="ec-banner-head"><span>${esc(h4.headline || '')}</span><span class="pill ${h4.severity==='danger'?'bad':h4.severity==='warn'?'warn':h4.severity==='optimal'?'good':'info'}">${esc(h4.et_time || '')}</span></div>` +
+    `<div>${esc(h4.detail || '')}</div>` +
+    `<div class="ec-banner-meta"><span>Spread regime: <b>${esc(h4.spread_hint || '')}</b></span><span>Optimal: <b>${esc(h4.next_optimal_window || '')}</b></span><span>${kLine}</span></div>`;
+}
+
+function renderDeskExecutionCoach(ec) {
+  const box = document.getElementById('b-exec-coach');
+  if (!box) return;
+  if (!ec || !ec.h4_timing || !ec.options_k) {
+    box.innerHTML = '<p class="muted">Execution coach unavailable.</p>';
+    return;
+  }
+  const h4 = ec.h4_timing;
+  const okA = ec.options_k;
+  const cm = ec.crypto_maker || {};
+  const meta = document.getElementById('b-ec-meta');
+  if (meta) meta.textContent = `${h4.et_time || ''} · ${okA.n_attempts || 0} option fill attempts logged`;
+  const sev = 'sev-' + String(h4.severity || 'info').replace(/[^a-z]/g, '');
+  const medK = okA.median_realized_k != null ? Number(okA.median_realized_k).toFixed(2) : '—';
+  const meanK = okA.mean_realized_k != null ? Number(okA.mean_realized_k).toFixed(2) : '—';
+  const fr = okA.fill_rate != null ? Math.round(okA.fill_rate * 100) + '%' : '—';
+  const inH = okA.pct_within_hurdle != null ? Math.round(okA.pct_within_hurdle * 100) + '%' : '—';
+  const kCls = okA.status === 'BEAT_HURDLE' ? 'good' : okA.status === 'OVER_HURDLE' ? 'bad' : okA.status === 'AT_HURDLE' ? 'warn' : '';
+  const winRows = (okA.by_window_et || []).map(w => `<tr><td>${esc(w.window)}</td><td class="num">${w.filled}/${w.attempts}</td><td class="num">${w.fill_rate!=null?Math.round(w.fill_rate*100)+'%':'—'}</td><td class="num ${w.median_k!=null?(w.median_k<=0.35?'good':'bad'):''}">${w.median_k!=null?Number(w.median_k).toFixed(2):'—'}</td></tr>`).join('');
+  const winTbl = winRows ? `<div class="scroll" style="margin-top:8px"><table><thead><tr><th>ET Execution Window</th><th class="num">Filled / Att</th><th class="num">Fill%</th><th class="num">Median k</th></tr></thead><tbody>${winRows}</tbody></table></div>` : '';
+  const crFr = cm.maker_fill_rate != null ? Math.round(cm.maker_fill_rate * 100) + '%' : '—';
+  box.innerHTML = `<div class="ec-banner ${sev}">
+      <div class="ec-banner-head"><span>${esc(h4.headline || '')}</span><span class="pill ${h4.severity==='danger'?'bad':h4.severity==='warn'?'warn':h4.severity==='optimal'?'good':'info'}">${esc(h4.spread_hint || '')}</span></div>
+      <div>${esc(h4.detail || '')}</div>
+    </div>
+    <div class="pf-kpis">
+      <div class="pf-kpi"><span>Realized Median k</span><b class="${kCls}">${medK}</b><small>Mean ${meanK} vs ${Number(okA.hurdle_k || 0.35).toFixed(2)} O1 hurdle</small></div>
+      <div class="pf-kpi"><span>Options Limit Fill Rate</span><b>${fr}</b><small>${okA.n_filled || 0} filled / ${okA.n_attempts || 0} attempts</small></div>
+      <div class="pf-kpi"><span>Within k &lt;= 0.35</span><b class="${kCls}">${inH}</b><small>${esc(okA.status || 'COLLECTING')}</small></div>
+      <div class="pf-kpi"><span>Crypto Maker ALO Fill%</span><b>${crFr}</b><small>${cm.maker_orders_filled || 0} filled · ${cm.maker_orders_missed || 0} missed · saved $${Number(cm.estimated_fee_saved_usd || 0).toFixed(2)}</small></div>
+    </div>
+    <p class="muted" style="font-size:12px;margin:4px 0">${esc(okA.coaching_note || '')}</p>
+    ${winTbl}`;
+}
+
+async function loadExecutionCoach() {
+  try {
+    const ec = await apiFetch('/desk/api/execution-coach');
+    renderDeskExecutionCoach(ec);
+  } catch (err) {
+    const box = document.getElementById('b-exec-coach');
+    if (box) box.innerHTML = `<p class="muted">Execution coach unavailable (${esc(err?.message || err)}).</p>`;
+  }
+}
+
+let UNIFIED_PORTFOLIO = null;
+function scrollToUnifiedPortfolio() {
+  setTimeout(() => {
+    const el = document.getElementById('b-unified-card');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 40);
+}
+function renderDeskUnifiedPortfolio(u) {
+  UNIFIED_PORTFOLIO = u;
+  const hBadge = document.getElementById('h-xheat');
+  if (hBadge && typeof paintUnifiedHeatBadge === 'function') paintUnifiedHeatBadge(hBadge, u);
+  const tbBadge = document.getElementById('tb-xheat');
+  if (tbBadge && u && u.heat) {
+    const st = String(u.heat.status || 'COOL').toUpperCase();
+    tbBadge.textContent = u.heat.badge_text || 'X-HEAT —';
+    tbBadge.className = 'pill ' + (st === 'HOT' ? 'bad' : st === 'ELEVATED' ? 'warn' : st === 'NORMAL' ? 'info' : 'good');
+    tbBadge.title = hBadge ? hBadge.title : '';
+  }
+  const meta = document.getElementById('b-unified-meta');
+  if (meta && u && u.asof) {
+    meta.textContent = `${u.total_positions || 0} open across desks · as of ${u.asof}`;
+  }
+  const box = document.getElementById('b-unified');
+  if (box && typeof renderUnifiedPortfolioHtml === 'function') {
+    box.innerHTML = renderUnifiedPortfolioHtml(u);
+  }
+}
+async function loadUnifiedPortfolio() {
+  try {
+    const u = await apiFetch('/desk/api/unified-portfolio');
+    renderDeskUnifiedPortfolio(u);
+  } catch (err) {
+    const box = document.getElementById('b-unified');
+    if (box) box.innerHTML = `<p class="muted">Unified cross-desk portfolio unavailable (${esc(err?.message || err)}).</p>`;
+  }
+}
+
+// ── Options Path Forensics Renderer (Tab 4 Book) ──
+function _fmtSignedUsd(v) {
+  if (v == null || !isFinite(Number(v))) return '—';
+  const n = Number(v);
+  return (n >= 0 ? '+$' : '-$') + Math.abs(Math.round(n)).toLocaleString();
+}
+function renderOptionsGreeksSvg(sum) {
+  if (!sum || !(sum.greeks_count > 0)) {
+    return '<p class="muted" style="font-size:12px;margin:4px 0">Step-by-step Δ / Θ / Vega P&amp;L split requires at least 2 archived quote days per closed trade.</p>';
+  }
+  const items = [
+    { label: 'Delta', val: Number(sum.total_delta_usd || 0) },
+    { label: 'Gamma', val: Number(sum.total_gamma_usd || 0) },
+    { label: 'Theta', val: Number(sum.total_theta_usd || 0) },
+    { label: 'Vega', val: Number(sum.total_vega_usd || 0) },
+    { label: 'Resid', val: Number(sum.total_residual_usd || 0) },
+  ];
+  const maxAbs = Math.max(10, ...items.map(x => Math.abs(x.val)));
+  const W = 360, rowH = 28, H = items.length * rowH + 16, xMid = 195, halfW = 100;
+  let g = `<line x1="${xMid}" x2="${xMid}" y1="6" y2="${H - 8}" stroke="var(--line-strong)"/>`;
+  items.forEach((it, idx) => {
+    const cy = 18 + idx * rowH;
+    const bw = Math.max(2, (Math.abs(it.val) / maxAbs) * halfW);
+    const bx = it.val >= 0 ? xMid : xMid - bw;
+    const col = it.label === 'Resid' ? 'var(--muted)' : (it.val >= 0 ? 'var(--good)' : 'var(--bad)');
+    g += `<text x="6" y="${cy + 3.5}" style="fill:var(--ink);font-weight:600">${it.label}</text>`;
+    g += `<rect x="${bx.toFixed(1)}" y="${cy - 7}" width="${bw.toFixed(1)}" height="14" rx="2" fill="${col}" fill-opacity=".85"/>`;
+    g += `<text x="${W - 4}" y="${cy + 3.5}" text-anchor="end" style="fill:${col};font-weight:700">${_fmtSignedUsd(it.val)}</text>`;
+  });
+  return `<svg class="pf-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Approximate Greek P&amp;L attribution">${g}</svg>
+    <p class="muted" style="font-size:11px;margin:4px 0 0">Approximate Taylor decomposition across ${sum.greeks_count} reconstructed closed trade(s); Residual = higher-order / spread / unobserved gaps.</p>`;
+}
+function renderOptionsMaeMfeSvg(trades) {
+  const pts = (trades || []).filter(t => t.path_available && t.mae_usd != null && t.mfe_usd != null);
+  if (!pts.length) {
+    return '<p class="muted" style="font-size:12px;margin:4px 0">MAE vs MFE plot starts once closed paper options overlap archived chain snapshots.</p>';
+  }
+  const maxMae = Math.max(50, ...pts.map(t => Math.abs(Number(t.mae_usd)))) * 1.1;
+  const maxMfe = Math.max(50, ...pts.map(t => Math.max(0, Number(t.mfe_usd)))) * 1.1;
+  const W = 360, H = 170, m = { l: 48, r: 16, t: 12, b: 26 };
+  const X = v => m.l + (Math.max(0, v) / maxMae) * (W - m.l - m.r);
+  const Y = v => H - m.b - (Math.max(0, v) / maxMfe) * (H - m.t - m.b);
+  let g = '';
+  for (let i = 0; i <= 3; i++) {
+    const yv = maxMfe * i / 3, xv = maxMae * i / 3;
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(yv).toFixed(1)}" y2="${Y(yv).toFixed(1)}" stroke="var(--line)" stroke-opacity=".4"/>`;
+    g += `<text x="${m.l - 6}" y="${(Y(yv) + 3.5).toFixed(1)}" text-anchor="end">+$${Math.round(yv)}</text>`;
+    g += `<text x="${X(xv).toFixed(1)}" y="${H - 8}" text-anchor="middle">-$${Math.round(xv)}</text>`;
+  }
+  const diag = Math.min(maxMae, maxMfe);
+  g += `<line x1="${X(0).toFixed(1)}" y1="${Y(0).toFixed(1)}" x2="${X(diag).toFixed(1)}" y2="${Y(diag).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-opacity=".5"/>`;
+  pts.forEach(t => {
+    const ax = Math.abs(Number(t.mae_usd)), ay = Math.max(0, Number(t.mfe_usd));
+    const col = Number(t.realized_pnl_usd || 0) >= 0 ? 'var(--good)' : 'var(--bad)';
+    const title = `#${t.entry_id} ${t.ticker} ${t.strategy_name}: Realized ${_fmtSignedUsd(t.realized_pnl_usd)} · MAE ${_fmtSignedUsd(t.mae_usd)} · MFE ${_fmtSignedUsd(t.mfe_usd)}`;
+    g += `<circle cx="${X(ax).toFixed(1)}" cy="${Y(ay).toFixed(1)}" r="4.5" fill="${col}" fill-opacity=".85" stroke="var(--surface)" stroke-width="1.3"><title>${esc(title)}</title></circle>`;
+  });
+  return `<svg class="pf-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Options MAE vs MFE scatter">${g}</svg>
+    <p class="muted" style="font-size:11px;margin:4px 0 0">|MAE| drawdown ($) vs MFE peak ($) across ${pts.length} reconstructed trade(s).</p>`;
+}
+function renderOptionsForensicsHtml(of) {
+  if (!of || !(of.total_closed > 0)) {
+    return '<p class="muted">No closed paper option trades in <code>paper_trades.db</code> yet. Close an open paper option to see MAE/MFE, 50%-TP/21-DTE counterfactual, and Δ/Θ/Vega attribution.</p>';
+  }
+  const sum = of.summary || {};
+  const trades = Array.isArray(of.trades) ? of.trades : [];
+  const cfTr = sum.cf_triggers || {};
+  const rng = Array.isArray(of.chain_archive_range) ? `${of.chain_archive_range[0]} .. ${of.chain_archive_range[1]}` : 'none';
+  const covNote = of.missing_quotes_count > 0
+    ? `<p class="muted" style="font-size:11.5px;margin:0 0 10px"><b>Quote coverage:</b> ${of.reconstructed_count} of ${of.total_closed} closed trades overlap archived chains (${esc(rng)}). Missing dates are never fabricated or interpolated.</p>`
+    : '';
+  const kpis = `<div class="pf-kpis">
+    <div class="pf-kpi"><span>Closed Options</span><b>${of.total_closed}</b><small>${of.reconstructed_count || 0} with archived paths</small></div>
+    <div class="pf-kpi"><span>Realized P&amp;L</span><b class="${Number(sum.realized_pnl_usd||0)>=0?'good':'bad'}">${_fmtSignedUsd(sum.realized_pnl_usd)}</b><small>ledger closed total</small></div>
+    <div class="pf-kpi"><span>Median MFE / MAE</span><b><span class="good">${_fmtSignedUsd(sum.median_mfe_usd)}</span> / <span class="bad">${_fmtSignedUsd(sum.median_mae_usd)}</span></b><small>giveback ${sum.giveback_total_usd!=null?'$'+Math.round(sum.giveback_total_usd).toLocaleString():'—'}</small></div>
+    <div class="pf-kpi"><span>Median Edge Eff</span><b>${sum.median_edge_efficiency!=null?Math.round(Number(sum.median_edge_efficiency)*100)+'%':'—'}</b><small>realized / peak MFE</small></div>
+    <div class="pf-kpi"><span>50%TP / 21DTE CF Δ</span><b class="${Number(sum.cf_delta_total_usd||0)>=0?'good':'bad'}">${_fmtSignedUsd(sum.cf_delta_total_usd)}</b><small>${sum.cf_count||0} trades (${cfTr['50% TP']||0} TP · ${cfTr['21 DTE']||0} 21d)</small></div>
+    <div class="pf-kpi"><span>Greek Split (Δ/Θ/V)</span><b>${sum.greeks_count>0?`${_fmtSignedUsd(sum.total_delta_usd)} / ${_fmtSignedUsd(sum.total_theta_usd)} / ${_fmtSignedUsd(sum.total_vega_usd)}`:'—'}</b><small>${sum.greeks_count||0} attributed trades</small></div>
+  </div>`;
+  const charts = `<div class="pf-charts">
+    <div class="pf-chart-box"><h3><span>Approximate Δ / Γ / Θ / Vega Split</span><span class="muted" style="font-size:11px">USD</span></h3>${renderOptionsGreeksSvg(sum)}</div>
+    <div class="pf-chart-box"><h3><span>Closed Trade MAE vs MFE</span><span class="muted" style="font-size:11px">drawdown vs peak</span></h3>${renderOptionsMaeMfeSvg(trades)}</div>
+  </div>`;
+  const rowsHtml = trades.slice(0, 40).map(t => {
+    const cf = t.counterfactual || {};
+    const gk = t.greeks_pnl || {};
+    const cfTxt = cf.available
+      ? `<span class="pill ${Number(cf.delta_vs_actual_usd||0)>0?'warn':'good'}">${esc(cf.trigger || '')}</span> <span class="${Number(cf.delta_vs_actual_usd||0)>=0?'good':'bad'}">${_fmtSignedUsd(cf.delta_vs_actual_usd)}</span>`
+      : '<span class="muted">—</span>';
+    const gkTxt = gk.available
+      ? `<span class="mono" style="font-size:11px">Δ${_fmtSignedUsd(gk.delta_usd)} · Θ${_fmtSignedUsd(gk.theta_usd)} · V${_fmtSignedUsd(gk.vega_usd)}</span>`
+      : '<span class="muted">—</span>';
+    const pathVals = Array.isArray(t.path_points) ? t.path_points.map(p => Number(p.pnl_usd)) : [];
+    const spark = pathVals.length >= 2 && typeof sparkSvg === 'function' ? sparkSvg(pathVals, { w: 72, h: 20 }) : '';
+    const metaBits = [];
+    if (t.setup_tag) metaBits.push(`<span class="pf-tag setup">${esc(t.setup_tag)}</span>`);
+    if (t.chart_read_stance) metaBits.push(`<span class="pf-tag stance">${esc(t.chart_read_stance)}</span>`);
+    if (t.thesis_note) metaBits.push(`<span class="pf-note">${esc(t.thesis_note)}</span>`);
+    const pathCell = t.path_available
+      ? `${spark} <span class="muted" style="font-size:10.5px">${t.quote_days}d</span>${metaBits.length ? ' ' + metaBits.join(' ') : ''}`
+      : `<span class="muted" style="font-size:11px">${esc(t.note || 'No archived quotes')}</span>${metaBits.length ? ' ' + metaBits.join(' ') : ''}`;
+    return `<tr>
+      <td>#${t.entry_id}</td>
+      <td><b>${esc(t.ticker)}</b> ${esc(t.strategy_name)}<br/><span class="muted" style="font-size:10.5px">${esc(t.strikes_label)}</span></td>
+      <td>${esc(t.entry_date)} → ${esc(t.exit_date)}<br/><span class="muted" style="font-size:10.5px">exp ${esc(t.expiration)}</span></td>
+      <td class="num ${Number(t.realized_pnl_usd||0)>=0?'good':'bad'}"><b>${_fmtSignedUsd(t.realized_pnl_usd)}</b></td>
+      <td class="num">${t.path_available ? `<span class="bad">${_fmtSignedUsd(t.mae_usd)}</span> / <span class="good">${_fmtSignedUsd(t.mfe_usd)}</span>` : '<span class="muted">—</span>'}</td>
+      <td class="num">${t.edge_efficiency!=null?Math.round(Number(t.edge_efficiency)*100)+'%':'—'}</td>
+      <td>${cfTxt}</td>
+      <td>${gkTxt}</td>
+      <td>${pathCell}</td>
+    </tr>`;
+  }).join('');
+  return `${covNote}${kpis}${charts}
+    <div class="scroll"><table id="b-opt-forensics-tbl"><thead><tr><th>ID</th><th>Trade</th><th>Window</th><th class="num">Realized</th><th class="num">MAE / MFE</th><th class="num">Eff</th><th>50%TP / 21DTE CF</th><th>Δ / Θ / Vega</th><th>Path &amp; Thesis</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
 }
 
 // ── Unified Trade Staging Modal & Real Fill Logger ──
@@ -2795,18 +4424,63 @@ async function openStageTicket(payload, focusFill = false) {
     const d = await resp.json();
     if (!d.ok || !d.ticket) { setToast('Stage error: ' + (d.error || '')); return; }
     const tk = d.ticket;
+    LAST_STAGED_OBJ = { ticket: tk, request: payload };
     document.getElementById('tm-title').textContent = `Stage Ticket // ${tk.ticker} ${tk.strategy} (${tk.tfsa_legal ? 'TFSA OK' : 'TAXABLE ONLY'})`;
+    renderTicketH4Banner(tk);
+    renderTicketCooldownBanner(tk);
     document.getElementById('tm-gates').innerHTML = (tk.gates || []).map(g => {
       const cls = g.level === 'GREEN' ? 'good' : (g.level === 'RED' ? 'bad' : 'warn');
       return `<div class="gate-row"><span class="pill ${cls}">${esc(g.code)}</span><span>${esc(g.msg)}</span></div>`;
     }).join('');
     const sz = tk.sizing || {};
     document.getElementById('tm-sizing').innerHTML =
-      `<b>Auto-Size (${esc(tk.heat_status || 'OK')}):</b> <span class="${sz.fits_cap?'good':'bad'}">${esc(sz.note || '')}</span>`;
+      `<b>Auto-Size (${esc(tk.heat_status || 'OK')}):</b> <span class="${sz.fits_cap?'good':'bad'}">${esc(sz.note || '')}</span>` +
+      (tk.market_vs_model != null ? ` · <span class="${tk.market_vs_model < 1.15 ? 'warn' : 'good'}">IV/GARCH ${Number(tk.market_vs_model).toFixed(2)}x</span>` : '');
+    const tl = tk.thesis_lock || {};
+    const thEl = document.getElementById('tm-thesis');
+    if (thEl) thEl.value = tl.thesis_note || '';
+    const suEl = document.getElementById('tm-setup');
+    if (suEl) suEl.value = tl.setup_tag || '';
+    const crBadge = document.getElementById('tm-cr-badge');
+    if (crBadge) {
+      if (tl.chart_read_stance) {
+        const tCls = String(tl.chart_read_tone || 'info').replace(/[^a-z]/g, '') || 'info';
+        const ivP = tl.chart_read_interval ? `${esc(tl.chart_read_interval)} · ` : '';
+        crBadge.innerHTML = `<span class="cr-stance tone-${tCls}" title="Auto-attached Chart Read stance">${ivP}${esc(tl.chart_read_stance)}</span>`;
+      } else {
+        crBadge.innerHTML = '<span class="muted">No cached Chart Read</span>';
+      }
+    }
+    const logBtn = document.getElementById('tm-log-paper-btn');
+    if (logBtn) {
+      const canOptLog = tk.asset_type === 'option' && tk.strike != null && tk.expiration;
+      const canStockLog = tk.asset_type === 'stock' && (Number(tk.spot || tk.mid || 0) > 0);
+      logBtn.style.display = (canOptLog || canStockLog) ? '' : 'none';
+      logBtn.textContent = tk.asset_type === 'stock' ? '+ Log Stock Pick' : '+ Paper Log Option';
+    }
+    const bi = tk.book_impact || null;
+    const biEl = document.getElementById('tm-book-impact');
+    if (biEl) {
+      if (bi && bi.available) {
+        const dUsd = Number(bi.marginal_bad_week_usd || 0);
+        const dCls = bi.hedging ? 'good' : (dUsd > 0 ? 'warn' : '');
+        const strPart = bi.after_stress_usd != null ? ` · Stressed -$${Number(bi.before_stress_usd||0).toFixed(0)} → -$${Number(bi.after_stress_usd).toFixed(0)}` : '';
+        const crTag = (bi.cross_asset_crypto || []).length ? ` [Equity+${bi.cross_asset_crypto.join('/')}]` : '';
+        biEl.style.display = 'block';
+        biEl.innerHTML = `<b>Whole-Book 1-in-20 Bad Week${esc(crTag)} <span class="pill info">DESCRIPTIVE</span>:</b> ` +
+          `-$${Number(bi.before_bad_week_usd||0).toFixed(0)} (${(Number(bi.before_bad_week_pct||0)*100).toFixed(1)}%) → ` +
+          `<b>-$${Number(bi.after_bad_week_usd||0).toFixed(0)} (${(Number(bi.after_bad_week_pct||0)*100).toFixed(1)}%)</b> ` +
+          `<span class="${dCls}">(${dUsd>=0?'+':''}$${dUsd.toFixed(0)} marginal)</span>${esc(strPart)}`;
+      } else {
+        biEl.style.display = 'none';
+      }
+    }
     const lad = tk.ladder || {};
     LAST_STAGED_TICKET = `${tk.broker_ticket}\n${lad.step1_label || ''}\n${lad.step2_label || ''}\n${lad.abort_label || ''}`;
     document.getElementById('tm-ladder').textContent = LAST_STAGED_TICKET;
-    document.getElementById('tm-o1').textContent = tk.o1_fill_meter || '';
+    renderModalO1Readout(tk.o1_verdict, tk.o1_fill_meter);
+    const stEl = document.getElementById('tm-o1-status');
+    if (stEl) stEl.textContent = '';
 
     // Pre-fill Real Fill Logger inputs cleanly
     document.getElementById('lf-broker').value = tk.tfsa_legal ? 'wealthsimple' : 'ibkr';
@@ -2826,6 +4500,50 @@ async function openStageTicket(payload, focusFill = false) {
     setToast(`Staged ${tk.ticker}`);
   } catch (err) {
     setToast('Stage ticket error: ' + err);
+  }
+}
+
+function currentStagedThesisMeta() {
+  const tl = (LAST_STAGED_OBJ && LAST_STAGED_OBJ.ticket && LAST_STAGED_OBJ.ticket.thesis_lock) || {};
+  return {
+    thesis_note: (document.getElementById('tm-thesis')?.value || '').trim(),
+    setup_tag: (document.getElementById('tm-setup')?.value || '').trim(),
+    chart_read_stance: tl.chart_read_stance || '',
+    chart_read_interval: tl.chart_read_interval || '',
+  };
+}
+
+async function logStagedWithThesis() {
+  if (!LAST_STAGED_OBJ || !LAST_STAGED_OBJ.ticket) return;
+  const tk = LAST_STAGED_OBJ.ticket;
+  const meta = currentStagedThesisMeta();
+  if (tk.asset_type === 'stock') {
+    const px = Number(tk.spot || tk.mid || 0);
+    const sh = Math.max(0.01, Number((tk.sizing || {}).qty || 1));
+    const stopPx = (tk.sizing || {}).stop_price ?? null;
+    const pb = String(tk.strategy || '').toLowerCase().includes('pullback') ? 'equity_pullback' : 'discretionary';
+    const resp = await fetch('/desk/api/log-pick', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ ticker: tk.ticker, price: px, shares: sh, stop_price: stopPx, playbook_id: pb, ...meta }),
+    });
+    const d = await resp.json();
+    setToast(d.ok ? `Logged stock pick #${d.pick_id} (${tk.ticker}) with thesis` : ('Pick log err: ' + (d.error || '')), d.ok ? 'good' : 'bad');
+    if (d.ok) { hideTicketModal(); await loadAll(false); }
+  } else {
+    if (tk.strike == null || !tk.expiration) { setToast('Missing strike/expiration for paper log', 'warn'); return; }
+    const qty = Math.max(1, Number((tk.sizing || {}).qty || 1));
+    const resp = await fetch('/desk/api/options/paper-log', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        ticker: tk.ticker, strategy_name: tk.strategy, expiration: tk.expiration,
+        strike: tk.strike, long_strike: tk.long_strike ?? null, opt_type: tk.opt_type || 'put',
+        entry_price: tk.mid, quantity: qty, max_loss_usd: (tk.sizing || {}).risk_per_contract_usd ?? null,
+        entry_iv: tk.entry_iv ?? null, entry_delta: tk.entry_delta ?? null, ...meta,
+      }),
+    });
+    const d = await resp.json();
+    setToast(d.ok ? `Paper-logged ${tk.ticker} ${tk.strategy} with thesis` : ('Paper log err: ' + (d.error || '')), d.ok ? 'good' : 'bad');
+    if (d.ok) { hideTicketModal(); await loadAll(false); }
   }
 }
 
@@ -2857,6 +4575,57 @@ function updateLiveFillK() {
   badge.textContent = `k = ${k.toFixed(2)} (${k <= 0.35 ? 'PASS <=0.35' : 'OVER 0.35'})`;
   badge.className = 'pill ' + (k <= 0.35 ? 'good' : 'bad');
 }
+function renderModalO1Readout(o1, fallbackLine) {
+  const el = document.getElementById('tm-o1');
+  if (!el) return;
+  if (o1 && typeof o1 === 'object' && o1.needed != null) {
+    const att = Number(o1.attempts || 0), fil = Number(o1.filled || 0), need = Number(o1.needed || 20);
+    const rate = o1.fill_rate != null ? `${Math.round(Number(o1.fill_rate) * 100)}%` : '—';
+    const medK = o1.median_k != null ? Number(o1.median_k).toFixed(2) : '—';
+    const tgt = o1.target_k != null ? Number(o1.target_k).toFixed(2) : '0.35';
+    el.textContent = `O1 Fills: ${att} att · ${fil}/${need} filled (${rate}) · med k ${medK} vs ${tgt} · ${o1.verdict || 'COLLECTING'}`;
+  } else {
+    el.textContent = fallbackLine || '';
+  }
+}
+
+async function quickLogFill(filled) {
+  document.getElementById('lf-filled').checked = !!filled;
+  const lim = parseFloat(document.getElementById('lf-lim').value);
+  if (filled && !document.getElementById('lf-fill').value && !isNaN(lim)) {
+    document.getElementById('lf-fill').value = lim.toFixed(2);
+  }
+  if (!filled) document.getElementById('lf-fill').value = '';
+  const body = {
+    broker: document.getElementById('lf-broker').value,
+    ticker: document.getElementById('lf-tk').value.trim().toUpperCase(),
+    structure: document.getElementById('lf-struct').value.trim(),
+    side: document.getElementById('lf-side').value,
+    bid: parseFloat(document.getElementById('lf-bid').value),
+    ask: parseFloat(document.getElementById('lf-ask').value),
+    limit_posted: lim,
+    fill_price: filled ? (document.getElementById('lf-fill').value !== '' ? parseFloat(document.getElementById('lf-fill').value) : lim) : null,
+    wait_seconds: document.getElementById('lf-wait').value !== '' ? parseInt(document.getElementById('lf-wait').value, 10) : null,
+    filled: !!filled,
+    notes: document.getElementById('lf-notes').value.trim() || (filled ? '1-click filled' : '1-click aborted'),
+    ...currentStagedThesisMeta(),
+  };
+  if (!body.ticker || isNaN(body.bid) || isNaN(body.ask) || isNaN(body.limit_posted)) {
+    setToast('Fill in Ticker, Bid, Ask, and Limit price'); return;
+  }
+  const resp = await fetch('/desk/api/log-fill', {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body),
+  });
+  const d = await resp.json();
+  if (d.ok) {
+    renderModalO1Readout(d.o1_verdict, d.o1_progress_line);
+    const stEl = document.getElementById('tm-o1-status');
+    if (stEl) stEl.textContent = `Logged #${d.fill_id} (${filled ? 'FILLED' : 'ABORTED'}, k=${Number(d.realized_k||0).toFixed(2)})`;
+    setToast(`Fill #${d.fill_id} saved (${filled ? 'FILLED' : 'ABORTED'}, k=${Number(d.realized_k||0).toFixed(2)})`, filled ? 'good' : 'warn');
+    await loadAll(false);
+  } else setToast('Log fill error: ' + (d.error || ''), 'bad');
+}
+
 async function submitRealFill() {
   const body = {
     broker: document.getElementById('lf-broker').value,
@@ -2870,6 +4639,7 @@ async function submitRealFill() {
     wait_seconds: document.getElementById('lf-wait').value !== '' ? parseInt(document.getElementById('lf-wait').value, 10) : null,
     filled: document.getElementById('lf-filled').checked,
     notes: document.getElementById('lf-notes').value.trim(),
+    ...currentStagedThesisMeta(),
   };
   if (!body.ticker || isNaN(body.bid) || isNaN(body.ask) || isNaN(body.limit_posted)) {
     setToast('Fill in Ticker, Bid, Ask, and Limit price'); return;
@@ -2888,17 +4658,173 @@ async function submitRealFill() {
 // ── [8] OPTIONS HUB (Scanner + T-Shaped Chain Matrix + Flow & Vol Intel) ──
 let OH_SCAN_ROWS = [];
 let OH_CHAIN = null;
+let OH_CHAIN_READ = null;
 let OH_LEGS = [];
+let OR_SESSION = null;
+let OR_SELECTED_VEH = 'bull_put';
+let OR_RESOLUTION = null;
+let OR_STATS = null;
 
 function showOptSub(sub) {
   document.getElementById('oh-pane-scan').style.display = sub === 'scan' ? 'block' : 'none';
   document.getElementById('oh-pane-chain').style.display = sub === 'chain' ? 'block' : 'none';
   document.getElementById('oh-pane-intel').style.display = sub === 'intel' ? 'block' : 'none';
+  const rpPane = document.getElementById('oh-pane-replay');
+  if (rpPane) rpPane.style.display = sub === 'replay' ? 'block' : 'none';
   document.getElementById('oh-btn-scan').classList.toggle('active', sub === 'scan');
   document.getElementById('oh-btn-chain').classList.toggle('active', sub === 'chain');
   document.getElementById('oh-btn-intel').classList.toggle('active', sub === 'intel');
+  const rpBtn = document.getElementById('oh-btn-replay');
+  if (rpBtn) rpBtn.classList.toggle('active', sub === 'replay');
   if (sub === 'chain' && !OH_CHAIN) loadWebChain(false);
   if (sub === 'intel' && !OH_INTEL_LOADED) loadOptionsIntel();
+  if (sub === 'replay' && !OR_STATS) loadOptionsReplayStats();
+}
+
+function updateOptReplayK() {
+  const k = parseFloat(document.getElementById('or-k')?.value || '0.25');
+  const vEl = document.getElementById('or-k-v');
+  if (vEl) vEl.textContent = k.toFixed(2);
+  const bEl = document.getElementById('or-k-badge');
+  if (bEl) {
+    bEl.textContent = k <= 0.35 ? 'O1 ≤0.35' : 'OVER 0.35';
+    bEl.className = 'pill ' + (k <= 0.35 ? 'good' : 'bad');
+  }
+}
+
+function renderOptionsReplayStatsHtml(st) {
+  if (!st || !(st.total_reps > 0)) {
+    return '<p class="muted" style="font-size:12px">No options replay reps logged yet. Resolve your first blind chain to track win rate, RoR, and limit k discipline.</p>';
+  }
+  const r20 = st.rolling_20 || {}, r50 = st.rolling_50 || {};
+  const kpis = `<div class="pf-kpis">
+    <div class="pf-kpi"><span>Total Reps</span><b>${st.total_reps}</b><small>${st.trade_reps || 0} trades · ${st.pass_reps || 0} pass</small></div>
+    <div class="pf-kpi"><span>Total P&amp;L</span><b class="${Number(st.total_pnl_usd||0)>=0?'good':'bad'}">${_fmtSignedUsd(st.total_pnl_usd)}</b><small>Win rate ${st.win_rate!=null?Math.round(st.win_rate*100)+'%':'—'}</small></div>
+    <div class="pf-kpi"><span>Mean RoR / k</span><b>${st.mean_ror_pct!=null?(st.mean_ror_pct>=0?'+':'')+Number(st.mean_ror_pct).toFixed(1)+'%':'—'}</b><small>Mean k ${st.mean_k!=null?Number(st.mean_k).toFixed(2):'—'} · O1 pass ${st.o1_k_pass_rate!=null?Math.round(st.o1_k_pass_rate*100)+'%':'—'}</small></div>
+    <div class="pf-kpi"><span>Rolling 20 / 50</span><b>${r20.mean_ror_pct!=null?(r20.mean_ror_pct>=0?'+':'')+Number(r20.mean_ror_pct).toFixed(1)+'%':'—'} / ${r50.mean_ror_pct!=null?(r50.mean_ror_pct>=0?'+':'')+Number(r50.mean_ror_pct).toFixed(1)+'%':'—'}</b><small>${r20.n||0}/20 · ${r50.n||0}/50</small></div>
+  </div>`;
+  const rows = (st.recent_reps || []).slice(0, 15).map(r => `<tr>
+    <td>#${r.id}</td><td><b>${esc(r.ticker)}</b> <span class="muted">${esc(r.entry_date)}→${esc(r.followup_date)}</span></td>
+    <td>${esc(r.vehicle)}</td><td class="num">${Number(r.limit_k||0).toFixed(2)}</td>
+    <td class="num ${Number(r.spot_ret_pct||0)>=0?'good':'bad'}">${Number(r.spot_ret_pct||0)>=0?'+':''}${Number(r.spot_ret_pct||0).toFixed(1)}%</td>
+    <td class="num ${Number(r.pnl_usd||0)>=0?'good':'bad'}"><b>${_fmtSignedUsd(r.pnl_usd)}</b></td>
+    <td class="num">${r.ror_pct!=null?(r.ror_pct>=0?'+':'')+Number(r.ror_pct).toFixed(1)+'%':'—'}</td>
+    <td class="muted">${esc(r.best_vehicle || '—')}</td></tr>`).join('');
+  return `<div class="subcard"><h4>Options Replay Gym History</h4>${kpis}
+    <div class="scroll"><table><thead><tr><th>#</th><th>Revealed Window</th><th>Vehicle</th><th class="num">k</th><th class="num">Spot Δ</th><th class="num">P&amp;L $</th><th class="num">RoR%</th><th>Best</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+function renderOptionsReplayHtml(sess, selVeh, res) {
+  if (!sess) {
+    return '<p class="muted">Click <b>New Blind Chain</b> to sample a masked archived chain snapshot with as-of GEX, IV Smile, Term Structure &amp; Chart Read.</p>';
+  }
+  const sf = sess.surface || {};
+  const mchips = `<div class="mchips" style="margin-bottom:8px">
+    <span class="mchip"><span>Masked</span><b>${esc(sess.alias)}</b></span>
+    <span class="mchip"><span>Spot</span><b>$${sf.spot ?? '—'}</b></span>
+    <span class="mchip"><span>DTE</span><b>${sf.dte ?? '—'}d</b></span>
+    <span class="mchip"><span>ATM IV</span><b>${sf.atm_iv_pct!=null?sf.atm_iv_pct+'%':'—'}</b></span>
+    <span class="mchip"><span>IV/RV</span><b>${sf.iv_vs_rv!=null?sf.iv_vs_rv+'x':'—'}</b></span>
+    <span class="mchip"><span>25d Skew</span><b>${sf.skew_25d_vp!=null?sf.skew_25d_vp+'vp':'—'}</b></span>
+    <span class="mchip ${sf.gex_regime==='PINNING'?'good':sf.gex_regime==='AMPLIFYING'?'bad':''}"><span>GEX</span><b>${sf.net_gex_m!=null?(sf.net_gex_m>=0?'+':'')+sf.net_gex_m+'M':'—'} (${esc(sf.gex_regime||'?')})</b></span>
+    <span class="mchip good"><span>Call Wall</span><b>$${sf.call_wall ?? '—'}</b></span>
+    <span class="mchip bad"><span>Put Wall</span><b>$${sf.put_wall ?? '—'}</b></span>
+  </div>`;
+  const surfCol = `<div class="c7">
+    ${mchips}
+    ${typeof renderGexSvg === 'function' ? renderGexSvg(sf) : ''}
+    ${typeof renderIvSmileSvg === 'function' ? renderIvSmileSvg(sf) : ''}
+    ${typeof renderChainTermSvg === 'function' ? renderChainTermSvg(sf.term_points) : ''}
+    ${sess.chart_read ? renderChartReadCard(sess.chart_read, { compact: true, title: 'As-Of Chain Surface Read (Masked)', factorsOpen: false }) : ''}
+  </div>`;
+
+  let rightCol = '';
+  if (res && res.reveal) {
+    const rev = res.reveal, ch = res.chosen || {};
+    const cmpRows = (res.comparison || []).map(c => `<tr class="${c.chosen?'active-row':''}">
+      <td><b>${esc(c.label)}</b> ${c.chosen?'<span class="pill info">YOUR PICK</span>':''} ${c.key===res.best_vehicle?'<span class="pill good">BEST</span>':''}</td>
+      <td>${c.tfsa_legal?'<span class="good">TFSA</span>':'<span class="warn">TAX</span>'}</td>
+      <td class="num ${Number(c.pnl_usd||0)>=0?'good':'bad'}"><b>${c.available?_fmtSignedUsd(c.pnl_usd):'n/a'}</b></td>
+      <td class="num muted">${c.available?_fmtSignedUsd(c.pnl_cross_usd):'n/a'}</td>
+      <td class="num">${c.ror_pct!=null?(c.ror_pct>=0?'+':'')+Number(c.ror_pct).toFixed(1)+'%':'—'}</td></tr>`).join('');
+    rightCol = `<div class="c5"><div class="subcard">
+      <h4>Revealed · ${esc(rev.ticker)} (${esc(rev.entry_date)} → ${esc(rev.followup_date)})</h4>
+      <p style="font-size:12px">Spot <b>$${rev.spot_entry} → $${rev.spot_followup}</b> (<span class="${rev.spot_ret_pct>=0?'good':'bad'}">${rev.spot_ret_pct>=0?'+':''}${rev.spot_ret_pct}%</span>) · Exp ${esc(rev.expiration)} (${rev.dte_entry}d → ${rev.dte_followup}d)${rev.atm_iv_entry!=null&&rev.atm_iv_followup!=null?` · ATM IV ${rev.atm_iv_entry}% → ${rev.atm_iv_followup}%`:''}</p>
+      <div class="pf-kpis">
+        <div class="pf-kpi"><span>Chosen P&amp;L (k=${Number(res.limit_k).toFixed(2)})</span><b class="${Number(ch.pnl_usd||0)>=0?'good':'bad'}">${_fmtSignedUsd(ch.pnl_usd)}</b><small>Crossed ${_fmtSignedUsd(ch.pnl_cross_usd)} · Slip $${Math.round(ch.slip_usd||0)}</small></div>
+        <div class="pf-kpi"><span>Return on Risk</span><b class="${Number(ch.ror_pct||0)>=0?'good':'bad'}">${ch.ror_pct!=null?(ch.ror_pct>=0?'+':'')+Number(ch.ror_pct).toFixed(1)+'%':'—'}</b><small>${res.within_o1_k?'✓ k ≤ 0.35 O1 pass':'⚠ k > 0.35 wide fill'}</small></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Vehicle</th><th>Acct</th><th class="num">P&amp;L (k)</th><th class="num">Crossed</th><th class="num">RoR%</th></tr></thead><tbody>${cmpRows}</tbody></table></div>
+      <div style="margin-top:10px"><button class="btn good-btn" onclick="startOptionsReplay()">Next Blind Chain →</button></div>
+    </div></div>`;
+  } else {
+    const cards = (sess.vehicles || []).map(v => {
+      const sel = v.key === selVeh;
+      const dis = !v.available;
+      return `<div class="subcard" style="margin-bottom:7px;cursor:${dis?'not-allowed':'pointer'};opacity:${dis?0.5:1};border-color:${sel?'var(--amber)':'var(--line)'}" onclick="${dis?'':`selectOptReplayVeh('${esc(v.key)}')`}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <b>${esc(v.label)}</b>
+          <span>${v.tfsa_legal?'<span class="pill good">TFSA</span>':'<span class="pill warn">TAXABLE</span>'} ${sel?'<span class="pill info">SELECTED</span>':''}</span>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin-top:3px">${esc(v.summary)}</div>
+        ${v.available && v.key !== 'pass' ? `<div class="mono" style="font-size:11px;margin-top:3px">Bid/Ask $${v.bid}/${v.ask} · Mid $${v.mid} · Fric ${(Number(v.friction_pct||0)*100).toFixed(1)}% · Risk $${Math.round(v.max_risk_usd||0).toLocaleString()}</div>` : ''}
+      </div>`;
+    }).join('');
+    rightCol = `<div class="c5"><div class="subcard">
+      <h4>Choose Vehicle (${sess.hold_days || '?'}d archived follow-up)</h4>
+      ${cards}
+      <button class="btn good-btn" style="width:100%;margin-top:6px" onclick="resolveOptionsReplay()">Resolve vs Archived Follow-Up →</button>
+    </div></div>`;
+  }
+  return `<div class="grid">${surfCol}${rightCol}</div>`;
+}
+
+function selectOptReplayVeh(key) {
+  OR_SELECTED_VEH = key;
+  const el = document.getElementById('or-body');
+  if (el) el.innerHTML = renderOptionsReplayHtml(OR_SESSION, OR_SELECTED_VEH, OR_RESOLUTION);
+}
+
+async function loadOptionsReplayStats() {
+  try {
+    const resp = await fetch('/desk/api/options/replay/stats');
+    OR_STATS = await resp.json();
+    const el = document.getElementById('or-stats');
+    if (el) el.innerHTML = renderOptionsReplayStatsHtml(OR_STATS);
+  } catch {}
+}
+
+async function startOptionsReplay() {
+  setToast('Sampling masked historical chain…');
+  try {
+    const resp = await fetch('/desk/api/options/replay/new', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+    const d = await resp.json();
+    if (!d.ok || !d.session) { setToast('Replay error: ' + (d.error || 'failed'), 'bad'); return; }
+    OR_SESSION = d.session;
+    OR_RESOLUTION = null;
+    const avail = (OR_SESSION.vehicles || []).find(v => v.available && v.key !== 'pass');
+    OR_SELECTED_VEH = avail ? avail.key : 'pass';
+    document.getElementById('or-body').innerHTML = renderOptionsReplayHtml(OR_SESSION, OR_SELECTED_VEH, null);
+    setToast(`Loaded blind ${OR_SESSION.alias} (${OR_SESSION.dte_entry} DTE)`);
+  } catch (err) { setToast('Replay error: ' + err, 'bad'); }
+}
+
+async function resolveOptionsReplay() {
+  if (!OR_SESSION) return;
+  const k = parseFloat(document.getElementById('or-k')?.value || '0.25');
+  try {
+    const resp = await fetch('/desk/api/options/replay/resolve', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ session_id: OR_SESSION.session_id, vehicle: OR_SELECTED_VEH, limit_k: k }),
+    });
+    const d = await resp.json();
+    if (!d.ok) { setToast('Resolve error: ' + (d.error || 'failed'), 'bad'); return; }
+    OR_RESOLUTION = d;
+    if (d.stats) OR_STATS = d.stats;
+    document.getElementById('or-body').innerHTML = renderOptionsReplayHtml(OR_SESSION, OR_SELECTED_VEH, OR_RESOLUTION);
+    document.getElementById('or-stats').innerHTML = renderOptionsReplayStatsHtml(OR_STATS);
+    setToast(`Revealed ${d.reveal?.ticker}: ${_fmtSignedUsd(d.chosen?.pnl_usd)}`, Number(d.chosen?.pnl_usd||0)>=0?'good':'warn');
+  } catch (err) { setToast('Resolve error: ' + err, 'bad'); }
 }
 
 async function loadOptionsIntel() {
@@ -3011,6 +4937,10 @@ function stageOptScanRow(idx, focusFill = false) {
   if (!r) return;
   const mid = Number(r.mid_price || 0);
   const half = Math.max(0.02, mid * Number(r.friction_pct || 0.08) * 0.5);
+  const legs = r.legs || [];
+  const primary = legs.find(l => l.side === 'SELL') || legs[0] || null;
+  const wing = legs.find(l => l !== primary) || null;
+  const cr = LAST_SCAN_READ && LAST_SCAN_READ.ticker === r.ticker ? LAST_SCAN_READ.read : null;
   openStageTicket({
     asset_type: 'option',
     ticker: r.ticker,
@@ -3023,7 +4953,17 @@ function stageOptScanRow(idx, focusFill = false) {
     ask: Number((mid + half).toFixed(2)),
     max_risk_usd: Number(r.max_risk_usd || 0),
     expiration: (r.expiration || '').slice(0, 10),
+    strike: primary ? primary.strike : null,
+    long_strike: wing ? wing.strike : null,
+    opt_type: primary ? primary.opt_type : 'put',
+    entry_delta: r.short_delta ?? null,
     strikes_label: r.strikes_label || '',
+    iv_pct: r.iv_pct ?? null,
+    thesis_note: (document.getElementById('oh-scan-thesis')?.value || '').trim(),
+    setup_tag: (document.getElementById('oh-scan-setup')?.value || '').trim(),
+    chart_read_stance: cr ? (cr.stance || '') : '',
+    chart_read_interval: cr ? (cr.context_label || cr.interval_label || 'SURFACE') : '',
+    chart_read_tone: cr ? (cr.stance_tone || 'info') : 'info',
   }, focusFill);
 }
 
@@ -3031,7 +4971,8 @@ async function inspectOptRow(idx) {
   const r = (window._OH_VIEW_ROWS || [])[idx];
   if (!r) return;
   const box = document.getElementById('oh-scan-insp');
-  let heatHtml = '', ladHtml = '', greekHtml = '';
+  let heatHtml = '', ladHtml = '', greekHtml = '', readHtml = '';
+  LAST_SCAN_READ = null;
   if (r.legs && r.legs.length) {
     try {
       const resp = await fetch('/desk/api/options/analyze', {
@@ -3044,10 +4985,22 @@ async function inspectOptRow(idx) {
         greekHtml = `<p class="muted">Δ$ ${an.delta_dollars} · Θ/d $${an.theta_per_day_usd} · Vega $${an.vega_per_1pct_usd} · Mkt Δ-PoP ${Math.round(an.pop_mkt*100)}% · BE ${(an.breakevens||[]).map(b=>'$'+b).join(', ')}</p>`;
         heatHtml = `<h4 style="margin:8px 0 4px;color:var(--primary)">2D Price × IV Risk Surface ($)</h4>` + renderHeatmapHTML(an);
         ladHtml = `<pre class="mono-pre" style="margin-top:8px;font-size:11px">${esc(an.ladder.step1_label)}\n${esc(an.ladder.step2_label)}\n${esc(an.ladder.abort_label)}</pre>`;
+        if (d.chart_read) {
+          LAST_SCAN_READ = { ticker: r.ticker, read: d.chart_read };
+          readHtml = renderChartReadCard(d.chart_read, { compact: true, title: 'Candidate Risk Surface Read', factorsOpen: false });
+        }
       }
     } catch {}
   }
   const calHtml = r.cal_pop_note ? `<p class="good" style="font-size:12px">${esc(r.cal_pop_note)}</p>` : '';
+  const crSt = LAST_SCAN_READ?.read?.stance ? `<span class="cr-stance tone-${String(LAST_SCAN_READ.read.stance_tone||'info').replace(/[^a-z]/g,'')}">${esc(LAST_SCAN_READ.read.stance)}</span>` : '<span class="muted">Chart Read auto-attaches</span>';
+  const thesisLockHtml = `<div class="thesis-lock">
+    <div class="thesis-lock-head"><span>Pre-Trade Thesis Lock (optional)</span><span class="thesis-lock-meta">${crSt}</span></div>
+    <div class="thesis-lock-row">
+      <input id="oh-scan-thesis" maxlength="280" autocomplete="off" placeholder="1-line thesis for Paper / Stage"/>
+      <select id="oh-scan-setup" aria-label="Scanner setup tag"><option value="">Setup tag</option><option value="O1_BULL_PUT">O1 Bull Put</option><option value="VOL_VRP">Rich Vol / VRP</option><option value="COVERED_CALL">Covered Call</option><option value="DEBIT_VERTICAL">Debit Vertical</option><option value="DISCRETIONARY">Discretionary</option></select>
+    </div>
+  </div>`;
   box.innerHTML = `
     <div class="form-row" style="justify-content:space-between">
       <b>${esc(r.ticker)} ${esc(r.strategy)} ${esc(r.strikes_label)}</b>
@@ -3059,7 +5012,7 @@ async function inspectOptRow(idx) {
       </span>
     </div>
     <p class="muted">Spot $${r.spot} · Exp ${esc(r.expiration)} (${r.dte}d) · ${r.tfsa_legal?'<span class="good">TFSA OK</span>':'<span class="warn">TAXABLE ONLY</span>'} · Flags: ${esc((r.risk_flags||[]).join(', ')||'Clean')}</p>
-    ${calHtml}${greekHtml}${heatHtml}${ladHtml}`;
+    ${thesisLockHtml}${calHtml}${greekHtml}${heatHtml}${ladHtml}${readHtml}`;
 }
 
 function openWebChainFromScan(tk, exp) {
@@ -3074,6 +5027,7 @@ async function paperLogWebScan(idx) {
   const legs = r.legs || [];
   const primary = legs.find(l => l.side === 'SELL') || legs[0] || { strike: r.spot, opt_type: 'put' };
   const wing = legs.find(l => l !== primary) || null;
+  const cr = LAST_SCAN_READ && LAST_SCAN_READ.ticker === r.ticker ? LAST_SCAN_READ.read : null;
   const resp = await fetch('/desk/api/options/paper-log', {
     method: 'POST', headers: {'Content-Type':'application/json'},
     body: JSON.stringify({
@@ -3081,6 +5035,10 @@ async function paperLogWebScan(idx) {
       strike: primary.strike, long_strike: wing ? wing.strike : null, opt_type: primary.opt_type,
       entry_price: r.mid_price, quantity: 1, max_loss_usd: r.max_risk_usd,
       entry_iv: r.iv_pct ? r.iv_pct/100 : null, entry_delta: r.short_delta,
+      thesis_note: (document.getElementById('oh-scan-thesis')?.value || '').trim(),
+      setup_tag: (document.getElementById('oh-scan-setup')?.value || '').trim(),
+      chart_read_stance: cr ? (cr.stance || '') : '',
+      chart_read_interval: cr ? (cr.context_label || cr.interval_label || 'SURFACE') : '',
     }),
   });
   const d = await resp.json();
@@ -3103,6 +5061,7 @@ async function loadWebChain(live = false, forceExp = null) {
       return;
     }
     OH_CHAIN = d.chain;
+    OH_CHAIN_READ = d.chart_read || null;
     OH_LEGS = [];
     const expSel = document.getElementById('oh-ch-exp');
     expSel.innerHTML = (OH_CHAIN.available_expirations || []).map(([e, dt]) =>
@@ -3239,6 +5198,7 @@ function renderWebChainDefaultInspector() {
     ${renderGexSvg(OH_CHAIN)}
     ${renderIvSmileSvg(OH_CHAIN)}
     ${renderChainTermSvg(OH_CHAIN.term_points) || `<p style="font-size:11px;margin-top:6px">Term IV: ${term || '—'}</p>`}
+    ${OH_CHAIN_READ ? renderChartReadCard(OH_CHAIN_READ, { compact: true, title: 'Chain Surface Read & Playbook', factorsOpen: false }) : ''}
     <p class="muted" style="margin-top:8px;font-size:11px">Click +B / -S on any strike row to stage 1–4 legs and simulate live T+Nd &amp; IV-shocked 2D Risk Surface.</p>`;
 }
 
@@ -3261,6 +5221,9 @@ function stageWebChainLegs() {
   const an = window._OH_LAST_ANALYSIS;
   if (!an || !OH_CHAIN) return;
   const half = Math.max(0.02, Math.abs(Number(an.net_mid || 0) - Number(an.net_cross || an.net_mid || 0)));
+  const primary = OH_LEGS.find(l => l.side === 'SELL') || OH_LEGS[0] || null;
+  const wing = OH_LEGS.find(l => l !== primary) || null;
+  const cr = window._OH_LAST_READ || OH_CHAIN_READ || null;
   openStageTicket({
     asset_type: 'option',
     ticker: OH_CHAIN.ticker,
@@ -3273,7 +5236,17 @@ function stageWebChainLegs() {
     ask: Number((Number(an.net_mid || 0) + half).toFixed(2)),
     max_risk_usd: Number(an.max_risk_usd || 0),
     expiration: (OH_CHAIN.expiration || '').slice(0, 10),
+    strike: primary ? primary.strike : null,
+    long_strike: wing ? wing.strike : null,
+    opt_type: primary ? primary.opt_type : 'put',
+    entry_delta: primary ? primary.delta : null,
     strikes_label: OH_LEGS.map(l => `${l.strike}${l.opt_type[0].toUpperCase()}`).join('/'),
+    iv_pct: OH_CHAIN.atm_iv_pct ?? null,
+    thesis_note: (document.getElementById('oh-ch-thesis')?.value || '').trim(),
+    setup_tag: (document.getElementById('oh-ch-setup')?.value || '').trim(),
+    chart_read_stance: cr ? (cr.stance || '') : '',
+    chart_read_interval: cr ? (cr.context_label || cr.interval_label || 'CHAIN') : '',
+    chart_read_tone: cr ? (cr.stance_tone || 'info') : 'info',
   });
 }
 
@@ -3282,6 +5255,7 @@ async function paperLogWebChainLegs() {
   if (!an || !OH_CHAIN || !OH_LEGS.length) return;
   const primary = OH_LEGS.find(l => l.side === 'SELL') || OH_LEGS[0];
   const wing = OH_LEGS.find(l => l !== primary) || null;
+  const cr = window._OH_LAST_READ || OH_CHAIN_READ || null;
   const resp = await fetch('/desk/api/options/paper-log', {
     method: 'POST', headers: {'Content-Type':'application/json'},
     body: JSON.stringify({
@@ -3289,6 +5263,10 @@ async function paperLogWebChainLegs() {
       strike: primary.strike, long_strike: wing ? wing.strike : null, opt_type: primary.opt_type,
       entry_price: an.net_mid, quantity: 1, max_loss_usd: an.max_risk_usd,
       entry_iv: primary.iv || null, entry_delta: primary.delta || null,
+      thesis_note: (document.getElementById('oh-ch-thesis')?.value || '').trim(),
+      setup_tag: (document.getElementById('oh-ch-setup')?.value || '').trim(),
+      chart_read_stance: cr ? (cr.stance || '') : '',
+      chart_read_interval: cr ? (cr.context_label || cr.interval_label || 'CHAIN') : '',
     }),
   });
   const d = await resp.json();
@@ -3300,6 +5278,8 @@ async function analyzeWebLegs() {
   if (!OH_CHAIN || !OH_LEGS.length) { renderWebChainDefaultInspector(); return; }
   const days = parseInt(document.getElementById('oh-t-sl').value || '0', 10);
   const ivShk = parseFloat(document.getElementById('oh-iv-sl').value || '0');
+  const prevThesis = document.getElementById('oh-ch-thesis')?.value || '';
+  const prevSetup = document.getElementById('oh-ch-setup')?.value || '';
   const resp = await fetch('/desk/api/options/analyze', {
     method: 'POST', headers: {'Content-Type':'application/json'},
     body: JSON.stringify({ ticker: OH_CHAIN.ticker, spot: OH_CHAIN.spot, legs: OH_LEGS, days_elapsed: days, iv_shock_pct: ivShk }),
@@ -3308,7 +5288,17 @@ async function analyzeWebLegs() {
   if (!d.ok || !d.analysis) return;
   const an = d.analysis;
   window._OH_LAST_ANALYSIS = an;
+  window._OH_LAST_READ = d.chart_read || OH_CHAIN_READ || null;
+  const cr = window._OH_LAST_READ;
+  const crSt = cr && cr.stance ? `<span class="cr-stance tone-${String(cr.stance_tone||'info').replace(/[^a-z]/g,'')}">${esc(cr.stance)}</span>` : '<span class="muted">Chart Read auto-attaches</span>';
   const legLines = OH_LEGS.map(l => `<span class="pill ${l.side==='BUY'?'good':'bad'}">${l.side} ${l.strike}${l.opt_type[0].toUpperCase()}</span>`).join(' ');
+  const chThesisHtml = `<div class="thesis-lock">
+    <div class="thesis-lock-head"><span>Pre-Trade Thesis Lock (optional)</span><span class="thesis-lock-meta">${crSt}</span></div>
+    <div class="thesis-lock-row">
+      <input id="oh-ch-thesis" maxlength="280" autocomplete="off" placeholder="1-line thesis for Stage / Paper Log" value="${esc(prevThesis)}"/>
+      <select id="oh-ch-setup" aria-label="Chain setup tag"><option value="">Setup tag</option><option value="O1_BULL_PUT" ${prevSetup==='O1_BULL_PUT'?'selected':''}>O1 Bull Put</option><option value="VOL_VRP" ${prevSetup==='VOL_VRP'?'selected':''}>Rich Vol / VRP</option><option value="COVERED_CALL" ${prevSetup==='COVERED_CALL'?'selected':''}>Covered Call</option><option value="DEBIT_VERTICAL" ${prevSetup==='DEBIT_VERTICAL'?'selected':''}>Debit Vertical</option><option value="DISCRETIONARY" ${prevSetup==='DISCRETIONARY'?'selected':''}>Discretionary</option></select>
+    </div>
+  </div>`;
   document.getElementById('oh-ch-insp').innerHTML = `
     <div class="form-row" style="justify-content:space-between">
       <span><b>${esc(an.structure_name)}</b> ${an.tfsa_legal?'<span class="pill good">TFSA OK</span>':'<span class="pill warn">TAXABLE</span>'}</span>
@@ -3320,8 +5310,10 @@ async function analyzeWebLegs() {
     <div style="margin:6px 0">${legLines}</div>
     <p class="muted" style="font-size:12px">Net ${an.is_credit?'Credit':'Debit'} <b>$${an.net_mid}</b> · Fric ${(an.friction_pct*100).toFixed(1)}% · Risk $${Number(an.max_risk_usd).toLocaleString()} · BE ${(an.breakevens||[]).map(b=>'$'+b).join(', ')||'—'}<br>
     Δ$ ${an.delta_dollars} · Θ/d $${an.theta_per_day_usd} · Vega $${an.vega_per_1pct_usd} · Mkt Δ-PoP ${Math.round(an.pop_mkt*100)}%</p>
+    ${chThesisHtml}
     ${renderHeatmapHTML(an)}
-    <pre class="mono-pre" style="margin-top:6px;font-size:11px">${esc(an.ladder.step1_label)}\n${esc(an.ladder.abort_label)}</pre>`;
+    <pre class="mono-pre" style="margin-top:6px;font-size:11px">${esc(an.ladder.step1_label)}\n${esc(an.ladder.abort_label)}</pre>
+    ${d.chart_read ? renderChartReadCard(d.chart_read, { compact: true, title: '2D Risk Surface & Greek Read', factorsOpen: false }) : ''}`;
 }
 // ── [9] BROAD MARKET DISCOVERY (11 Evidence Lenses + 800+ Stock/ETF Screener) ──
 let DISCOVER_DATA = null;
